@@ -42,7 +42,7 @@ export default function About() {
             <div className="lg:col-span-5"><Eyebrow>The Tiro Mpane Foundation</Eyebrow><h2 className="statement text-3xl sm:text-4xl"><AccentTitle text={str(c, 'foundationTitle')} /></h2></div>
             <div className={str(c, 'image') ? 'lg:col-span-7' : 'lg:col-span-9'}>
               <RichText text={str(c, 'foundationText')} className="prose-tmf text-lg text-ink-soft" />
-              <div className="mt-8 flex flex-col sm:flex-row gap-3">
+              <div className="mt-8 even-row sm-natural">
                 <Link to="/rules" className="btn btn-dark">Read the rules <ArrowRight size={18} className="btn-arrow" aria-hidden="true" /></Link>
                 <Link to="/contact" className="btn btn-outline">Contact us</Link>
               </div>

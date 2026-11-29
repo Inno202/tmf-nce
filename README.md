@@ -13,7 +13,7 @@ Preview: **https://tmf.clientdev.co.za** (not listed on search engines). Live ad
 | For | What |
 | --- | --- |
 | Visitors | Home (photo slideshow), About, Rules (numbered sections), Prescribed music (filter by category, season, search; PDF downloads), Gallery (full-screen viewer), News, Sponsors, Contact form, Privacy/Terms/Cookies |
-| Choirs | Create an account (email or Google), register one or more choirs (category, country, province for South Africa, and the African and Western pieces chosen from the category's list), see the bank details, upload proof of payment (PDF/JPG/PNG, 5 MB), follow the status, withdraw |
+| Choirs | Create an account (email or Google), edit their own details, register one or more choirs (category, country, province for South Africa, and the African and Western pieces chosen from the category's list), see the bank details, upload proof of payment (PDF/JPG/PNG, 5 MB), follow the status, update a choir's details (not its category), add prize banking details, withdraw |
 | Registrars | See every registration by season, sorted by category, with province, payment and country filters and search; see each choir's chosen pieces, open the proof of payment, mark **Payment verified** or **Needs attention** (with a note the choir sees), export to Excel (CSV); read and handle contact messages |
 | Editors | Edit every page's text and photos, the bank details, fee, closing date and whether registrations are open; upload music sheets (PDF, 20 MB) per category and season; manage categories (with minimum and maximum choristers), news, the gallery (photos filed by season and event) and sponsors |
 | Administrators | Everything, plus giving staff their roles |
@@ -56,7 +56,7 @@ npm run build        # static site in dist/
 | `CHOIR` | Register choirs, upload proof of payment for their own registrations, withdraw |
 | `REGISTRAR` | Read all registrations and proofs of payment, set status and notes, export; read messages |
 | `EDITOR` | Page content, news, gallery, sponsors, categories, music sheets |
-| `ADMIN` | Everything, including roles (never their own) |
+| `ADMIN` | Everything, including roles (never their own) and choirs' prize banking details |
 
 ## Security check (20 tips)
 

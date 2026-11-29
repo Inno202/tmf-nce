@@ -69,7 +69,7 @@ export function ImageField({ value, onChange, folder }: { value: string; onChang
       <div className="frame w-full sm:w-48 aspect-[4/3] shrink-0 flex items-center justify-center">
         {value ? <img src={value} alt="" className="w-full h-full object-cover" /> : <span className="text-sm text-ink-soft">No photo</span>}
       </div>
-      <div className="flex flex-wrap gap-2">
+      <div className="even-row sm-natural">
         <ImageButton folder={folder} onDone={url => onChange(url)} label={value ? 'Replace photo' : 'Upload photo'} />
         {value && <button type="button" className="btn btn-danger btn-sm" onClick={() => onChange('')}>Remove</button>}
       </div>

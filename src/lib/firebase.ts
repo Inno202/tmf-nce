@@ -10,7 +10,11 @@ import firebaseConfig from '../../firebase-config.json';
 
 // These values identify the Firebase project; they are public by design and are not
 // secrets. What anyone may read or change is decided by firestore.rules and storage.rules.
-export const app = initializeApp(firebaseConfig);
+// Sign-in runs through the site's own address when VITE_AUTH_DOMAIN is set (the sign-in
+// helper pages are copied onto the site at build time), so Google's account chooser says
+// "Sign in to tmf.clientdev.co.za" instead of the Firebase project address.
+const AUTH_DOMAIN = (import.meta.env.VITE_AUTH_DOMAIN as string | undefined) || firebaseConfig.authDomain;
+export const app = initializeApp({ ...firebaseConfig, authDomain: AUTH_DOMAIN });
 
 // Bot protection. Once a reCAPTCHA v3 site key is set (VITE_RECAPTCHA_SITE_KEY) and App
 // Check is enforced in the Firebase console, scripted requests are refused. See README.

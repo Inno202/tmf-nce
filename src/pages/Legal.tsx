@@ -15,7 +15,7 @@ export default function Legal() {
       <div className="max-w-3xl mx-auto">
         <h1 className="display text-4xl sm:text-5xl">Privacy, terms and cookies</h1>
         <p className="num text-ink-soft mt-4">Last updated: {str(legal, 'updated')}</p>
-        <nav className="mt-8 flex flex-wrap gap-2" aria-label="Sections">
+        <nav className="mt-8 even-row sm-natural" aria-label="Sections">
           <a href="#privacy" className="btn btn-outline btn-sm">Privacy policy</a>
           <a href="#terms" className="btn btn-outline btn-sm">Terms of use</a>
           <a href="#cookies" className="btn btn-outline btn-sm">Cookies</a>
@@ -29,10 +29,11 @@ export default function Legal() {
             <li>Account details: your name, email address and, if you give it, your cellphone number. If you sign in with Google, we receive your name and email address from Google.</li>
             <li>Registration details: choir name, category, province or country, town, organisation, number of choristers, and the names, phone numbers and email addresses of the conductor and contact person.</li>
             <li>Proof of payment: the file you upload to show that the registration fee was paid.</li>
+            <li>Prize banking details, if you add them: the account holder, bank, account number, branch code and account type used to pay out prize money. Only you and the Foundation's administrators can see them.</li>
             <li>Messages: what you send through the contact form, with your name, email and optional phone number.</li>
           </ul>
           <h3 className="font-medium text-lg mt-6 mb-2">Why we use it</h3>
-          <p>To create and manage your account, to process and verify choir registrations, to contact you about your registration and the Eisteddfod, and to answer your messages. We do not sell your information or use it for advertising.</p>
+          <p>To create and manage your account, to process and verify choir registrations, to pay out prize money, to contact you about your registration and the Eisteddfod, and to answer your messages. We do not sell your information or use it for advertising.</p>
           <h3 className="font-medium text-lg mt-6 mb-2">Who can see it</h3>
           <p>Only you and the Foundation's authorised staff can see your registrations and proof of payment. Staff access is limited by role: for example, only registration staff and administrators can open proof-of-payment files. The music sheets, news, photos and sponsors on this site are public.</p>
           <h3 className="font-medium text-lg mt-6 mb-2">Where it is stored</h3>

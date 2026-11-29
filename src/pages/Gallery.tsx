@@ -22,7 +22,7 @@ export default function Gallery() {
       <PageHero title="Media gallery" image="photos/stage-eswatini.webp" />
       <section className="section container-page">
         {seasons.length > 1 && (
-          <div className="flex flex-wrap gap-2 mb-10" role="group" aria-label="Season">
+          <div className="even-row sm-natural mb-10" style={{ '--even-min': '7rem' } as React.CSSProperties} role="group" aria-label="Season">
             {(['all', ...seasons] as const).map(s => (
               <button key={s} type="button" onClick={() => setSeason(s)} aria-pressed={season === s} className={`btn btn-sm num ${season === s ? 'btn-dark' : 'btn-outline'}`}>{s === 'all' ? 'All seasons' : s || 'Earlier'}</button>
             ))}

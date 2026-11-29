@@ -17,7 +17,7 @@ const csp = (mode: string) => [
   "style-src 'self' 'unsafe-inline'",
   "font-src 'self'",
   "img-src 'self' data: blob: https://firebasestorage.googleapis.com https://*.googleusercontent.com https://www.google.com",
-  "frame-src https://" + firebaseConfig.authDomain + " https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/ blob:",
+  "frame-src 'self' https://" + firebaseConfig.authDomain + " https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/ blob:",
   `connect-src 'self' https://*.googleapis.com https://firebasestorage.googleapis.com${mode === 'emulator' ? ' http://127.0.0.1:8080 http://127.0.0.1:9099 http://127.0.0.1:9199' : ''}`,
   "worker-src 'self' blob:",
   "manifest-src 'self'",

@@ -43,15 +43,25 @@
 
 @layer base {
   html {
-    font-size: clamp(15px, 0.6vw + 12px, 16px);
+    font-size: clamp(14px, 1.2vw + 10px, 16px);
     -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
     scroll-behavior: smooth;
+    /* No sideways drift on iPhones: nothing may widen the page. clip (unlike hidden)
+       keeps the sticky header working. */
+    overflow-x: clip;
+    max-width: 100%;
   }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
   }
   body {
-    @apply bg-bone text-ink font-sans antialiased overflow-x-hidden;
+    @apply bg-bone text-ink font-sans antialiased;
+    overflow-x: clip;
+    max-width: 100%;
+    /* Taps respond instantly; double-tap zoom off (pinch zoom still works). */
+    touch-action: manipulation;
     line-height: 1.6;
     caret-color: var(--color-red);
   }
@@ -103,38 +113,59 @@
     .btn:hover:not(:disabled) > .btn-arrow { transform: translateX(3px); }
   }
   .btn-primary { @apply bg-red text-white; }
-  .btn-primary:hover:not(:disabled) { @apply bg-red-deep; }
+  @media (hover: hover) and (pointer: fine) { .btn-primary:hover:not(:disabled) { @apply bg-red-deep; } }
   .btn-dark { @apply bg-ink text-white; }
-  .btn-dark:hover:not(:disabled) { @apply bg-charcoal; }
+  @media (hover: hover) and (pointer: fine) { .btn-dark:hover:not(:disabled) { @apply bg-charcoal; } }
   .btn-outline { @apply border border-ink/20 text-ink bg-white; }
-  .btn-outline:hover:not(:disabled) { @apply border-ink/45; }
+  @media (hover: hover) and (pointer: fine) { .btn-outline:hover:not(:disabled) { @apply border-ink/45; } }
   .btn-light { @apply bg-white text-ink; }
-  .btn-light:hover:not(:disabled) { @apply bg-sand; }
+  @media (hover: hover) and (pointer: fine) { .btn-light:hover:not(:disabled) { @apply bg-sand; } }
   .btn-ghost-light { @apply border border-white/45 text-white; }
-  .btn-ghost-light:hover:not(:disabled) { @apply bg-white/10; }
+  @media (hover: hover) and (pointer: fine) { .btn-ghost-light:hover:not(:disabled) { @apply bg-white/10; } }
   .btn-danger { @apply border border-red-deep/30 text-red-deep bg-white; }
-  .btn-danger:hover:not(:disabled) { @apply bg-red/5; }
+  @media (hover: hover) and (pointer: fine) { .btn-danger:hover:not(:disabled) { @apply bg-red/5; } }
   .btn-danger-solid { @apply bg-red-deep text-white; }
-  .btn-sm { @apply min-h-[40px] px-4 py-2 text-sm; }
+  /* Small buttons keep a 44px touch height. */
+  .btn-sm { @apply min-h-[44px] px-4 py-2 text-sm; }
+  .btn-lg { min-height: 54px; font-size: 1rem; }
+  .btn-block { width: 100%; }
+
+  /* Groups of buttons and chips. even-row wraps and every row, the last included, fills
+     the width (tune the wrap point with --even-min). even-cols is always one row of
+     equal columns, for 2 or 3 short actions. */
+  .even-row { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .even-row > * { flex: 1 1 var(--even-min, 8.5rem); min-width: 0; }
+  .even-cols { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: .5rem; }
+  .even-row > .btn, .even-cols > .btn { padding-inline: .75rem; }
+  /* On wide screens a group can sit at its natural width (e.g. hero actions). */
+  @media (min-width: 640px) {
+    .even-row.sm-natural > * { flex: 0 0 auto; }
+  }
+
+  .spinner { width: 1.1em; height: 1.1em; border-radius: 9999px; border: 2px solid currentColor; border-right-color: transparent; animation: spin .7s linear infinite; flex-shrink: 0; }
 
   .icon-btn {
     @apply inline-flex items-center justify-center w-11 h-11 rounded-full shrink-0;
     transition: background-color .2s var(--ease-out), transform .16s var(--ease-out);
   }
-  .icon-btn:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
-  .icon-btn:active { transform: scale(0.94); }
+  @media (hover: hover) and (pointer: fine) { .icon-btn:hover:not(:disabled) { background: color-mix(in srgb, currentColor 10%, transparent); } }
+  .icon-btn:active:not(:disabled) { transform: scale(0.94); }
+  .icon-btn:disabled { opacity: .4; cursor: not-allowed; }
 
   /* ---- Fields ---- */
   .label { @apply block text-sm font-medium text-ink mb-1.5; }
   .hint { @apply text-sm text-ink-soft mt-1.5; }
   .field {
-    @apply w-full min-h-[48px] rounded-xl border border-line bg-white px-4 py-3 text-base text-ink;
+    @apply w-full min-h-[48px] rounded-xl border border-line bg-white px-4 py-3 text-ink;
+    /* Never under 16px: iPhones zoom in on fields with smaller text. */
+    font-size: max(16px, 1rem);
     transition: border-color .2s var(--ease-out), box-shadow .2s var(--ease-out);
   }
   .field::placeholder { color: #8A877F; }
   .field:focus { outline: none; border-color: var(--color-indigo); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-indigo) 18%, transparent); }
   .field[aria-invalid="true"] { border-color: var(--color-red-deep); }
-  textarea.field { min-height: 8rem; line-height: 1.55; }
+  h1, h2, h3, .break-anywhere { overflow-wrap: anywhere; }
+  textarea.field { min-height: 6rem; line-height: 1.65; resize: vertical; }
   select.field { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%2355534E' stroke-width='2' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 1rem center; padding-right: 2.75rem; }
   .error-text { @apply text-sm text-red-deep mt-1.5; }
 
@@ -165,6 +196,7 @@
 @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 @keyframes settle { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: none; } }
 @keyframes pulse-soft { 50% { opacity: .55; } }
+@keyframes spin { to { transform: rotate(360deg); } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }

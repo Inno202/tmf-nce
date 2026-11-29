@@ -14,6 +14,7 @@ import { GENERAL } from './SongList';
 import { F } from './Contact';
 import { toast } from '../services/toast';
 import { useTitle } from '../lib/useTitle';
+import { Spinner } from '../components/Spinner';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const PHONE = /^[+\d][\d\s()-]{6,19}$/;
@@ -58,7 +59,7 @@ export default function Register() {
             <div className="panel">
               <h2 className="h3 text-3xl">Start with an account</h2>
               <p className="mt-3 text-ink-soft">Your account keeps your registrations together, so you can upload your proof of payment and follow its status. It takes a minute.</p>
-              <div className="mt-8 flex flex-col sm:flex-row gap-3">
+              <div className="mt-8 even-row sm-natural">
                 <Link to="/login" state={{ from: '/register', mode: 'signup' }} className="btn btn-primary">Create an account <ArrowRight size={18} className="btn-arrow" aria-hidden="true" /></Link>
                 <Link to="/login" state={{ from: '/register' }} className="btn btn-outline">I have an account</Link>
               </div>
@@ -159,21 +160,32 @@ function RegistrationForm({ season }: { season: number }) {
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
     };
-    // The registration number is the document's ID. If (very rarely) it is taken, try another.
-    for (let attempt = 0; attempt < 3; attempt++) {
-      const id = newReference(season);
-      try {
-        await setDoc(doc(db, 'registrations', id), data);
-        toast.success('Registration saved. Now pay the fee and upload your proof of payment.');
-        navigate(`/account#${id}`);
-        return;
-      } catch (err) {
-        if ((err as { code?: string }).code !== 'permission-denied' || attempt === 2) {
-          toast.error('The registration could not be saved. Check your connection and try again.');
-          setBusy(false);
+    // The registration number is the document's ID. A clash is about one in 33 million, so
+    // one retry covers it; a second refusal means the database rules refused the details.
+    const slow = window.setTimeout(() => toast.info('Still saving. If your connection is weak, keep this page open.'), 12000);
+    try {
+      for (let attempt = 0; attempt < 2; attempt++) {
+        const id = newReference(season);
+        try {
+          await setDoc(doc(db, 'registrations', id), data);
+          toast.success('Registration saved. Now pay the fee and upload your proof of payment.');
+          navigate(`/account#${id}`);
+          return;
+        } catch (err) {
+          const code = (err as { code?: string }).code || '';
+          if (code === 'permission-denied' && attempt === 0) continue;
+          console.error('Registration not saved', code, err);
+          toast.error(code === 'permission-denied'
+            ? 'The registration was refused by the website\'s database. Please try again later or email info@tmfnce.co.za. (Error: access refused)'
+            : code === 'unavailable'
+              ? 'No connection to the website. Check your internet and try again.'
+              : `The registration could not be saved. Please try again. (Error: ${code || 'unknown'})`);
           return;
         }
       }
+    } finally {
+      window.clearTimeout(slow);
+      setBusy(false);
     }
   };
 
@@ -252,7 +264,7 @@ function RegistrationForm({ season }: { season: number }) {
         </label>
         {errors.agree && <p className="error-text !mt-0" role="alert">{errors.agree}</p>}
         <button type="submit" className="btn btn-primary sm:justify-self-start" disabled={busy}>
-          {busy ? 'Saving…' : <>Save and continue to payment <ArrowRight size={18} className="btn-arrow" aria-hidden="true" /></>}
+          {busy ? <><Spinner label="Saving" /> Saving your registration</> : <>Save and continue to payment <ArrowRight size={18} className="btn-arrow" aria-hidden="true" /></>}
         </button>
       </div>
     </form>

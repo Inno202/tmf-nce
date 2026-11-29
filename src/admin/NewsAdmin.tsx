@@ -12,6 +12,7 @@ import { confirmAction } from '../services/confirm';
 import { useBackToClose } from '../components/useBackToClose';
 import { ImageField, uploadImage, uploadError } from './Uploads';
 import { AdminTitle } from './AdminApp';
+import { Spinner } from '../components/Spinner';
 
 const today = () => new Date(Date.now() + 2 * 3600e3).toISOString().slice(0, 10);
 
@@ -118,9 +119,9 @@ function NewsDialog({ post, onClose }: { post: NewsPost | 'new' | null; onClose:
           <div><span className="label">Photo</span><ImageField value={f.image} onChange={url => setF(s => ({ ...s, image: url }))} folder="photos/news" /></div>
           <label className="flex items-center gap-3 min-h-[44px]"><input type="checkbox" className="w-5 h-5 accent-red" checked={f.published} onChange={e => setF(s => ({ ...s, published: e.target.checked }))} /> Publish on the website</label>
           {error && <p className="error-text !mt-0" role="alert">{error}</p>}
-          <div className="flex gap-3 justify-end">
+          <div className="even-cols sm:flex sm:justify-end">
             <button type="button" className="btn btn-outline" onClick={onClose}>Cancel</button>
-            <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? 'Saving…' : 'Save'}</button>
+            <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? <><Spinner label="Saving" /> Saving</> : 'Save'}</button>
           </div>
         </form>
       )}

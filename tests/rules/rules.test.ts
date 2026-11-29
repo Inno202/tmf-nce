@@ -121,13 +121,13 @@ describe('registrations', () => {
     await assertSucceeds(getDocs(query(collection(as('alice').firestore(), 'registrations'), where('ownerUid', '==', 'alice'))));
     await assertFails(getDocs(collection(as('alice').firestore(), 'registrations')));
   });
-  it('a choir can attach proof of payment but cannot mark itself verified or edit details', async () => {
+  it('a choir can attach proof of payment but cannot mark itself verified or change its category', async () => {
     const db = as('alice').firestore();
     await assertSucceeds(setDoc(doc(db, `registrations/${REG_ID}`), regData('alice')));
     const pop = { path: `pop/alice/${REG_ID}/x.pdf`, name: 'x.pdf', type: 'application/pdf', size: 1000, uploadedAt: serverTimestamp() };
     await assertSucceeds(updateDoc(doc(db, `registrations/${REG_ID}`), { pop, status: 'pop_submitted', updatedAt: serverTimestamp() }));
     await assertFails(updateDoc(doc(db, `registrations/${REG_ID}`), { status: 'verified', updatedAt: serverTimestamp() }));
-    await assertFails(updateDoc(doc(db, `registrations/${REG_ID}`), { choristers: 45, updatedAt: serverTimestamp() }));
+    await assertFails(updateDoc(doc(db, `registrations/${REG_ID}`), { categoryId: 'closed', categoryName: 'Closed', updatedAt: serverTimestamp() }));
     await assertFails(updateDoc(doc(db, `registrations/${REG_ID}`), { pop: { ...pop, path: `pop/bob/${REG_ID}/x.pdf` }, status: 'pop_submitted', updatedAt: serverTimestamp() }));
   });
   it('registration staff can verify but not edit the choir\'s details', async () => {
@@ -136,6 +136,28 @@ describe('registrations', () => {
     await assertSucceeds(updateDoc(doc(db, `registrations/${REG_ID}`), { status: 'verified', adminNote: 'Thanks', reviewedBy: 'registrar', updatedAt: serverTimestamp() }));
     await assertFails(updateDoc(doc(db, `registrations/${REG_ID}`), { choirName: 'Other', reviewedBy: 'registrar', updatedAt: serverTimestamp() }));
     await assertFails(updateDoc(doc(as('editor').firestore(), `registrations/${REG_ID}`), { status: 'verified', adminNote: '', reviewedBy: 'editor', updatedAt: serverTimestamp() }));
+  });
+});
+
+describe('choir details and prize banking', () => {
+  it('a choir can correct its details but not its category or status', async () => {
+    const db = as('alice').firestore();
+    await assertSucceeds(setDoc(doc(db, `registrations/${REG_ID}`), regData('alice')));
+    await assertSucceeds(updateDoc(doc(db, `registrations/${REG_ID}`), { conductorPhone: '083 111 2222', choristers: 45, updatedAt: serverTimestamp() }));
+    await assertFails(updateDoc(doc(db, `registrations/${REG_ID}`), { choristers: 55, updatedAt: serverTimestamp() }));
+    await assertFails(updateDoc(doc(db, `registrations/${REG_ID}`), { categoryId: 'closed', updatedAt: serverTimestamp() }));
+    await assertFails(updateDoc(doc(as('bob').firestore(), `registrations/${REG_ID}`), { town: 'Elsewhere', updatedAt: serverTimestamp() }));
+  });
+  it('banking details are private to the choir and administrators', async () => {
+    await assertSucceeds(setDoc(doc(as('alice').firestore(), `registrations/${REG_ID}`), regData('alice')));
+    const bank = { ownerUid: 'alice', accountHolder: 'Welkom Voices', bankName: 'FNB', accountNumber: '62000000000', branchCode: '250655', accountType: 'Cheque', updatedAt: serverTimestamp() };
+    await assertSucceeds(setDoc(doc(as('alice').firestore(), `payouts/${REG_ID}`), bank));
+    await assertFails(setDoc(doc(as('bob').firestore(), `payouts/${REG_ID}`), { ...bank, ownerUid: 'bob' }));
+    await assertFails(setDoc(doc(as('alice').firestore(), `payouts/${REG_ID}`), { ...bank, accountNumber: '12ab' }));
+    await assertSucceeds(getDoc(doc(as('alice').firestore(), `payouts/${REG_ID}`)));
+    await assertSucceeds(getDoc(doc(as('admin').firestore(), `payouts/${REG_ID}`)));
+    await assertFails(getDoc(doc(as('registrar').firestore(), `payouts/${REG_ID}`)));
+    await assertFails(getDoc(doc(as('bob').firestore(), `payouts/${REG_ID}`)));
   });
 });
 

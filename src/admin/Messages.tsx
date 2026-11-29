@@ -38,14 +38,14 @@ export default function Messages() {
                     <p className="font-medium text-lg">{m.subject}</p>
                     <p className="text-sm text-ink-soft">{m.name} · <span className="num">{formatStamp(m.createdAt)}</span></p>
                   </div>
-                  <div className="flex gap-2 shrink-0">
+                  <div className="even-cols shrink-0">
                     <a className="btn btn-outline btn-sm" href={`mailto:${m.email}?subject=${encodeURIComponent('Re: ' + m.subject)}`}> Reply</a>
                     {m.phone && <a className="btn btn-outline btn-sm num" href={`tel:${m.phone}`}> Call</a>}
                   </div>
                 </div>
                 <p className="mt-4 whitespace-pre-line break-words">{m.message}</p>
                 <p className="text-sm text-ink-soft mt-3 break-all">{m.email}{m.phone ? ` · ${m.phone}` : ''}</p>
-                <div className="mt-4 flex gap-2">
+                <div className="mt-4 even-cols sm:flex">
                   <button type="button" className="btn btn-sm btn-outline" onClick={() => toggle(m)}>{m.handled ? <> Mark as new</> : <> Mark as handled</>}</button>
                   {profile?.role === 'ADMIN' && <button type="button" className="btn btn-sm btn-danger" onClick={() => remove(m)}>Delete</button>}
                 </div>

@@ -129,6 +129,13 @@ service cloud.firestore {
         && ((d.country == 'South Africa' && d.province in ['Eastern Cape', 'Free State', 'Gauteng', 'KwaZulu-Natal', 'Limpopo', 'Mpumalanga', 'North West', 'Northern Cape', 'Western Cape'])
           || (d.country != 'South Africa' && d.province == ''));
     }
+    // Chorister limits of the registration's category (when it still exists).
+    function choristersOk(d) {
+      let path = /databases/$(database)/documents/categories/$(d.categoryId);
+      return !exists(path)
+        || ((get(path).data.get('maxChoristers', null) == null || d.choristers <= get(path).data.maxChoristers)
+          && (get(path).data.get('minChoristers', null) == null || d.choristers >= get(path).data.minChoristers));
+    }
     function popOk(p, uid, id) {
       return p.keys().hasOnly(['path', 'name', 'type', 'size', 'uploadedAt'])
         && str(p.path, 10, 300) && p.path.matches('^pop/' + uid + '/' + id + '/[^/]+$')
@@ -166,7 +173,24 @@ service cloud.firestore {
         && str(request.resource.data.notes, 0, 1000)
         && categoryOk(request.resource.data);
 
-      // The choir: attach or replace proof of payment, or withdraw. Nothing else.
+      // The choir: correct its details (never its category, number, status or payment),
+      // attach or replace proof of payment, or withdraw.
+      allow update: if signedIn() && resource.data.ownerUid == request.auth.uid
+        && resource.data.status != 'withdrawn'
+        && changed().hasOnly(['choirName', 'institution', 'town', 'country', 'province', 'choristers', 'africanPiece', 'westernPiece',
+             'conductorName', 'conductorPhone', 'conductorEmail', 'contactName', 'contactPhone', 'contactEmail', 'notes', 'updatedAt'])
+        && request.resource.data.updatedAt == request.time
+        && str(request.resource.data.choirName, 2, 100)
+        && str(request.resource.data.institution, 0, 100)
+        && str(request.resource.data.town, 2, 60)
+        && placeOk(request.resource.data)
+        && request.resource.data.choristers is int && request.resource.data.choristers >= 4 && request.resource.data.choristers <= 300
+        && choristersOk(request.resource.data)
+        && optStr(request.resource.data, 'africanPiece', 200) && optStr(request.resource.data, 'westernPiece', 200)
+        && str(request.resource.data.conductorName, 2, 80) && phone(request.resource.data.conductorPhone) && email(request.resource.data.conductorEmail)
+        && str(request.resource.data.contactName, 2, 80) && phone(request.resource.data.contactPhone) && email(request.resource.data.contactEmail)
+        && str(request.resource.data.notes, 0, 1000);
+
       allow update: if signedIn() && resource.data.ownerUid == request.auth.uid && (
           (changed().hasOnly(['pop', 'status', 'updatedAt'])
             && resource.data.status in ['awaiting_payment', 'pop_submitted', 'rejected']
@@ -189,6 +213,27 @@ service cloud.firestore {
         && request.resource.data.updatedAt == request.time;
 
       allow delete: if isAdmin();
+    }
+
+    // ---------- prize banking details (one per registration) ----------
+    // Kept apart from the registration so only the choir and administrators can see them;
+    // registration staff do not.
+    match /payouts/{regId} {
+      function ownsReg() {
+        return signedIn() && exists(/databases/$(database)/documents/registrations/$(regId))
+          && get(/databases/$(database)/documents/registrations/$(regId)).data.ownerUid == request.auth.uid;
+      }
+      allow read: if (signedIn() && resource.data.ownerUid == request.auth.uid) || isAdmin();
+      allow create, update: if ownsReg()
+        && request.resource.data.keys().hasOnly(['ownerUid', 'accountHolder', 'bankName', 'accountNumber', 'branchCode', 'accountType', 'updatedAt'])
+        && request.resource.data.ownerUid == request.auth.uid
+        && str(request.resource.data.accountHolder, 2, 100)
+        && str(request.resource.data.bankName, 2, 60)
+        && request.resource.data.accountNumber is string && request.resource.data.accountNumber.matches('^[0-9]{6,16}$')
+        && request.resource.data.branchCode is string && request.resource.data.branchCode.matches('^[0-9]{4,8}$')
+        && str(request.resource.data.accountType, 0, 40)
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if (signedIn() && resource.data.ownerUid == request.auth.uid) || isAdmin();
     }
 
     // ---------- contact form ----------

@@ -26,7 +26,7 @@ export default function Sheets() {
   return (
     <>
       <AdminTitle title="Music sheets" />
-      <div className="flex gap-2 mb-8" role="tablist">
+      <div className="even-cols sm:flex mb-8" role="tablist">
         <button type="button" role="tab" aria-selected={tab === 'sheets'} className={`btn btn-sm ${tab === 'sheets' ? 'btn-dark' : 'btn-outline'}`} onClick={() => setTab('sheets')}>Sheets and documents</button>
         <button type="button" role="tab" aria-selected={tab === 'categories'} className={`btn btn-sm ${tab === 'categories' ? 'btn-dark' : 'btn-outline'}`} onClick={() => setTab('categories')}>Categories</button>
       </div>
@@ -62,7 +62,7 @@ function SheetsTab() {
   return (
     <>
       <div className="flex flex-col sm:flex-row gap-3 sm:items-center justify-between mb-6">
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Season">
+        <div className="even-row sm-natural" style={{ '--even-min': '6rem' } as React.CSSProperties} role="group" aria-label="Season">
           {(['all', ...years] as const).map(y => <button key={y} type="button" aria-pressed={year === y} onClick={() => setYear(y)} className={`btn btn-sm num ${year === y ? 'btn-dark' : 'btn-outline'}`}>{y === 'all' ? 'All seasons' : y}</button>)}
         </div>
         <button type="button" className="btn btn-primary" onClick={() => setEditing('new')} disabled={cats.loading}> Upload a PDF</button>
@@ -197,7 +197,7 @@ function SheetDialog({ sheet, cats, season, onClose }: { sheet: Sheet | 'new' | 
             </label>
           </div>
           {error && <p className="error-text !mt-0" role="alert">{error}</p>}
-          <div className="flex gap-3 justify-end">
+          <div className="even-cols sm:flex sm:justify-end">
             <button type="button" className="btn btn-outline" onClick={onClose} disabled={progress !== null}>Cancel</button>
             <button type="submit" className="btn btn-primary" disabled={progress !== null}>{progress !== null ? <span className="num">Uploading {Math.round(progress * 100)}%</span> : isNew ? 'Upload' : 'Save'}</button>
           </div>

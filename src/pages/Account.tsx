@@ -12,6 +12,7 @@ import { useContent, str } from '../content/store';
 import { toast } from '../services/toast';
 import { confirmAction } from '../services/confirm';
 import { useTitle } from '../lib/useTitle';
+import { BankingDialog, ChoirDetailsDialog, ProfileDetails } from './AccountDialogs';
 
 export const STATUS_STYLE: Record<RegStatus, string> = {
   awaiting_payment: 'bg-gold/20 text-gold-deep',
@@ -37,21 +38,22 @@ export default function Account() {
     <section className="container-page py-12 md:py-16">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
         <div>
-          <p className="text-ink-soft">Signed in as {user?.email}</p>
-          <h1 className="display text-4xl sm:text-5xl mt-2">My registrations</h1>
+          <p className="text-ink-soft break-anywhere">Signed in as <span className="font-medium text-ink">{profile?.name || user?.displayName || user?.email}</span></p>
+          <h1 className="display text-4xl sm:text-5xl mt-2">My account</h1>
         </div>
-        <div className="flex flex-wrap gap-3">
+        <div className="even-row sm-natural">
           {isStaff(profile?.role) && <Link to="/admin" className="btn btn-dark">Admin area</Link>}
-          <Link to="/register" className="btn btn-primary"> Register a choir</Link>
-          <button type="button" className="btn btn-outline" onClick={() => logOut()}> Sign out</button>
+          <Link to="/register" className="btn btn-primary">Register a choir</Link>
+          <button type="button" className="btn btn-outline" onClick={() => logOut()}>Sign out</button>
         </div>
       </div>
 
       {user && !user.emailVerified && user.providerData.some(p => p.providerId === 'password') && (
-        <p className="mt-8 rounded-2xl bg-gold/15 text-gold-deep px-5 py-4 flex gap-3"> Please confirm your email address with the link we sent you, so we can reach you about your registration.</p>
+        <p className="mt-8 rounded-2xl bg-gold/15 text-gold-deep px-5 py-4">Please confirm your email address with the link we sent you, so we can reach you about your registration.</p>
       )}
 
-      <div className="mt-10 space-y-6">
+      <h2 className="h2 mt-12">My choirs</h2>
+      <div className="mt-6 space-y-6">
         {regs.loading && <div className="skeleton h-72" />}
         {regs.error && <p className="error-text">{regs.error}</p>}
         {!regs.loading && sorted.length === 0 && (
@@ -63,11 +65,14 @@ export default function Account() {
         )}
         {sorted.map(r => <RegistrationCard key={r.id} reg={r} />)}
       </div>
+
+      <div className="mt-12"><ProfileDetails /></div>
     </section>
   );
 }
 
 function RegistrationCard({ reg }: { reg: Registration }) {
+  const [editing, setEditing] = useState<'details' | 'bank' | null>(null);
   const pay = useContent('registration');
   const { user } = useAuth();
   const input = useRef<HTMLInputElement>(null);
@@ -174,23 +179,31 @@ function RegistrationCard({ reg }: { reg: Registration }) {
       <div className="mt-6 flex flex-col sm:flex-row sm:items-center gap-3 sm:justify-between border-t border-line pt-6">
         <div className="text-sm text-ink-soft min-w-0">
           {reg.pop ? (
-            <button type="button" onClick={viewPop} className="inline-flex items-center gap-2 hover:text-ink text-left">             <span className="break-all">{reg.pop.name}</span> <span className="num shrink-0">({[fileSize(reg.pop.size), formatStamp(reg.pop.uploadedAt)].filter(Boolean).join(', ')})</span>
+            <button type="button" onClick={viewPop} className="inline-flex flex-wrap items-center gap-x-2 hover:text-ink text-left underline-offset-2 hover:underline"><span className="break-all">{reg.pop.name}</span> <span className="num shrink-0">({[fileSize(reg.pop.size), formatStamp(reg.pop.uploadedAt)].filter(Boolean).join(', ')})</span>
             </button>
           ) : canUpload ? 'No proof of payment uploaded yet.' : null}
         </div>
-        <div className="flex flex-wrap gap-3 shrink-0">
-          {reg.status !== 'withdrawn' && <Link to={`/prescribed-music?cat=${reg.categoryId}`} className="btn btn-outline"> Music</Link>}
+        <div className="even-row sm-natural shrink-0">
+          {reg.status !== 'withdrawn' && <Link to={`/prescribed-music?cat=${reg.categoryId}`} className="btn btn-outline">Music</Link>}
           {canUpload && (
             <>
               <input ref={input} type="file" accept={FILE_RULES.pop.types.join(',')} className="sr-only" id={`pop-${reg.id}`} onChange={e => e.target.files?.[0] && upload(e.target.files[0])} disabled={progress !== null} />
-              <label htmlFor={`pop-${reg.id}`} className={`btn ${reg.pop ? 'btn-outline' : 'btn-primary'} ${progress !== null ? 'opacity-60 pointer-events-none' : ''}`}>                 {progress !== null ? <span className="num">Uploading {Math.round(progress * 100)}%</span> : reg.pop ? 'Replace proof of payment' : 'Upload proof of payment'}
+              <label htmlFor={`pop-${reg.id}`} className={`btn ${reg.pop ? 'btn-outline' : 'btn-primary'} ${progress !== null ? 'opacity-60 pointer-events-none' : ''}`}>{progress !== null ? <span className="num">Uploading {Math.round(progress * 100)}%</span> : reg.pop ? 'Replace proof of payment' : 'Upload proof of payment'}
               </label>
             </>
           )}
           {reg.status !== 'withdrawn' && reg.status !== 'verified' && <button type="button" className="btn btn-danger" onClick={withdraw}>Withdraw</button>}
         </div>
       </div>
-      {canUpload && <p className="text-xs text-ink-soft mt-3">{FILE_RULES.pop.label}.</p>}
+      {canUpload && <p className="text-sm text-ink-soft mt-3">{FILE_RULES.pop.label}.</p>}
+      {reg.status !== 'withdrawn' && (
+        <div className="mt-6 pt-6 border-t border-line even-row sm-natural">
+          <button type="button" className="btn btn-outline" onClick={() => setEditing('details')}>Update choir details</button>
+          <button type="button" className="btn btn-outline" onClick={() => setEditing('bank')}>Prize banking details</button>
+        </div>
+      )}
+      <ChoirDetailsDialog reg={reg} open={editing === 'details'} onClose={() => setEditing(null)} />
+      <BankingDialog reg={reg} open={editing === 'bank'} onClose={() => setEditing(null)} />
     </article>
   );
 }

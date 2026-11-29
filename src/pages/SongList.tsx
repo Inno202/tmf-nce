@@ -46,7 +46,7 @@ export default function SongList() {
       <section className="section container-page">
 
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-          <div className={`flex flex-wrap gap-2 ${cats.data.length ? '' : 'hidden'}`} role="group" aria-label="Category">
+          <div className={`even-row lg:flex-1 ${cats.data.length ? '' : 'hidden'}`} style={{ '--even-min': '7.5rem' } as React.CSSProperties} role="group" aria-label="Category">
             {[{ id: 'all', name: 'All' }, ...cats.data].map(c => (
               <button
                 key={c.id}

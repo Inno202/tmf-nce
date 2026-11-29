@@ -71,7 +71,25 @@ jobs:
           # to tmfnce.co.za and NOINDEX to false (or remove it).
           SITE_DOMAIN: tmf.clientdev.co.za
           NOINDEX: 'true'
+          # Set the repository variable AUTH_DOMAIN to the site's domain (tmf.clientdev.co.za)
+          # once that domain's sign-in address is allowed in Google Cloud (see README).
+          VITE_AUTH_DOMAIN: ${{ vars.AUTH_DOMAIN }}
         run: npm run build
+      - name: Copy the Firebase sign-in helper onto the site
+        # Lets Google sign-in run on the site's own domain instead of tmf-f7170.firebaseapp.com.
+        # Never blocks publishing: without these files sign-in simply uses the Firebase address.
+        continue-on-error: true
+        run: |
+          set -e
+          mkdir -p dist/__/auth dist/__/firebase
+          base=https://tmf-f7170.firebaseapp.com/__
+          curl -fsSL "$base/auth/handler" -o dist/__/auth/handler.html
+          curl -fsSL "$base/auth/handler.js" -o dist/__/auth/handler.js
+          curl -fsSL "$base/auth/experiments.js" -o dist/__/auth/experiments.js
+          curl -fsSL "$base/auth/iframe" -o dist/__/auth/iframe.html
+          curl -fsSL "$base/auth/iframe.js" -o dist/__/auth/iframe.js
+          curl -fsSL "$base/firebase/init.json" -o dist/__/firebase/init.json
+          ls -la dist/__/auth
       - name: Publish to GitHub Pages (gh-pages branch)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

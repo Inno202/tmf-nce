@@ -7,7 +7,7 @@ export default function NotFound() {
       <p className="num font-display text-red-deep text-xl">404</p>
       <h1 className="display text-4xl sm:text-6xl mt-3">This page is not here</h1>
       <p className="text-lg text-ink-soft mt-6">The link may be old or mistyped. Try the home page or the prescribed music.</p>
-      <div className="mt-10 flex flex-col sm:flex-row gap-3">
+      <div className="mt-10 even-row sm-natural">
         <Link to="/" className="btn btn-dark">Home page</Link>
         <Link to="/prescribed-music" className="btn btn-outline">Prescribed music</Link>
       </div>

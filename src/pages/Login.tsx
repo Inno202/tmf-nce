@@ -7,6 +7,7 @@ import { GoogleMark } from '../components/GoogleMark';
 import { F } from './Contact';
 import { toast } from '../services/toast';
 import { useTitle } from '../lib/useTitle';
+import { Spinner } from '../components/Spinner';
 
 type Mode = 'signin' | 'signup' | 'reset';
 
@@ -88,7 +89,7 @@ export default function Login() {
             )}
             {error && <p className="error-text !mt-0" role="alert">{error}</p>}
             <button type="submit" className="btn btn-primary w-full" disabled={busy}>
-              {busy ? 'Please wait…' : mode === 'signup' ? 'Create account' : mode === 'reset' ? 'Send reset link' : 'Sign in'}
+              {busy ? <><Spinner /> Please wait</> : mode === 'signup' ? 'Create account' : mode === 'reset' ? 'Send reset link' : 'Sign in'}
             </button>
           </form>
           {mode !== 'reset' && (

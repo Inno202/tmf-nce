@@ -50,7 +50,7 @@ export default function Rules() {
               </ul>
             </article>
           )}
-          <div className="pt-6 flex flex-col sm:flex-row gap-3">
+          <div className="pt-6 even-row sm-natural">
             <Link to="/register" className="btn btn-primary">Register your choir <ArrowRight size={18} className="btn-arrow" aria-hidden="true" /></Link>
             <Link to="/prescribed-music" className="btn btn-outline">Prescribed music</Link>
           </div>

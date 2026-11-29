@@ -8,6 +8,7 @@ import { toast } from '../services/toast';
 import { confirmAction } from '../services/confirm';
 import { ImageField, ImagesField } from './Uploads';
 import { AdminTitle } from './AdminApp';
+import { Spinner } from '../components/Spinner';
 
 type Item = Record<string, string>;
 
@@ -59,7 +60,7 @@ export default function ContentEditor() {
   return (
     <>
       <AdminTitle title="Page content" />
-      <div className="flex flex-wrap gap-2 mb-8" role="tablist" aria-label="Page">
+      <div className="even-row mb-8" style={{ '--even-min': '8rem' } as React.CSSProperties} role="tablist" aria-label="Page">
         {SCHEMAS.map(s => (
           <button key={s.id} type="button" role="tab" aria-selected={s.id === pageId} onClick={() => setParams({ page: s.id })} className={`btn btn-sm ${s.id === pageId ? 'btn-dark' : 'btn-outline'}`}>{s.title}</button>
         ))}
@@ -77,9 +78,9 @@ export default function ContentEditor() {
       <div className="fixed bottom-0 inset-x-0 lg:left-72 z-40 px-4 sm:px-6 lg:px-10 pb-4">
         <div className={`panel !py-3 !px-4 sm:!px-5 flex items-center justify-between gap-3 transition ${dirty ? 'ring-2 ring-red/40' : ''}`}>
           <p className="text-sm text-ink-soft">{dirty ? 'You have unsaved changes.' : 'All changes saved.'}</p>
-          <div className="flex gap-2">
+          <div className="even-cols">
             {dirty && <button type="button" className="btn btn-outline btn-sm" onClick={() => setDraft(base)}>Discard</button>}
-            <button type="button" className="btn btn-primary btn-sm" onClick={save} disabled={!dirty || busy}> {busy ? 'Saving…' : 'Save'}</button>
+            <button type="button" className="btn btn-primary btn-sm" onClick={save} disabled={!dirty || busy}>{busy ? <><Spinner label="Saving" /> Saving</> : 'Save'}</button>
           </div>
         </div>
       </div>

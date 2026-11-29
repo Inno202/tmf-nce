@@ -92,7 +92,7 @@ export default function AdminApp() {
         <div className="p-6 border-t border-white/10 text-sm">
           <p className="font-medium truncate">{profile?.name}</p>
           <p className="text-white/60 truncate">{role ? ROLE_LABEL[role] : ''}</p>
-          <div className="mt-4 flex gap-2">
+          <div className="mt-4 even-cols">
             <Link to="/" className="btn btn-ghost-light btn-sm">Website</Link>
             <button type="button" onClick={() => logOut()} className="btn btn-ghost-light btn-sm">Sign out</button>
           </div>
@@ -122,7 +122,7 @@ export function AdminTitle({ title, children }: { title: string; children?: Reac
   return (
     <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
       <h1 className="display text-3xl sm:text-4xl">{title}</h1>
-      {children && <div className="flex flex-wrap gap-2">{children}</div>}
+      {children && <div className="even-row sm-natural">{children}</div>}
     </div>
   );
 }

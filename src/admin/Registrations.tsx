@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { doc, serverTimestamp, updateDoc } from 'firebase/firestore';
+import { doc, getDoc, serverTimestamp, updateDoc } from 'firebase/firestore';
 import { getDownloadURL, ref } from 'firebase/storage';
 import { X } from 'lucide-react';
 import { db, storage } from '../lib/firebase';
@@ -107,9 +107,9 @@ export default function Registrations() {
       </AdminTitle>
 
       {/* 1. Category: the main sorting. */}
-      <div className="flex gap-2 overflow-x-auto pb-2 -mx-1 px-1" role="tablist" aria-label="Category">
+      <div className="even-row" style={{ '--even-min': '8rem' } as React.CSSProperties} role="tablist" aria-label="Category">
         {['all', ...tabs].map(t => (
-          <button key={t} type="button" role="tab" aria-selected={cat === t} onClick={() => setFilter('cat', t)} className={`btn btn-sm shrink-0 ${cat === t ? 'btn-dark' : 'btn-outline'}`}>
+          <button key={t} type="button" role="tab" aria-selected={cat === t} onClick={() => setFilter('cat', t)} className={`btn btn-sm ${cat === t ? 'btn-dark' : 'btn-outline'}`}>
             {t === 'all' ? 'All' : t} <span className="num opacity-70">{t === 'all' ? regs.data.length : regs.data.filter(r => r.categoryName === t).length}</span>
           </button>
         ))}
@@ -172,7 +172,14 @@ export default function Registrations() {
 }
 
 function RegistrationDialog({ reg, onClose }: { reg: Registration | null; onClose: () => void }) {
-  const { user } = useAuth();
+  const { user, profile } = useAuth();
+  // Prize banking details: administrators only (the database refuses everyone else).
+  const [bank, setBank] = useState<Record<string, string> | null | undefined>(undefined);
+  useEffect(() => {
+    setBank(undefined);
+    if (!reg || profile?.role !== 'ADMIN') return;
+    getDoc(doc(db, 'payouts', reg.id)).then(s => setBank(s.exists() ? (s.data() as Record<string, string>) : null), () => setBank(null));
+  }, [reg?.id, profile?.role]);
   const dialog = useRef<HTMLDialogElement>(null);
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
@@ -249,6 +256,19 @@ function RegistrationDialog({ reg, onClose }: { reg: Registration | null; onClos
               </div>
             ) : <p className="text-sm text-ink-soft mt-1">Not uploaded yet.</p>}
           </div>
+
+          {profile?.role === 'ADMIN' && (
+            <div className="mt-4 rounded-2xl bg-sand p-5">
+              <p className="font-medium">Prize banking details</p>
+              {bank === undefined ? <div className="skeleton h-10 mt-2" /> : bank === null ? <p className="text-sm text-ink-soft mt-1">Not added by the choir yet.</p> : (
+                <dl className="mt-2 grid gap-x-6 gap-y-2 sm:grid-cols-2 text-sm">
+                  {[['Account holder', bank.accountHolder], ['Bank', bank.bankName], ['Account number', bank.accountNumber], ['Branch code', bank.branchCode], ['Account type', bank.accountType || '—']].map(([k, v]) => (
+                    <div key={k}><dt className="text-ink-soft">{k}</dt><dd className="font-medium num break-anywhere">{v}</dd></div>
+                  ))}
+                </dl>
+              )}
+            </div>
+          )}
 
           <label className="block mt-6">
             <span className="label">Note to the choir (shown on their account)</span>
