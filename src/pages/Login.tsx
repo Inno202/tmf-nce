@@ -62,18 +62,10 @@ export default function Login() {
     <section className="container-page py-12 md:py-20">
       <div className="max-w-md mx-auto">
         <h1 className="display text-4xl text-center">
-          {mode === 'signup' ? <>Create an account</> : mode === 'reset' ? <>Reset your password</> : <>Welcome back</>}
+          {mode === 'signup' ? <>Create an account</> : mode === 'reset' ? <>Reset your password</> : <>Sign in</>}
         </h1>
 
         <div className="panel mt-10">
-          {mode !== 'reset' && (
-            <>
-              <button type="button" onClick={google} disabled={busy} className="btn btn-outline w-full">
-                <GoogleMark className="w-5 h-5" /> Continue with Google
-              </button>
-              <div className="flex items-center gap-4 my-6 text-sm text-ink-soft"><span className="h-px bg-line flex-grow" />or with email<span className="h-px bg-line flex-grow" /></div>
-            </>
-          )}
           <form onSubmit={submit} noValidate className="grid gap-5">
             {mode === 'signup' && (
               <>
@@ -99,6 +91,14 @@ export default function Login() {
               {busy ? 'Please wait…' : mode === 'signup' ? 'Create account' : mode === 'reset' ? 'Send reset link' : 'Sign in'}
             </button>
           </form>
+          {mode !== 'reset' && (
+            <>
+              <div className="flex items-center gap-4 my-5 text-sm text-ink-soft"><span className="h-px bg-line flex-grow" />or<span className="h-px bg-line flex-grow" /></div>
+              <button type="button" onClick={google} disabled={busy} className="btn btn-outline w-full">
+                <GoogleMark className="w-5 h-5" /> Continue with Google
+              </button>
+            </>
+          )}
           <div className="mt-6 text-sm text-center space-y-2">
             {mode === 'signin' && (
               <>
