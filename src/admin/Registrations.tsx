@@ -107,7 +107,7 @@ export default function Registrations() {
       </AdminTitle>
 
       {/* 1. Category: the main sorting. */}
-      <div className="even-row" style={{ '--even-min': '8rem' } as React.CSSProperties} role="tablist" aria-label="Category">
+      <div className="even-row fit" style={{ '--even-min': '8rem' } as React.CSSProperties} role="tablist" aria-label="Category">
         {['all', ...tabs].map(t => (
           <button key={t} type="button" role="tab" aria-selected={cat === t} onClick={() => setFilter('cat', t)} className={`btn btn-sm ${cat === t ? 'btn-dark' : 'btn-outline'}`}>
             {t === 'all' ? 'All' : t} <span className="num opacity-70">{t === 'all' ? regs.data.length : regs.data.filter(r => r.categoryName === t).length}</span>

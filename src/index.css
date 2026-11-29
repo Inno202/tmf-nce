@@ -137,6 +137,9 @@
   .even-row > * { flex: 1 1 var(--even-min, 8.5rem); min-width: 0; }
   .even-cols { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: .5rem; }
   .even-row > .btn, .even-cols > .btn { padding-inline: .75rem; }
+  /* Chips with labels of very different lengths (category names): each starts at its
+     own text width, never wraps or squeezes its label, and rows still fill the width. */
+  .even-row.fit > * { flex: 1 1 auto; white-space: nowrap; }
   /* On wide screens a group can sit at its natural width (e.g. hero actions). */
   @media (min-width: 640px) {
     .even-row.sm-natural > * { flex: 0 0 auto; }

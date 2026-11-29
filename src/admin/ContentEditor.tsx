@@ -60,7 +60,7 @@ export default function ContentEditor() {
   return (
     <>
       <AdminTitle title="Page content" />
-      <div className="even-row mb-8" style={{ '--even-min': '8rem' } as React.CSSProperties} role="tablist" aria-label="Page">
+      <div className="even-row fit mb-8" style={{ '--even-min': '8rem' } as React.CSSProperties} role="tablist" aria-label="Page">
         {SCHEMAS.map(s => (
           <button key={s.id} type="button" role="tab" aria-selected={s.id === pageId} onClick={() => setParams({ page: s.id })} className={`btn btn-sm ${s.id === pageId ? 'btn-dark' : 'btn-outline'}`}>{s.title}</button>
         ))}
