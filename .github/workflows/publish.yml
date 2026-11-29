@@ -1,0 +1,79 @@
+# Checks and publishes the website.
+#  - Every push to main: type check, unit tests and the database/file security-rule tests
+#    (in the Firebase emulators). Only if they all pass is the site built and published
+#    to GitHub Pages (the gh-pages branch).
+#  - Can also be started by hand: Actions > Check and publish > Run workflow.
+name: Check and publish
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - name: Type check
+        run: npm run lint
+      - name: Unit tests
+        run: npm run test:unit
+      - name: Security-rule tests (Firestore and Storage emulators)
+        run: npm run test:rules
+
+  publish:
+    needs: test
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Deploy database and file rules to Firebase (only once the secret is set up, see README)
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          if [ -z "$FIREBASE_SERVICE_ACCOUNT" ]; then
+            echo "::notice::FIREBASE_SERVICE_ACCOUNT is not set, so the rules were not deployed. Deploy them by hand (README, step 2) or add the secret."
+            exit 0
+          fi
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/sa.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
+          npx -y firebase-tools@13 deploy --only firestore:rules,firestore:indexes,storage --project tmf-f7170 --non-interactive
+          rm -f "$RUNNER_TEMP/sa.json"
+      - name: Build
+        env:
+          VITE_RECAPTCHA_SITE_KEY: ${{ vars.RECAPTCHA_SITE_KEY }}
+        run: npm run build
+      - name: Publish to GitHub Pages (gh-pages branch)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          npx -y gh-pages@6 -d dist --nojekyll \
+            -m "Publish from main (${GITHUB_SHA::7})" \
+            -r "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git"

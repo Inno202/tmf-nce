@@ -1,0 +1,3 @@
+User-agent: *
+Disallow: /tmf-nce/admin
+Disallow: /tmf-nce/account
