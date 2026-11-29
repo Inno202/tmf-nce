@@ -57,7 +57,7 @@ export function Navbar() {
             <Link to={user ? accountTo : '/login'} className="icon-btn text-ink" aria-label={user ? 'My account' : 'Sign in'}>
               <UserRound size={20} aria-hidden="true" />
             </Link>
-            <Link to="/register" className="btn btn-primary btn-sm hidden sm:inline-flex">
+            <Link to="/register" className="btn btn-primary btn-sm hidden xl:inline-flex">
               Register your choir <ArrowRight size={16} className="btn-arrow" aria-hidden="true" />
             </Link>
             <button type="button" className="icon-btn xl:hidden bg-sand text-ink" onClick={() => setOpen(true)} aria-label="Open menu" aria-expanded={open}>
