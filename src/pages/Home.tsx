@@ -30,7 +30,7 @@ export default function Home() {
           <h1 className="statement text-[2.5rem] leading-[1.08] sm:text-6xl lg:text-7xl"><AccentTitle text={str(c, 'heroTitle')} /></h1>
           <div className="mt-9 flex flex-col sm:flex-row gap-3">
             <Link to="/register" className="btn btn-primary">{open ? 'Register your choir' : 'Registration'} <ArrowRight size={18} className="btn-arrow" aria-hidden="true" /></Link>
-            <Link to="/song-list" className="btn btn-ghost-light">Song List</Link>
+            <Link to="/prescribed-music" className="btn btn-ghost-light">Prescribed music</Link>
           </div>
         </div>
       </HeroSlideshow>

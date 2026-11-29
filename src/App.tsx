@@ -79,7 +79,8 @@ export default function App() {
                   <Route path="/" element={<Home />} />
                   <Route path="/about" element={<About />} />
                   <Route path="/rules" element={<Rules />} />
-                  <Route path="/song-list" element={<SongList />} />
+                  <Route path="/prescribed-music" element={<SongList />} />
+                  <Route path="/song-list" element={<Navigate to="/prescribed-music" replace />} />
                   <Route path="/gallery" element={<Gallery />} />
                   <Route path="/news" element={<News />} />
                   <Route path="/news/:id" element={<NewsPost />} />

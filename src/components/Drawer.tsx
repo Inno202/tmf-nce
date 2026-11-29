@@ -21,7 +21,7 @@ export function Drawer({ open, onClose, label, children, foot }: { open: boolean
   }, [open]);
   useEffect(() => {
     if (!open) return;
-    const wide = window.matchMedia('(min-width: 1024px)');
+    const wide = window.matchMedia('(min-width: 1280px)');
     const onChange = () => { if (wide.matches) onClose(); };
     wide.addEventListener('change', onChange);
     return () => wide.removeEventListener('change', onChange);

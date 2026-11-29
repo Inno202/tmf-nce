@@ -1,6 +1,6 @@
 # Tiro Mpane Foundation National Choral Eisteddfod (TMF-NCE)
 
-The new website for the TMF-NCE: public pages, a Song List where choirs download the prescribed music by category, online choir registration with proof-of-payment upload, and an admin area to run it all.
+The new website for the TMF-NCE: public pages, a Prescribed music where choirs download the prescribed music by category, online choir registration with proof-of-payment upload, and an admin area to run it all.
 
 Live preview: **https://inno202.github.io/tmf-nce/**
 
@@ -12,7 +12,7 @@ Live preview: **https://inno202.github.io/tmf-nce/**
 
 | For | What |
 | --- | --- |
-| Visitors | Home (photo slideshow), About, Rules (numbered sections), Song List (filter by category, season, search; PDF downloads), Gallery (full-screen viewer), News, Sponsors, Contact form, Privacy/Terms/Cookies |
+| Visitors | Home (photo slideshow), About, Rules (numbered sections), Prescribed music (filter by category, season, search; PDF downloads), Gallery (full-screen viewer), News, Sponsors, Contact form, Privacy/Terms/Cookies |
 | Choirs | Create an account (email or Google), register one or more choirs (category, country, province for South Africa, and the African and Western pieces chosen from the category's list), see the bank details, upload proof of payment (PDF/JPG/PNG, 5 MB), follow the status, withdraw |
 | Registrars | See every registration by season, sorted by category, with province, payment and country filters and search; see each choir's chosen pieces, open the proof of payment, mark **Payment verified** or **Needs attention** (with a note the choir sees), export to Excel (CSV); read and handle contact messages |
 | Editors | Edit every page's text and photos, the bank details, fee, closing date and whether registrations are open; upload music sheets (PDF, 20 MB) per category and season; manage categories (with minimum and maximum choristers), news, the gallery (photos filed by season and event) and sponsors |

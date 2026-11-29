@@ -49,7 +49,7 @@ function SheetsTab() {
     .sort((a, b) => b.year - a.year || catName(a.categoryId).localeCompare(catName(b.categoryId)) || a.title.localeCompare(b.title));
 
   const togglePublish = async (s: Sheet) => {
-    try { await updateDoc(doc(db, 'sheets', s.id), { published: !s.published }); toast.success(s.published ? 'Hidden from the Song List.' : 'Published on the Song List.'); }
+    try { await updateDoc(doc(db, 'sheets', s.id), { published: !s.published }); toast.success(s.published ? 'Hidden from the Prescribed music.' : 'Published on the Prescribed music.'); }
     catch { toast.error('Could not update. Try again.'); }
   };
   const remove = async (s: Sheet) => {
@@ -151,7 +151,7 @@ function SheetDialog({ sheet, cats, season, onClose }: { sheet: Sheet | 'new' | 
       } else {
         await addDoc(collection(db, 'sheets'), { ...data, ...fileData, createdAt: serverTimestamp() });
       }
-      toast.success(current ? 'Sheet updated.' : data.published ? 'Uploaded and published on the Song List.' : 'Uploaded (hidden until you publish it).');
+      toast.success(current ? 'Sheet updated.' : data.published ? 'Uploaded and published on the Prescribed music.' : 'Uploaded (hidden until you publish it).');
       onClose();
     } catch (err) {
       setError((err as { code?: string }).code?.startsWith('storage/') ? storageMessage(err) : 'Could not save. Try again.');
@@ -193,7 +193,7 @@ function SheetDialog({ sheet, cats, season, onClose }: { sheet: Sheet | 'new' | 
             <label className="block"><span className="label">Season</span><input className="field num" inputMode="numeric" value={form.year} onChange={set('year')} maxLength={4} /></label>
             <label className="flex items-center gap-3 min-h-[48px] sm:mt-7">
               <input type="checkbox" className="w-5 h-5 accent-red" checked={form.published} onChange={e => setForm(s => ({ ...s, published: e.target.checked }))} />
-              <span>Show on the Song List</span>
+              <span>Show on the Prescribed music</span>
             </label>
           </div>
           {error && <p className="error-text !mt-0" role="alert">{error}</p>}
@@ -246,7 +246,7 @@ function CategoriesTab() {
 
   return (
     <>
-      <p className="text-ink-soft mb-6 max-w-3xl">Categories appear on the registration form, the rules page and the Song List. Untick "open for registration" to keep a category visible but stop new registrations in it.</p>
+      <p className="text-ink-soft mb-6 max-w-3xl">Categories appear on the registration form, the rules page and the Prescribed music. Untick "open for registration" to keep a category visible but stop new registrations in it.</p>
       {cats.loading && <div className="skeleton h-48" />}
       {!cats.loading && cats.data.length === 0 && (
         <div className="panel text-center py-12">

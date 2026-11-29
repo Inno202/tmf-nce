@@ -43,7 +43,7 @@ export default function Register() {
             <Fact label="Registration closes"><span className="num">{str(reg, 'closes')}</span></Fact>
             <Fact label="To complete">Register, pay by EFT or deposit, then upload your proof of payment.</Fact>
           </ul>
-          <p className="text-sm text-ink-soft">Please read the <Link to="/rules" className="underline">rules</Link> and download the <Link to="/song-list" className="underline">prescribed music</Link> for your category.</p>
+          <p className="text-sm text-ink-soft">Please read the <Link to="/rules" className="underline">rules</Link> and download the <Link to="/prescribed-music" className="underline">prescribed music</Link> for your category.</p>
         </aside>
 
         <div className="lg:col-span-8">
@@ -293,7 +293,7 @@ function PrescribedMusic({ category, pieces, value, errors, onChange }: {
         <h2 className="h3">Music</h2>
         <p className="mt-1 text-ink-soft">
           {!category ? 'Choose a category above to see its list of pieces.'
-            : all.length === 0 ? <>The list for {category.name} has not been published yet. It will appear here and on the <Link to="/song-list" className="underline">Song List</Link>.</>
+            : all.length === 0 ? <>The list for {category.name} has not been published yet. It will appear here and on the <Link to="/prescribed-music" className="underline">Prescribed music</Link>.</>
             : <>Choose one African and one Western piece from the {category.name} list{pieces.year ? <> (<span className="num">{pieces.year}</span>)</> : null}.</>}
         </p>
       </div>

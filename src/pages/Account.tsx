@@ -179,7 +179,7 @@ function RegistrationCard({ reg }: { reg: Registration }) {
           ) : canUpload ? 'No proof of payment uploaded yet.' : null}
         </div>
         <div className="flex flex-wrap gap-3 shrink-0">
-          {reg.status !== 'withdrawn' && <Link to={`/song-list?cat=${reg.categoryId}`} className="btn btn-outline"> Music</Link>}
+          {reg.status !== 'withdrawn' && <Link to={`/prescribed-music?cat=${reg.categoryId}`} className="btn btn-outline"> Music</Link>}
           {canUpload && (
             <>
               <input ref={input} type="file" accept={FILE_RULES.pop.types.join(',')} className="sr-only" id={`pop-${reg.id}`} onChange={e => e.target.files?.[0] && upload(e.target.files[0])} disabled={progress !== null} />

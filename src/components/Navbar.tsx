@@ -11,7 +11,7 @@ import { useContent, str } from '../content/store';
 export const NAV = [
   { to: '/about', label: 'About' },
   { to: '/rules', label: 'Rules' },
-  { to: '/song-list', label: 'Song List' },
+  { to: '/prescribed-music', label: 'Prescribed music' },
   { to: '/gallery', label: 'Gallery' },
   { to: '/news', label: 'News' },
   { to: '/sponsors', label: 'Sponsors' },
@@ -41,12 +41,12 @@ export function Navbar() {
           <Link to="/" className="shrink-0" aria-label="TMF-NCE home">
             <Logo className="h-14 w-auto" />
           </Link>
-          <ul className="hidden lg:flex items-center gap-1">
+          <ul className="hidden xl:flex items-center gap-1">
             {NAV.map(item => (
               <li key={item.to}>
                 <NavLink
                   to={item.to}
-                  className={({ isActive }) => `nav-link px-3 py-2 font-display font-medium text-[0.92rem] transition-colors ${isActive ? 'text-red-deep' : 'text-ink/80 hover:text-ink'}`}
+                  className={({ isActive }) => `nav-link whitespace-nowrap px-3 py-2 font-display font-medium text-[0.92rem] transition-colors ${isActive ? 'text-red-deep' : 'text-ink/80 hover:text-ink'}`}
                 >
                   {item.label}
                 </NavLink>
@@ -60,7 +60,7 @@ export function Navbar() {
             <Link to="/register" className="btn btn-primary btn-sm hidden sm:inline-flex">
               Register your choir <ArrowRight size={16} className="btn-arrow" aria-hidden="true" />
             </Link>
-            <button type="button" className="icon-btn lg:hidden bg-sand text-ink" onClick={() => setOpen(true)} aria-label="Open menu" aria-expanded={open}>
+            <button type="button" className="icon-btn xl:hidden bg-sand text-ink" onClick={() => setOpen(true)} aria-label="Open menu" aria-expanded={open}>
               <Menu size={20} aria-hidden="true" />
             </button>
           </div>

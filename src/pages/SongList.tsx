@@ -16,7 +16,7 @@ const TYPE_STYLE: Record<string, string> = {
 };
 
 export default function SongList() {
-  useTitle('Song list');
+  useTitle('Prescribed music');
   const sheets = useLive<Sheet>(qPublishedSheets(), []);
   const cats = useLive<Category>(qCategories(), []);
   const years = useMemo(() => [...new Set(sheets.data.map(s => s.year))].sort((a, b) => b - a), [sheets.data]);
@@ -42,7 +42,7 @@ export default function SongList() {
 
   return (
     <>
-      <PageHero title="Song list" image="photos/choir-theatre.webp" />
+      <PageHero title="Prescribed music" image="photos/choir-theatre.webp" />
       <section className="section container-page">
 
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">

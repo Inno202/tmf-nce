@@ -8,7 +8,7 @@ import { Eyebrow, RichText } from '../lib/text';
 import { useTitle } from '../lib/useTitle';
 import { toast } from '../services/toast';
 
-const SUBJECTS = ['Choir registration', 'Rules and categories', 'Music and song list', 'Tickets and events', 'Sponsorship and partnerships', 'Media', 'Something else'];
+const SUBJECTS = ['Choir registration', 'Rules and categories', 'Prescribed music', 'Tickets and events', 'Sponsorship and partnerships', 'Media', 'Something else'];
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 export default function Contact() {

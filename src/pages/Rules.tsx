@@ -52,7 +52,7 @@ export default function Rules() {
           )}
           <div className="pt-6 flex flex-col sm:flex-row gap-3">
             <Link to="/register" className="btn btn-primary">Register your choir <ArrowRight size={18} className="btn-arrow" aria-hidden="true" /></Link>
-            <Link to="/song-list" className="btn btn-outline">Prescribed music</Link>
+            <Link to="/prescribed-music" className="btn btn-outline">Prescribed music</Link>
           </div>
         </div>
       </section>
