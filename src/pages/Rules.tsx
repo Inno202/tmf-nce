@@ -40,10 +40,10 @@ export default function Rules() {
           {cats.data.length > 0 && (
             <article id="categories" className="panel scroll-mt-28">
               <h2 className="h3 text-3xl">Categories this season</h2>
-              <ul className="mt-6 divide-y divide-line">
+              <ul className="mt-6 divide-y divide-line sm:grid sm:grid-cols-[max-content_1fr] sm:gap-x-10">
                 {cats.data.map(cat => (
-                  <li key={cat.id} className="py-4 flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-6">
-                    <span className="font-display uppercase text-xl sm:w-56 shrink-0">{cat.name}</span>
+                  <li key={cat.id} className="py-4 grid gap-y-1 gap-x-10 sm:col-span-2 sm:grid-cols-subgrid sm:items-baseline">
+                    <span className="font-display font-semibold text-lg break-words">{cat.name}</span>
                     <span className="text-ink-soft">{cat.description}{cat.maxChoristers ? <> Up to <span className="num">{cat.maxChoristers}</span> choristers.</> : null}</span>
                   </li>
                 ))}
