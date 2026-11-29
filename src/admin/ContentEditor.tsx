@@ -18,13 +18,17 @@ export default function ContentEditor() {
   const live = useContent(pageId);
   const { user } = useAuth();
   const [draft, setDraft] = useState<PageContent>(live);
+  // The version the draft started from. "Unsaved changes" means the draft differs from it,
+  // so content arriving from the database after the page opens is never mistaken for an edit.
+  const [base, setBase] = useState<PageContent>(live);
   const [busy, setBusy] = useState(false);
-  const dirty = useMemo(() => JSON.stringify(draft) !== JSON.stringify(live), [draft, live]);
+  const dirty = useMemo(() => JSON.stringify(draft) !== JSON.stringify(base), [draft, base]);
 
   // A fresh copy whenever another page is chosen, or when the saved content changes and
   // nothing is being edited here.
-  useEffect(() => { setDraft(live); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [pageId]);
-  useEffect(() => { if (!dirty) setDraft(live); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [live]);
+  useEffect(() => { setDraft(live); setBase(live); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [pageId]);
+  // Newer saved content (first load, or another editor saving): take it if nothing is being edited.
+  useEffect(() => { if (!dirty) { setDraft(live); setBase(live); } else setBase(live); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [live]);
 
   // Warn before leaving with unsaved changes (inside the app and when closing the tab).
   const blocker = useBlocker(({ currentLocation, nextLocation }) => dirty && (currentLocation.pathname !== nextLocation.pathname || currentLocation.search !== nextLocation.search));
@@ -74,7 +78,7 @@ export default function ContentEditor() {
         <div className={`panel !py-3 !px-4 sm:!px-5 flex items-center justify-between gap-3 transition ${dirty ? 'ring-2 ring-red/40' : ''}`}>
           <p className="text-sm text-ink-soft">{dirty ? 'You have unsaved changes.' : 'All changes saved.'}</p>
           <div className="flex gap-2">
-            {dirty && <button type="button" className="btn btn-outline btn-sm" onClick={() => setDraft(live)}> Discard</button>}
+            {dirty && <button type="button" className="btn btn-outline btn-sm" onClick={() => setDraft(base)}>Discard</button>}
             <button type="button" className="btn btn-primary btn-sm" onClick={save} disabled={!dirty || busy}> {busy ? 'Saving…' : 'Save'}</button>
           </div>
         </div>
