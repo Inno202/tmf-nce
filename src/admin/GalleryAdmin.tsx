@@ -87,7 +87,7 @@ export default function GalleryAdmin() {
           const list = photos.filter(p => (p.season || 0) === g);
           return (
             <section key={g}>
-              <h2 className="h3 num mb-4">{g ? `${g} season` : 'No season'} <span className="text-ink-soft font-normal text-base">({list.length})</span></h2>
+              <h2 className="eyebrow num mb-5">{g ? `${g} season` : 'No season'} ({list.length})</h2>
               <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                 {list.map((p, i) => (
                   <li key={p.id} className="panel !p-3">

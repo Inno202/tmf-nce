@@ -8,7 +8,7 @@ import { withStarterPhotos } from '../content/useStarter';
 import { lightbox } from '../services/lightbox';
 import { useTitle } from '../lib/useTitle';
 
-/** Photos grouped by season (newest first), then by event within a season. */
+/** Photos grouped by season, newest first. */
 export default function Gallery() {
   useTitle('Gallery');
   const photos = withStarterPhotos(useLive<Photo>(qPhotos(), []));
@@ -29,30 +29,21 @@ export default function Gallery() {
           </div>
         )}
         {photos.loading && <div className="grid grid-cols-2 md:grid-cols-3 gap-4">{[0, 1, 2, 3, 4, 5].map(i => <div key={i} className="skeleton aspect-[4/3]" />)}</div>}
-        <div className="space-y-14">
+        <div className="space-y-12">
           {shown.map(s => {
-            const inSeason = photos.data.filter(p => (p.season || 0) === s);
-            const events = [...new Set(inSeason.map(p => p.album || ''))];
+            const list = photos.data.filter(p => (p.season || 0) === s);
             return (
               <section key={s} aria-labelledby={`season-${s}`}>
-                <h2 id={`season-${s}`} className="h2 num">{s ? `${s} season` : 'Earlier seasons'}</h2>
-                {events.map(ev => {
-                  const list = inSeason.filter(p => (p.album || '') === ev);
-                  return (
-                    <div key={ev} className="mt-6">
-                      {ev && events.length > 0 && <h3 className="h3 mb-4 text-ink-soft !text-lg">{ev}</h3>}
-                      <ul className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4">
-                        {list.map((p, i) => (
-                          <li key={p.id}>
-                            <button type="button" className="group frame block w-full aspect-[4/3]" onClick={() => open(list, i)} aria-label={`Open photo: ${p.caption || 'Eisteddfod photo'}`}>
-                              <img {...img(p.url, '(min-width: 1280px) 25vw, (min-width: 768px) 33vw, 50vw')} alt={p.caption} loading="lazy" decoding="async" className="w-full h-full object-cover zoom-photo" />
-                            </button>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  );
-                })}
+                <h2 id={`season-${s}`} className="eyebrow num mb-6">{s ? `${s} season` : 'Earlier seasons'}</h2>
+                <ul className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4">
+                  {list.map((p, i) => (
+                    <li key={p.id}>
+                      <button type="button" className="group frame block w-full aspect-[4/3]" onClick={() => open(list, i)} aria-label={`Open photo: ${p.caption || 'Eisteddfod photo'}`}>
+                        <img {...img(p.url, '(min-width: 1280px) 25vw, (min-width: 768px) 33vw, 50vw')} alt={p.caption} loading="lazy" decoding="async" className="w-full h-full object-cover zoom-photo" />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
               </section>
             );
           })}
