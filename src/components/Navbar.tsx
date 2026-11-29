@@ -3,7 +3,8 @@ import { Link, NavLink, useLocation } from 'react-router-dom';
 import { ArrowRight, Menu, UserRound } from 'lucide-react';
 import { Logo } from './Brand';
 import { Drawer, DrawerLink } from './Drawer';
-import { useAuth } from '../lib/auth';
+import { logOut, useAuth } from '../lib/auth';
+import { toast } from '../services/toast';
 import { isStaff } from '../lib/types';
 import { useContent, str } from '../content/store';
 
@@ -53,7 +54,7 @@ export function Navbar() {
             ))}
           </ul>
           <div className="flex items-center gap-1 sm:gap-2">
-            <Link to={user ? accountTo : '/login'} className="icon-btn text-ink hidden sm:inline-flex" aria-label={user ? 'My account' : 'Sign in'}>
+            <Link to={user ? accountTo : '/login'} className="icon-btn text-ink" aria-label={user ? 'My account' : 'Sign in'}>
               <UserRound size={20} aria-hidden="true" />
             </Link>
             <Link to="/register" className="btn btn-primary btn-sm hidden sm:inline-flex">
@@ -73,7 +74,14 @@ export function Navbar() {
         foot={
           <>
             <Link to="/register" replace className="btn btn-primary w-full">Register your choir</Link>
-            <Link to={user ? accountTo : '/login'} replace className="btn btn-outline w-full">{user ? 'My account' : 'Sign in'}</Link>
+            {user ? (
+              <div className="grid grid-cols-2 gap-2.5">
+                <Link to={accountTo} replace className="btn btn-outline w-full">{isStaff(profile?.role) ? 'Admin' : 'My account'}</Link>
+                <button type="button" onClick={() => { setOpen(false); logOut().then(() => toast.success('You are signed out.'), () => toast.error('Could not sign out. Try again.')); }} className="btn btn-dark w-full">Sign out</button>
+              </div>
+            ) : (
+              <Link to="/login" replace className="btn btn-outline w-full">Sign in</Link>
+            )}
             {email && <a href={`mailto:${email}`} className="text-sm text-ink-soft text-center min-h-11 inline-flex items-center justify-center hover:text-red-deep">{email}</a>}
           </>
         }
