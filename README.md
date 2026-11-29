@@ -2,7 +2,7 @@
 
 The new website for the TMF-NCE: public pages, a Prescribed music where choirs download the prescribed music by category, online choir registration with proof-of-payment upload, and an admin area to run it all.
 
-Live preview: **https://inno202.github.io/tmf-nce/**
+Preview: **https://tmf.clientdev.co.za** (not listed on search engines). Live address after launch: tmfnce.co.za.
 
 - **Frontend:** React 19, Vite, Tailwind CSS 4. A static site on GitHub Pages.
 - **Data, sign-in and files:** Firebase Auth (email/password and Google), Cloud Firestore and Cloud Storage, called straight from the browser.
@@ -26,7 +26,7 @@ Lists in the editor (rules, steps, values) number themselves: adding one shows "
 2. **Deploy the security rules.** Until this is done the live database uses whatever rules it was created with, and registration, uploads and the admin area will not work properly. Either:
    - from a computer: `npx firebase-tools login`, then `npx firebase-tools deploy --only firestore:rules,firestore:indexes,storage` in this folder. The first time, accept the prompt that lets Storage rules read the database (roles); or
    - automatically on every publish: Firebase console > Project settings > Service accounts > **Generate new private key**, then GitHub > Settings > Secrets and variables > Actions > New repository secret, name `FIREBASE_SERVICE_ACCOUNT`, paste the whole file. Delete the downloaded file afterwards.
-3. **Allow Google sign-in from the website.** Firebase console > Authentication > Settings > Authorised domains > add `inno202.github.io` (and later `tmfnce.co.za`).
+3. **Allow Google sign-in from the website.** Firebase console > Authentication > Settings > Authorised domains > add `tmf.clientdev.co.za` (and later `tmfnce.co.za`).
 4. **Make the first administrator.** Create an account on the website. In Firebase console > Firestore > `users` > your account, change `role` from `CHOIR` to `ADMIN`. After that, give other staff their roles in Admin > Staff and roles.
 5. **Fill in the essentials** in Admin: Music sheets > Categories (one click adds Tertiary, Advanced, Premier, Interdenominational and Great Champs), Page content > Registration (bank details), Page content > Whole site (email address), and photos for the home slideshow.
 
@@ -47,7 +47,7 @@ npm run build        # static site in dist/
 
 `main` is the live site. Every push to `main` runs `.github/workflows/publish.yml`: type check, unit tests and security-rule tests; only if all pass is the site built and published to the `gh-pages` branch (GitHub Pages). It can also be run by hand: Actions > Check and publish > Run workflow. Page content, photos, sheets and registrations live in Firebase, so a code change never overwrites them.
 
-**Moving to tmfnce.co.za:** in the workflow's Build step add `BASE_PATH: /`, add a `public/CNAME` file containing `tmfnce.co.za`, point the domain's DNS at GitHub Pages, and add the domain to Firebase's authorised domains.
+**Domains.** The workflow's Build step sets `SITE_DOMAIN` (the address GitHub Pages serves) and `NOINDEX` (keeps a preview out of search engines). The preview runs on `tmf.clientdev.co.za` (CNAME record `tmf` → `inno202.github.io.` at xneelo). On launch day: point tmfnce.co.za's DNS at GitHub Pages, change `SITE_DOMAIN` to `tmfnce.co.za`, set `NOINDEX` to `'false'`, add the domain to Firebase's authorised domains, tick Enforce HTTPS in GitHub Pages, then delete the `tmf` record at xneelo.
 
 ## Roles
 

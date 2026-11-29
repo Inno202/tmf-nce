@@ -67,6 +67,10 @@ jobs:
       - name: Build
         env:
           VITE_RECAPTCHA_SITE_KEY: ${{ vars.RECAPTCHA_SITE_KEY }}
+          # Preview domain while the client reviews the site. On launch day set SITE_DOMAIN
+          # to tmfnce.co.za and NOINDEX to false (or remove it).
+          SITE_DOMAIN: tmf.clientdev.co.za
+          NOINDEX: 'true'
         run: npm run build
       - name: Publish to GitHub Pages (gh-pages branch)
         env:

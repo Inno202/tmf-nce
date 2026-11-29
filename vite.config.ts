@@ -3,9 +3,11 @@ import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
 import firebaseConfig from './firebase-config.json';
 
-// Where the site lives. GitHub Pages serves it at inno202.github.io/tmf-nce/.
-// When it moves to its own domain (tmfnce.co.za), build with BASE_PATH=/ .
-const base = process.env.BASE_PATH || '/tmf-nce/';
+// Where the site lives: at the root of its own domain (preview: tmf.clientdev.co.za,
+// later tmfnce.co.za). Set BASE_PATH only to serve it from a sub-folder.
+const base = process.env.BASE_PATH || '/';
+// Preview builds (NOINDEX=true) tell search engines not to list the site.
+const noindex = process.env.NOINDEX === 'true';
 
 // Content-Security-Policy for the published build: scripts, frames and network calls
 // may only go where the site needs them. Dev is left alone (Vite's reload uses inline code).
@@ -29,7 +31,7 @@ const cspPlugin = (mode: string): Plugin => ({
   name: 'tmf-csp',
   apply: 'build',
   transformIndexHtml: (html) =>
-    html.replace('<meta charset="UTF-8" />', `<meta charset="UTF-8" />\n    <meta http-equiv="Content-Security-Policy" content="${csp(mode)}" />`),
+    html.replace('<meta charset="UTF-8" />', `<meta charset="UTF-8" />\n    <meta http-equiv="Content-Security-Policy" content="${csp(mode)}" />${noindex ? '\n    <meta name="robots" content="noindex, nofollow" />' : ''}`),
 });
 
 export default defineConfig(({ mode }) => ({
