@@ -32,7 +32,8 @@ export interface Category {
   id: string;
   name: string;
   description: string;
-  maxChoristers?: number;
+  minChoristers?: number | null;
+  maxChoristers?: number | null;
   order: number;
   open: boolean;
 }
@@ -69,7 +70,9 @@ export interface Photo {
   url: string;
   path?: string;
   caption: string;
+  /** Event, e.g. "Gauteng Regional Eliminations". */
   album: string;
+  season: number;
   order: number;
 }
 
@@ -112,6 +115,9 @@ export interface Registration {
   town: string;
   institution?: string;
   choristers: number;
+  /** The African and Western pieces the choir chose from the category's list. */
+  africanPiece?: string;
+  westernPiece?: string;
   conductorName: string;
   conductorPhone: string;
   conductorEmail: string;

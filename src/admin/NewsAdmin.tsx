@@ -1,14 +1,16 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { addDoc, collection, deleteDoc, doc, serverTimestamp, updateDoc } from 'firebase/firestore';
-import { Eye, EyeOff, Pencil, Plus, Trash2, X } from 'lucide-react';
+import { addDoc, collection, deleteDoc, doc, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore';
+import { Eye, EyeOff, Pencil, Trash2, X } from 'lucide-react';
 import { db } from '../lib/firebase';
-import { formatDate, useLive } from '../lib/data';
+import { bundledFile, formatDate, useLive } from '../lib/data';
+import { resolveImg } from '../content/photos';
+import { STARTER_NEWS } from '../content/starter';
 import { qAllNews } from '../lib/queries';
 import type { NewsPost } from '../lib/types';
 import { toast } from '../services/toast';
 import { confirmAction } from '../services/confirm';
 import { useBackToClose } from '../components/useBackToClose';
-import { ImageField } from './Uploads';
+import { ImageField, uploadImage, uploadError } from './Uploads';
 import { AdminTitle } from './AdminApp';
 
 const today = () => new Date(Date.now() + 2 * 3600e3).toISOString().slice(0, 10);
@@ -16,6 +18,20 @@ const today = () => new Date(Date.now() + 2 * 3600e3).toISOString().slice(0, 10)
 export default function NewsAdmin() {
   const news = useLive<NewsPost>(qAllNews(), []);
   const [editing, setEditing] = useState<NewsPost | 'new' | null>(null);
+  const [importing, setImporting] = useState<string | null>(null);
+  const importStarter = async () => {
+    for (let i = 0; i < STARTER_NEWS.length; i++) {
+      const { id, file, image, ...post } = STARTER_NEWS[i];
+      setImporting(`${i + 1} of ${STARTER_NEWS.length}`);
+      try {
+        let url = '';
+        if (image) url = (await uploadImage('photos/news', await bundledFile(resolveImg(image), file || id))).url;
+        await setDoc(doc(db, 'news', id), { ...post, image: url, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+      } catch (err) { toast.error(`${post.title}: ${uploadError(err)}`); setImporting(null); return; }
+    }
+    setImporting(null);
+    toast.success('The news posts are added. Edit or hide them below.');
+  };
   const toggle = (p: NewsPost) => updateDoc(doc(db, 'news', p.id), { published: !p.published }).then(() => toast.success(p.published ? 'Hidden from the website.' : 'Published.'), () => toast.error('Could not update. Try again.'));
   const remove = async (p: NewsPost) => {
     if (!(await confirmAction({ title: `Delete "${p.title}"?`, message: 'This cannot be undone.', confirmLabel: 'Delete', tone: 'danger' }))) return;
@@ -23,9 +39,15 @@ export default function NewsAdmin() {
   };
   return (
     <>
-      <AdminTitle title="News"><button type="button" className="btn btn-primary" onClick={() => setEditing('new')}><Plus size={18} aria-hidden="true" /> New post</button></AdminTitle>
+      <AdminTitle title="News"><button type="button" className="btn btn-primary" onClick={() => setEditing('new')}> New post</button></AdminTitle>
       {news.loading && <div className="skeleton h-48" />}
-      {!news.loading && news.data.length === 0 && <div className="panel text-center text-ink-soft py-12">No news yet.</div>}
+      {!news.loading && news.data.length === 0 && (
+        <div className="panel text-center py-12">
+          <p className="h3">No news posts yet</p>
+          <p className="text-ink-soft mt-2 max-w-xl mx-auto">Until you post news, the website shows the <span className="num">{STARTER_NEWS.length}</span> posts supplied with it (the 2026 eliminations, assessors and earlier news). Add them here to edit or remove them.</p>
+          <button type="button" className="btn btn-primary mt-6" onClick={importStarter} disabled={!!importing}>{importing ? <span className="num">Adding {importing}</span> : 'Add the supplied news'}</button>
+        </div>
+      )}
       <ul className="grid gap-3">
         {news.data.map(p => (
           <li key={p.id} className="panel !p-4 flex items-center gap-4">

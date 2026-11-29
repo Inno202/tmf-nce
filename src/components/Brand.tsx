@@ -1,3 +1,5 @@
+import { img } from '../content/photos';
+
 const base = import.meta.env.BASE_URL;
 export const LOGO = `${base}brand/logo.webp`;
 
@@ -19,9 +21,9 @@ export function Photo({ src, alt, className = '', sizes, eager = false }: { src?
   if (!src) {
     return (
       <div className={`bg-sand flex items-center justify-center ${className}`} role="img" aria-label={alt || 'Photo to come'}>
-        <img src={LOGO} alt="" className="w-2/5 max-w-40 opacity-25 grayscale" />
+        <img src={LOGO} alt="" className="w-2/5 max-w-40 opacity-20 grayscale" />
       </div>
     );
   }
-  return <img src={src} alt={alt} sizes={sizes} loading={eager ? 'eager' : 'lazy'} decoding="async" className={`object-cover ${className}`} />;
+  return <img {...img(src, sizes)} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" className={`object-cover ${className}`} />;
 }

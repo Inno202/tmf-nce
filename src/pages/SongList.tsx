@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { FileText, Download, Search } from 'lucide-react';
 import { PageHero } from '../components/PageHero';
 import { useLive, fileSize } from '../lib/data';
 import { qCategories, qPublishedSheets } from '../lib/queries';
@@ -43,7 +42,7 @@ export default function SongList() {
 
   return (
     <>
-      <PageHero title="Song list" />
+      <PageHero title="Song list" image="photos/choir-theatre.webp" />
       <section className="section container-page">
         <div className="max-w-3xl">
           <p className="text-lg text-ink-soft">
@@ -75,9 +74,7 @@ export default function SongList() {
               </label>
             )}
             <label className="relative flex-grow lg:w-72">
-              <span className="sr-only">Search songs</span>
-              <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-ink-soft" aria-hidden="true" />
-              <input type="search" className="field !min-h-[44px] !py-2 pl-11" placeholder="Search title or composer" value={q} onChange={e => setQ(e.target.value)} />
+              <span className="sr-only">Search songs</span>               <input type="search" className="field !min-h-[44px] !py-2" placeholder="Search title or composer" value={q} onChange={e => setQ(e.target.value)} />
             </label>
           </div>
         </div>
@@ -85,9 +82,7 @@ export default function SongList() {
         <div className="mt-10 space-y-6">
           {loading && [0, 1].map(i => <div key={i} className="skeleton h-48" />)}
           {!loading && groups.length === 0 && (
-            <div className="panel text-center py-14">
-              <FileText size={32} className="mx-auto text-ink-soft" aria-hidden="true" />
-              <p className="h3 mt-4">{sheets.data.length ? 'No music matches your choice' : 'The music will be published here soon'}</p>
+            <div className="panel text-center py-14">             <p className="h3 mt-4">{sheets.data.length ? 'No music matches your choice' : 'The music will be published here soon'}</p>
               <p className="text-ink-soft mt-2">{sheets.data.length ? 'Try another category or clear the search.' : 'Check back after registrations open, or follow our news page.'}</p>
             </div>
           )}
@@ -114,7 +109,6 @@ function SheetRow({ sheet }: { sheet: Sheet }) {
   return (
     <li className="py-4 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-6">
       <div className="flex items-start gap-4 flex-grow min-w-0">
-        <span className="w-11 h-11 rounded-full bg-sand flex items-center justify-center shrink-0" aria-hidden="true"><FileText size={20} /></span>
         <div className="min-w-0">
           <p className="font-medium text-lg leading-snug break-words">{sheet.title}</p>
           <p className="text-sm text-ink-soft mt-0.5">
@@ -125,8 +119,7 @@ function SheetRow({ sheet }: { sheet: Sheet }) {
         </div>
       </div>
       {url && (
-        <a href={url} target="_blank" rel="noopener noreferrer" className="btn btn-outline btn-sm sm:shrink-0" aria-label={`Download ${sheet.title} (PDF)`}>
-          <Download size={16} aria-hidden="true" /> Download
+        <a href={url} target="_blank" rel="noopener noreferrer" className="btn btn-outline btn-sm sm:shrink-0" aria-label={`Download ${sheet.title} (PDF)`}> Download
         </a>
       )}
     </li>

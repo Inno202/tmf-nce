@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { ArrowRight, Menu, UserRound, X } from 'lucide-react';
+import { ArrowRight, Menu, UserRound } from 'lucide-react';
 import { Logo } from './Brand';
+import { Drawer, DrawerLink } from './Drawer';
 import { useAuth } from '../lib/auth';
 import { isStaff } from '../lib/types';
 import { useContent, str } from '../content/store';
-import { useBackToClose } from './useBackToClose';
 
 export const NAV = [
   { to: '/about', label: 'About' },
@@ -23,13 +23,8 @@ export function Navbar() {
   const site = useContent('site');
   const location = useLocation();
   const announcement = str(site, 'announcement');
+  const email = str(site, 'email');
   useEffect(() => { setOpen(false); }, [location.pathname]);
-  useBackToClose(open, () => setOpen(false));
-  useEffect(() => {
-    document.body.style.overflow = open ? 'hidden' : '';
-    return () => { document.body.style.overflow = ''; };
-  }, [open]);
-
   const accountTo = isStaff(profile?.role) ? '/admin' : '/account';
 
   return (
@@ -40,17 +35,17 @@ export function Navbar() {
           <Link to="/register" className="hover:underline">{announcement}</Link>
         </div>
       )}
-      <header className="sticky top-0 z-50 bg-bone/90 backdrop-blur-md border-b border-ink/5">
+      <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-line">
         <nav className="container-page h-[4.5rem] flex items-center justify-between gap-4" aria-label="Main">
-          <Link to="/" className="shrink-0 -my-2" aria-label="TMF-NCE home">
-            <Logo className="h-[3.75rem] w-auto" />
+          <Link to="/" className="shrink-0" aria-label="TMF-NCE home">
+            <Logo className="h-14 w-auto" />
           </Link>
           <ul className="hidden lg:flex items-center gap-1">
             {NAV.map(item => (
               <li key={item.to}>
                 <NavLink
                   to={item.to}
-                  className={({ isActive }) => `px-3 py-2 rounded-full text-[0.95rem] font-medium transition-colors ${isActive ? 'text-red-deep' : 'text-ink/80 hover:text-ink'}`}
+                  className={({ isActive }) => `nav-link px-3 py-2 font-display font-medium text-[0.92rem] transition-colors ${isActive ? 'text-red-deep' : 'text-ink/80 hover:text-ink'}`}
                 >
                   {item.label}
                 </NavLink>
@@ -58,46 +53,34 @@ export function Navbar() {
             ))}
           </ul>
           <div className="flex items-center gap-1 sm:gap-2">
-            <Link to={user ? accountTo : '/login'} className="icon-btn text-ink" aria-label={user ? 'My account' : 'Sign in'}>
-              <UserRound size={21} aria-hidden="true" />
+            <Link to={user ? accountTo : '/login'} className="icon-btn text-ink hidden sm:inline-flex" aria-label={user ? 'My account' : 'Sign in'}>
+              <UserRound size={20} aria-hidden="true" />
             </Link>
             <Link to="/register" className="btn btn-primary btn-sm hidden sm:inline-flex">
               Register your choir <ArrowRight size={16} className="btn-arrow" aria-hidden="true" />
             </Link>
-            <button type="button" className="icon-btn lg:hidden text-ink" onClick={() => setOpen(true)} aria-label="Open menu" aria-expanded={open} aria-controls="mobile-menu">
-              <Menu size={24} aria-hidden="true" />
+            <button type="button" className="icon-btn lg:hidden bg-sand text-ink" onClick={() => setOpen(true)} aria-label="Open menu" aria-expanded={open}>
+              <Menu size={20} aria-hidden="true" />
             </button>
           </div>
         </nav>
       </header>
 
-      {open && (
-        <div id="mobile-menu" className="fixed inset-0 z-[100] bg-bone flex flex-col lg:hidden toast-in" role="dialog" aria-modal="true" aria-label="Menu">
-          <div className="container-page w-full h-[4.5rem] flex items-center justify-between shrink-0">
-            <Logo className="h-14 w-auto" />
-            <button type="button" className="icon-btn text-ink" onClick={() => setOpen(false)} aria-label="Close menu">
-              <X size={24} aria-hidden="true" />
-            </button>
-          </div>
-          <ul className="container-page w-full flex-grow overflow-y-auto py-4">
-            {[{ to: '/', label: 'Home' }, ...NAV].map(item => (
-              <li key={item.to}>
-                <NavLink
-                  to={item.to}
-                  end={item.to === '/'}
-                  className={({ isActive }) => `display block py-3 text-3xl ${isActive ? 'text-red-deep' : 'text-ink'}`}
-                >
-                  {item.label}
-                </NavLink>
-              </li>
-            ))}
-          </ul>
-          <div className="container-page w-full pb-8 pt-4 grid gap-3 shrink-0">
-            <Link to="/register" className="btn btn-primary">Register your choir <ArrowRight size={18} className="btn-arrow" aria-hidden="true" /></Link>
-            <Link to={user ? accountTo : '/login'} className="btn btn-outline">{user ? 'My account' : 'Sign in'}</Link>
-          </div>
-        </div>
-      )}
+      <Drawer
+        open={open}
+        onClose={() => setOpen(false)}
+        label="Menu"
+        foot={
+          <>
+            <Link to="/register" replace className="btn btn-primary w-full">Register your choir</Link>
+            <Link to={user ? accountTo : '/login'} replace className="btn btn-outline w-full">{user ? 'My account' : 'Sign in'}</Link>
+            {email && <a href={`mailto:${email}`} className="text-sm text-ink-soft text-center min-h-11 inline-flex items-center justify-center hover:text-red-deep">{email}</a>}
+          </>
+        }
+      >
+        <DrawerLink to="/" end>Home</DrawerLink>
+        {NAV.map(item => <DrawerLink key={item.to} to={item.to}>{item.label}</DrawerLink>)}
+      </Drawer>
     </>
   );
 }

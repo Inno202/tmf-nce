@@ -1,6 +1,5 @@
 import { useState, type FormEvent } from 'react';
 import { collection, doc, getDocs, limit, query, updateDoc, where } from 'firebase/firestore';
-import { UserPlus } from 'lucide-react';
 import { db } from '../lib/firebase';
 import { useAuth } from '../lib/auth';
 import { useLive } from '../lib/data';
@@ -55,7 +54,7 @@ export default function Staff() {
         <label><span className="label">Role</span>
           <select className="field" value={role} onChange={e => setRole(e.target.value as Role)}>{ROLES.filter(r => r !== 'CHOIR').map(r => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}</select>
         </label>
-        <button type="submit" className="btn btn-primary" disabled={busy}><UserPlus size={18} aria-hidden="true" /> Give access</button>
+        <button type="submit" className="btn btn-primary" disabled={busy}> Give access</button>
       </form>
       <p className="text-sm text-ink-soft mb-8">{ROLE_HELP[role]}</p>
       {staff.loading && <div className="skeleton h-40" />}

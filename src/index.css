@@ -1,22 +1,22 @@
 @import "tailwindcss";
-@import "@fontsource/oswald/500.css";
-@import "@fontsource/oswald/600.css";
-@import "@fontsource/dm-sans/400.css";
-@import "@fontsource/dm-sans/500.css";
-@import "@fontsource/dm-sans/700.css";
+@import "@fontsource/montserrat/latin-500.css";
+@import "@fontsource/montserrat/latin-600.css";
+@import "@fontsource/montserrat/latin-700.css";
+@import "@fontsource/inter/latin-400.css";
+@import "@fontsource/inter/latin-500.css";
+@import "@fontsource/inter/latin-600.css";
 
 /*
   TMF-NCE design system.
-  Headings: Oswald, a condensed sans in the spirit of the "TIRO MPANE" lettering in the logo.
-  Body and interface: DM Sans. No italics anywhere.
-  Colours come from the logo: red (EISTEDDFOD), indigo, gold and green. Red is the one
-  accent for key words and primary actions; the others are used sparingly for categories.
+  A calm, corporate look: Montserrat headings in one colour (ink), Inter for body and
+  interface. No italics anywhere. Red from the logo ("EISTEDDFOD") is the one accent, kept
+  for primary actions and links; indigo, gold and green appear only in small status tags.
   Each colour has a deeper step for small text on light backgrounds and a softer step
   for text on dark or photographic backgrounds (WCAG AA).
 */
 @theme {
-  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Oswald", "Arial Narrow", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Montserrat", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
 
   --color-red: #E1111D;
   --color-red-deep: #B30E17;
@@ -69,21 +69,26 @@
   /* Display headings: condensed, semi-bold, tight. Figures line up in tables and dates. */
   .display {
     font-family: var(--font-display);
-    font-weight: 600;
-    letter-spacing: -0.01em;
-    line-height: 1.02;
-    text-transform: uppercase;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.1;
+    color: inherit;
   }
-  .h2 { @apply font-display font-semibold uppercase text-4xl sm:text-5xl; letter-spacing: -0.01em; line-height: 1.02; }
-  .h3 { @apply font-display font-semibold text-2xl leading-tight; letter-spacing: -0.005em; }
+  .h2 { @apply font-display font-bold text-3xl sm:text-4xl; letter-spacing: -0.025em; line-height: 1.15; }
+  .h3 { @apply font-display font-semibold text-xl sm:text-2xl leading-snug; letter-spacing: -0.015em; }
+  .lead { @apply text-lg text-ink-soft leading-relaxed; }
   .num { font-variant-numeric: tabular-nums; }
 
   .container-page { @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8; }
   .section { @apply py-16 md:py-24; }
+  .band { @apply bg-white; }
+  .text-link { @apply inline-flex items-center gap-1.5 font-medium text-red-deep min-h-[44px]; }
+  .text-link:hover { text-decoration: underline; }
 
   /* ---- Buttons: one pill shape ---- */
   .btn {
-    @apply inline-flex items-center justify-center gap-2.5 min-h-[48px] px-6 py-3 rounded-full font-medium text-[0.95rem] text-center select-none whitespace-nowrap;
+    @apply inline-flex items-center justify-center gap-2.5 min-h-[48px] px-6 py-2.5 rounded-full font-medium text-[0.95rem] leading-snug text-center select-none max-w-full;
+    text-wrap: balance;
     transition: background-color .2s var(--ease-out), color .2s var(--ease-out), border-color .2s var(--ease-out), transform .16s var(--ease-out);
   }
   .btn:active:not(:disabled) { transform: scale(0.97); }
@@ -195,3 +200,20 @@
 .slide img { transform: scale(1.04); transition: transform 7s linear; }
 .slide[data-active="true"] img { transform: scale(1); }
 @media (prefers-reduced-motion: reduce) { .slide img { transform: none !important; } }
+
+/* Phone menu: a slim drawer from the right (same behaviour as the MMS site). */
+.drawer {
+  position: fixed; inset: 0 0 0 auto; margin: 0; padding: 0; border: 0;
+  width: min(330px, 86vw); max-width: none; height: 100dvh; max-height: none;
+  background: #fff; color: var(--color-ink); border-radius: 1.5rem 0 0 1.5rem;
+  box-shadow: -24px 0 48px -24px rgb(0 0 0 / 0.35); overflow-y: auto;
+  transition: transform .35s var(--ease-out-expo);
+}
+@starting-style { .drawer[open] { transform: translateX(100%); } }
+.drawer::backdrop { background: rgb(11 11 12 / 0.45); }
+.footer-link { display: inline-flex; align-items: center; min-height: 44px; font-family: var(--font-display); font-weight: 500; color: #fff; transition: color .2s var(--ease-out); }
+.footer-link:hover { color: var(--color-red-soft); }
+/* Desktop menu: a thin underline under the current page. */
+.nav-link { position: relative; display: inline-flex; min-height: 44px; align-items: center; }
+.nav-link::after { content: ""; position: absolute; left: .75rem; right: .75rem; bottom: 6px; height: 2px; border-radius: 2px; background: currentColor; transform: scaleX(0); transition: transform .25s var(--ease-out); }
+.nav-link[aria-current="page"]::after, .nav-link:hover::after { transform: scaleX(1); }

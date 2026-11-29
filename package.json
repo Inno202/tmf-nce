@@ -14,8 +14,8 @@
     "deploy": "echo \"Publishing happens on GitHub only: merge into main (or run Actions > Publish site).\" && exit 1"
   },
   "dependencies": {
-    "@fontsource/dm-sans": "^5.3.0",
-    "@fontsource/oswald": "^5.3.0",
+    "@fontsource/inter": "^5.3.0",
+    "@fontsource/montserrat": "^5.3.0",
     "firebase": "^12.19.0",
     "lucide-react": "^1.83.0",
     "react": "^19.3.1",

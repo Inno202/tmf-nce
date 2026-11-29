@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useBlocker, useSearchParams } from 'react-router-dom';
-import { ArrowDown, ArrowUp, Plus, Save, Trash2, Undo2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, Trash2 } from 'lucide-react';
 import { SCHEMAS, type Field, type PageContent, type PageId } from '../content/schema';
 import { saveContent, useContent } from '../content/store';
 import { useAuth } from '../lib/auth';
@@ -74,8 +74,8 @@ export default function ContentEditor() {
         <div className={`panel !py-3 !px-4 sm:!px-5 flex items-center justify-between gap-3 transition ${dirty ? 'ring-2 ring-red/40' : ''}`}>
           <p className="text-sm text-ink-soft">{dirty ? 'You have unsaved changes.' : 'All changes saved.'}</p>
           <div className="flex gap-2">
-            {dirty && <button type="button" className="btn btn-outline btn-sm" onClick={() => setDraft(live)}><Undo2 size={16} aria-hidden="true" /> Discard</button>}
-            <button type="button" className="btn btn-primary btn-sm" onClick={save} disabled={!dirty || busy}><Save size={16} aria-hidden="true" /> {busy ? 'Saving…' : 'Save'}</button>
+            {dirty && <button type="button" className="btn btn-outline btn-sm" onClick={() => setDraft(live)}> Discard</button>}
+            <button type="button" className="btn btn-primary btn-sm" onClick={save} disabled={!dirty || busy}> {busy ? 'Saving…' : 'Save'}</button>
           </div>
         </div>
       </div>
@@ -172,7 +172,7 @@ function ListInput({ field: f, items, onChange }: { field: Field; items: Item[];
           </li>
         ))}
       </ol>
-      <button type="button" className="btn btn-outline mt-4" onClick={add}><Plus size={18} aria-hidden="true" /> Add {name.toLowerCase()} <span className="num">{items.length + 1}</span></button>
+      <button type="button" className="btn btn-outline mt-4" onClick={add}> Add {name.toLowerCase()} <span className="num">{items.length + 1}</span></button>
     </div>
   );
 }

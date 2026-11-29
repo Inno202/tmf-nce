@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { doc, serverTimestamp, updateDoc } from 'firebase/firestore';
 import { getDownloadURL, ref } from 'firebase/storage';
-import { CheckCircle2, Download, FileSearch, RotateCcw, Search, X, AlertTriangle } from 'lucide-react';
+import { X } from 'lucide-react';
 import { db, storage } from '../lib/firebase';
 import { useAuth } from '../lib/auth';
 import { fileSize, formatStamp, useLive } from '../lib/data';
@@ -72,7 +72,7 @@ export default function Registrations() {
   const exportCsv = () => {
     const cols: [string, (r: Registration) => string | number][] = [
       ['Registration number', r => r.id], ['Category', r => r.categoryName], ['Choir', r => r.choirName], ['Paid', r => (isPaid(r.status) ? 'Yes' : 'No')], ['Status', r => STATUS_LABEL[r.status]],
-      ['Choristers', r => r.choristers], ['Country', r => r.country || DEFAULT_COUNTRY], ['Province', r => r.province], ['Town', r => r.town], ['Organisation', r => r.institution || ''],
+      ['Choristers', r => r.choristers], ['Western piece', r => r.westernPiece || ''], ['African piece', r => r.africanPiece || ''], ['Country', r => r.country || DEFAULT_COUNTRY], ['Province', r => r.province], ['Town', r => r.town], ['Organisation', r => r.institution || ''],
       ['Conductor', r => r.conductorName], ['Conductor phone', r => r.conductorPhone], ['Conductor email', r => r.conductorEmail],
       ['Contact', r => r.contactName], ['Contact phone', r => r.contactPhone], ['Contact email', r => r.contactEmail],
       ['Proof of payment', r => (r.pop ? 'Yes' : 'No')], ['Registered', r => formatStamp(r.createdAt)], ['Note', r => r.adminNote || ''], ['Choir notes', r => r.notes || ''],
@@ -103,7 +103,7 @@ export default function Registrations() {
             {Array.from({ length: Math.max(1, defaultSeason - 2024 + 2) }, (_, i) => defaultSeason + 1 - i).filter(y => y >= 2024).map(y => <option key={y} value={y}>{y} season</option>)}
           </select>
         </label>
-        <button type="button" className="btn btn-outline" onClick={exportCsv} disabled={!shown.length}><Download size={18} aria-hidden="true" /> Export to Excel</button>
+        <button type="button" className="btn btn-outline" onClick={exportCsv} disabled={!shown.length}> Export to Excel</button>
       </AdminTitle>
 
       {/* 1. Category: the main sorting. */}
@@ -134,9 +134,7 @@ export default function Registrations() {
             {COUNTRIES.map(c => <option key={c} value={c}>{c} ({countIn(r => (r.country || DEFAULT_COUNTRY) === c)})</option>)}
           </select>
         </label>
-        <label className="relative sm:col-span-2 xl:col-span-1"><span className="label">Search</span>
-          <Search size={17} className="absolute left-3.5 bottom-[13px] text-ink-soft" aria-hidden="true" />
-          <input type="search" className="field !min-h-[44px] !py-2 pl-10" placeholder="Choir, number, conductor, town" value={q} onChange={e => setQ(e.target.value)} />
+        <label className="relative sm:col-span-2 xl:col-span-1"><span className="label">Search</span>           <input type="search" className="field !min-h-[44px] !py-2" placeholder="Choir, number, conductor, town" value={q} onChange={e => setQ(e.target.value)} />
         </label>
       </div>
 
@@ -218,6 +216,7 @@ function RegistrationDialog({ reg, onClose }: { reg: Registration | null; onClos
   const rows: [string, React.ReactNode][] = reg ? [
     ['Category', reg.categoryName], ['Choristers', <span className="num">{reg.choristers}</span>], ['Country', reg.country || DEFAULT_COUNTRY], ['Province', reg.province || '—'], ['Town', reg.town],
     ['Organisation', reg.institution || '—'],
+    ['Western piece', reg.westernPiece || '—'], ['African piece', reg.africanPiece || '—'],
     ['Conductor', <>{reg.conductorName}<br /><a className="underline num" href={`tel:${reg.conductorPhone}`}>{reg.conductorPhone}</a><br /><a className="underline break-all" href={`mailto:${reg.conductorEmail}`}>{reg.conductorEmail}</a></>],
     ['Contact', <>{reg.contactName}<br /><a className="underline num" href={`tel:${reg.contactPhone}`}>{reg.contactPhone}</a><br /><a className="underline break-all" href={`mailto:${reg.contactEmail}`}>{reg.contactEmail}</a></>],
     ['Registered', <span className="num">{formatStamp(reg.createdAt)}</span>], ['Last change', <span className="num">{formatStamp(reg.updatedAt)}</span>],
@@ -246,7 +245,7 @@ function RegistrationDialog({ reg, onClose }: { reg: Registration | null; onClos
             {reg.pop ? (
               <div className="mt-2 flex flex-col sm:flex-row sm:items-center gap-3 justify-between">
                 <p className="text-sm text-ink-soft break-all">{reg.pop.name} · <span className="num">{[fileSize(reg.pop.size), formatStamp(reg.pop.uploadedAt)].filter(Boolean).join(' · ')}</span></p>
-                <button type="button" className="btn btn-dark btn-sm shrink-0" onClick={viewPop}><FileSearch size={16} aria-hidden="true" /> Open file</button>
+                <button type="button" className="btn btn-dark btn-sm shrink-0" onClick={viewPop}> Open file</button>
               </div>
             ) : <p className="text-sm text-ink-soft mt-1">Not uploaded yet.</p>}
           </div>
@@ -257,10 +256,10 @@ function RegistrationDialog({ reg, onClose }: { reg: Registration | null; onClos
           </label>
 
           <div className="mt-6 flex flex-col sm:flex-row flex-wrap gap-3">
-            {reg.status !== 'verified' && <button type="button" className="btn btn-primary" onClick={verify} disabled={busy}><CheckCircle2 size={18} aria-hidden="true" /> Payment verified</button>}
-            {reg.status !== 'rejected' && reg.status !== 'withdrawn' && <button type="button" className="btn btn-danger" onClick={reject} disabled={busy}><AlertTriangle size={18} aria-hidden="true" /> Needs attention</button>}
+            {reg.status !== 'verified' && <button type="button" className="btn btn-primary" onClick={verify} disabled={busy}> Payment verified</button>}
+            {reg.status !== 'rejected' && reg.status !== 'withdrawn' && <button type="button" className="btn btn-danger" onClick={reject} disabled={busy}> Needs attention</button>}
             {(reg.status === 'verified' || reg.status === 'rejected' || reg.status === 'withdrawn') && (
-              <button type="button" className="btn btn-outline" onClick={() => setStatus(reg.pop ? 'pop_submitted' : 'awaiting_payment')} disabled={busy}><RotateCcw size={18} aria-hidden="true" /> Undo ({reg.pop ? 'back to proof received' : 'back to awaiting payment'})</button>
+              <button type="button" className="btn btn-outline" onClick={() => setStatus(reg.pop ? 'pop_submitted' : 'awaiting_payment')} disabled={busy}> Undo ({reg.pop ? 'back to proof received' : 'back to awaiting payment'})</button>
             )}
             <button type="button" className="btn btn-outline sm:ml-auto" onClick={() => setStatus(reg.status)} disabled={busy}>Save note only</button>
           </div>

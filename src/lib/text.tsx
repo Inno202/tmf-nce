@@ -20,12 +20,9 @@ export function RichText({ text, className = 'prose-tmf' }: { text: string; clas
   );
 }
 
-/** Heading whose last word is set in the accent colour. */
-export function AccentTitle({ text, soft = false }: { text: string; soft?: boolean }) {
-  const words = text.trim().split(/\s+/);
-  if (words.length < 2) return <>{text}</>;
-  const last = words.pop();
-  return <>{words.join(' ')} <span className={soft ? 'text-red-soft' : 'text-red'}>{last}</span></>;
+/** Headings are one colour across the site; kept as a component so call sites stay simple. */
+export function AccentTitle({ text }: { text: string; soft?: boolean }) {
+  return <>{text}</>;
 }
 
 /** Only http(s) and mailto/tel links are ever put into an href. */

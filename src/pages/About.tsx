@@ -24,7 +24,7 @@ export default function About() {
         )}
       </section>
       <section className="pb-16 md:pb-24 container-page">
-        <h2 className="h2">What we <span className="text-red">stand for</span></h2>
+        <h2 className="h2">What we stand for</h2>
         <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {list(c, 'pillars').map((p, i) => (
             <li key={i} className="panel !p-7">

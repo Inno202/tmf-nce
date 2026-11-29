@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { AlertTriangle, HelpCircle } from 'lucide-react';
 import { subscribeConfirm, type ConfirmRequest } from '../services/confirm';
 import { useBackToClose } from './useBackToClose';
 
@@ -46,10 +45,7 @@ export function ConfirmDialog() {
       {request && (
         <div className="p-6 sm:p-7">
           <div className="flex items-start gap-4">
-            <span className={`shrink-0 w-11 h-11 rounded-full flex items-center justify-center ${danger ? 'bg-red-50 text-red-deep' : 'bg-indigo/10 text-indigo'}`} aria-hidden="true">
-              {danger ? <AlertTriangle size={22} /> : <HelpCircle size={22} />}
-            </span>
-            <div className="min-w-0 pt-1">
+            <div className="min-w-0">
               <h2 id="confirm-title" className="h3 break-words">{request.title}</h2>
               {request.message && <p id="confirm-message" className="text-ink-soft leading-relaxed mt-2 break-words">{request.message}</p>}
             </div>

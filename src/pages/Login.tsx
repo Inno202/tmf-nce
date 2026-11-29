@@ -61,8 +61,8 @@ export default function Login() {
   return (
     <section className="container-page py-12 md:py-20">
       <div className="max-w-md mx-auto">
-        <h1 className="display text-5xl text-center">
-          {mode === 'signup' ? <>Create an <span className="text-red">account</span></> : mode === 'reset' ? <>Reset your <span className="text-red">password</span></> : <>Welcome <span className="text-red">back</span></>}
+        <h1 className="display text-4xl text-center">
+          {mode === 'signup' ? <>Create an account</> : mode === 'reset' ? <>Reset your password</> : <>Welcome back</>}
         </h1>
         <p className="text-center text-ink-soft mt-4">
           {mode === 'signup' ? 'One account lets you register your choirs and upload proof of payment.' : mode === 'reset' ? 'Enter your email and we will send you a link to choose a new password.' : 'Sign in to register your choir or see your registrations.'}

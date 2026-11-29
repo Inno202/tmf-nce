@@ -19,6 +19,7 @@ const regData = (uid: string, extra: Record<string, unknown> = {}) => ({
   country: 'South Africa', province: 'Free State', town: 'Welkom', institution: '', choristers: 40,
   conductorName: 'Thabo Mokoena', conductorPhone: '082 555 1234', conductorEmail: 'thabo@example.com',
   contactName: 'Thabo Mokoena', contactPhone: '082 555 1234', contactEmail: 'thabo@example.com',
+  africanPiece: 'Famban Kahle - SJ Khosa', westernPiece: 'Dal tuo stellato soglio - Gioachino Rossini',
   notes: '', status: 'awaiting_payment', pop: null, adminNote: '',
   createdAt: serverTimestamp(), updatedAt: serverTimestamp(), ...extra,
 });
@@ -41,7 +42,7 @@ beforeEach(async () => {
     await setDoc(doc(db, 'users/registrar'), { name: 'Reg', email: 'r@x.com', role: 'REGISTRAR' });
     await setDoc(doc(db, 'users/alice'), { name: 'Alice', email: 'alice@x.com', role: 'CHOIR' });
     await setDoc(doc(db, 'users/bob'), { name: 'Bob', email: 'bob@x.com', role: 'CHOIR' });
-    await setDoc(doc(db, 'categories/adv'), { name: 'Advanced', description: '', maxChoristers: 50, open: true, order: 0 });
+    await setDoc(doc(db, 'categories/adv'), { name: 'Advanced', description: '', minChoristers: 30, maxChoristers: 50, open: true, order: 0 });
     await setDoc(doc(db, 'categories/closed'), { name: 'Closed', description: '', maxChoristers: null, open: false, order: 1 });
     await setDoc(doc(db, 'content/registration'), { open: true, season: '2026' });
     await setDoc(doc(db, 'sheets/pub'), { title: 'Song', published: true });
@@ -98,6 +99,7 @@ describe('registrations', () => {
     await assertFails(setDoc(doc(db, `registrations/${REG_ID}`), regData('alice', { categoryId: 'closed', categoryName: 'Closed' })));
     await assertFails(setDoc(doc(db, `registrations/${REG_ID}`), regData('alice', { categoryName: 'Premier' })));
     await assertFails(setDoc(doc(db, `registrations/${REG_ID}`), regData('alice', { choristers: 51 })));
+    await assertFails(setDoc(doc(db, `registrations/${REG_ID}`), regData('alice', { choristers: 20 })));
   });
   it('South African choirs need a province; other countries must not have one', async () => {
     const db = as('alice').firestore();
@@ -134,6 +136,15 @@ describe('registrations', () => {
     await assertSucceeds(updateDoc(doc(db, `registrations/${REG_ID}`), { status: 'verified', adminNote: 'Thanks', reviewedBy: 'registrar', updatedAt: serverTimestamp() }));
     await assertFails(updateDoc(doc(db, `registrations/${REG_ID}`), { choirName: 'Other', reviewedBy: 'registrar', updatedAt: serverTimestamp() }));
     await assertFails(updateDoc(doc(as('editor').firestore(), `registrations/${REG_ID}`), { status: 'verified', adminNote: '', reviewedBy: 'editor', updatedAt: serverTimestamp() }));
+  });
+});
+
+describe('gallery', () => {
+  it('editors file photos under a season; the public cannot add photos', async () => {
+    const photo = { url: 'https://firebasestorage.googleapis.com/v0/b/x/o/p.jpg', caption: '', album: 'Gauteng', season: 2026, order: 0 };
+    await assertSucceeds(addDoc(collection(as('editor').firestore(), 'gallery'), photo));
+    await assertFails(addDoc(collection(as('editor').firestore(), 'gallery'), { ...photo, season: '2026' }));
+    await assertFails(addDoc(collection(as('alice').firestore(), 'gallery'), photo));
   });
 });
 

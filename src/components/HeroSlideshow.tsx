@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Pause, Play } from 'lucide-react';
+import { img } from '../content/photos';
 
 const SLIDE_MS = 6000;
 const reduced = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -35,10 +36,10 @@ export function HeroSlideshow({ images, children }: { images: string[]; children
       onFocus={() => setHovering(true)}
       onBlur={() => setHovering(false)}
     >
-      <div className="relative overflow-hidden rounded-[2rem] bg-indigo-deep text-white min-h-[calc(100svh-6rem)] md:min-h-[max(36rem,calc(100svh-6rem))] flex items-end">
+      <div className="relative overflow-hidden rounded-[1.75rem] bg-charcoal text-white min-h-[min(calc(100svh-6rem),46rem)] md:min-h-[max(34rem,calc(100svh-7rem))] flex items-end">
         {images.map((src, i) => (
           <div key={src + i} className="slide absolute inset-0" data-active={i === index} aria-hidden={i !== index}>
-            <img src={src} alt="" loading={i === 0 ? 'eager' : 'lazy'} {...(i === 0 ? { fetchPriority: 'high' as const } : {})} decoding="async" className="w-full h-full object-cover" />
+            <img {...img(src)} alt="" loading={i === 0 ? 'eager' : 'lazy'} {...(i === 0 ? { fetchPriority: 'high' as const } : {})} decoding="async" className="w-full h-full object-cover" />
           </div>
         ))}
         {images.length > 0 && (

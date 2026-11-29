@@ -13,7 +13,7 @@ export default function Legal() {
   return (
     <section className="container-page py-12 md:py-16">
       <div className="max-w-3xl mx-auto">
-        <h1 className="display text-5xl sm:text-6xl">Privacy, terms <span className="text-red">and cookies</span></h1>
+        <h1 className="display text-4xl sm:text-5xl">Privacy, terms and cookies</h1>
         <p className="num text-ink-soft mt-4">Last updated: {str(legal, 'updated')}</p>
         <nav className="mt-8 flex flex-wrap gap-2" aria-label="Sections">
           <a href="#privacy" className="btn btn-outline btn-sm">Privacy policy</a>

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, FileDown } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { PageHero } from '../components/PageHero';
 import { useContent, str, list } from '../content/store';
 import { RichText, safeUrl } from '../lib/text';
@@ -21,7 +21,7 @@ export default function Rules() {
         <aside className="lg:col-span-4">
           <div className="lg:sticky lg:top-28 space-y-6">
             <RichText text={str(c, 'intro')} className="prose-tmf text-lg text-ink-soft" />
-            {pdf && <a href={pdf} target="_blank" rel="noopener noreferrer" className="btn btn-primary"><FileDown size={18} aria-hidden="true" /> Official rules (PDF)</a>}
+            {pdf && <a href={pdf} target="_blank" rel="noopener noreferrer" className="btn btn-primary"> Official rules (PDF)</a>}
             <nav aria-label="On this page" className="hidden lg:block">
               <ul className="border-l border-line">
                 {sections.map((s, i) => <li key={i}><a href={`#rule-${i}`} className="block pl-4 py-1.5 text-ink-soft hover:text-ink -ml-px border-l border-transparent hover:border-ink"><span className="num">{i + 1}.</span> {s.title}</a></li>)}

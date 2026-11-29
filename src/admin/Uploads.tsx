@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, ImagePlus, Trash2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Trash2 } from 'lucide-react';
 import { checkFile, FILE_RULES, storageMessage, uploadFile } from '../lib/data';
 import { toast } from '../services/toast';
 
@@ -56,8 +56,7 @@ export function ImageButton({ folder, onDone, label = 'Upload photo', multiple =
   return (
     <>
       <input ref={input} type="file" accept={FILE_RULES.image.types.join(',')} multiple={multiple} className="sr-only" onChange={e => e.target.files?.length && run(e.target.files)} disabled={progress !== null} tabIndex={-1} />
-      <button type="button" className={className} onClick={() => input.current?.click()} disabled={progress !== null}>
-        <ImagePlus size={16} aria-hidden="true" /> {progress ? <span className="num">Uploading {progress}</span> : label}
+      <button type="button" className={className} onClick={() => input.current?.click()} disabled={progress !== null}>{progress ? <span className="num">Uploading {progress}</span> : label}
       </button>
     </>
   );
@@ -72,7 +71,7 @@ export function ImageField({ value, onChange, folder }: { value: string; onChang
       </div>
       <div className="flex flex-wrap gap-2">
         <ImageButton folder={folder} onDone={url => onChange(url)} label={value ? 'Replace photo' : 'Upload photo'} />
-        {value && <button type="button" className="btn btn-danger btn-sm" onClick={() => onChange('')}><Trash2 size={16} aria-hidden="true" /> Remove</button>}
+        {value && <button type="button" className="btn btn-danger btn-sm" onClick={() => onChange('')}>Remove</button>}
       </div>
     </div>
   );

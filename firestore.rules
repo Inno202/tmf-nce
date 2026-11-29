@@ -69,6 +69,7 @@ service cloud.firestore {
         && storageUrl(request.resource.data.url) && request.resource.data.url != ''
         && str(request.resource.data.caption, 0, 160)
         && str(request.resource.data.album, 0, 60)
+        && request.resource.data.season is int && request.resource.data.season >= 2024 && request.resource.data.season <= 2100
         && request.resource.data.order is number;
       allow delete: if isEditor();
     }
@@ -90,7 +91,8 @@ service cloud.firestore {
         && str(request.resource.data.description, 0, 300)
         && request.resource.data.open is bool
         && request.resource.data.order is number
-        && (request.resource.data.maxChoristers == null || (request.resource.data.maxChoristers is int && request.resource.data.maxChoristers > 0 && request.resource.data.maxChoristers < 500));
+        && (request.resource.data.get('maxChoristers', null) == null || (request.resource.data.maxChoristers is int && request.resource.data.maxChoristers > 0 && request.resource.data.maxChoristers < 500))
+        && (request.resource.data.get('minChoristers', null) == null || (request.resource.data.minChoristers is int && request.resource.data.minChoristers > 0 && request.resource.data.minChoristers < 500));
       allow delete: if isEditor();
     }
 
@@ -118,7 +120,8 @@ service cloud.firestore {
       return exists(/databases/$(database)/documents/categories/$(d.categoryId))
         && c.data.open == true
         && d.categoryName == c.data.name
-        && (c.data.get('maxChoristers', null) == null || d.choristers <= c.data.maxChoristers);
+        && (c.data.get('maxChoristers', null) == null || d.choristers <= c.data.maxChoristers)
+        && (c.data.get('minChoristers', null) == null || d.choristers >= c.data.minChoristers);
     }
     // South African choirs choose a province; choirs from the other countries leave it empty.
     function placeOk(d) {
@@ -141,7 +144,7 @@ service cloud.firestore {
       allow create: if signedIn()
         && id.matches('^TMF[0-9]{2}-[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{5}$')
         && regOpen()
-        && request.resource.data.keys().hasOnly(['ownerUid', 'year', 'choirName', 'categoryId', 'categoryName', 'country', 'province', 'town', 'institution', 'choristers',
+        && request.resource.data.keys().hasOnly(['ownerUid', 'year', 'choirName', 'categoryId', 'categoryName', 'country', 'province', 'town', 'institution', 'choristers', 'africanPiece', 'westernPiece',
              'conductorName', 'conductorPhone', 'conductorEmail', 'contactName', 'contactPhone', 'contactEmail', 'notes', 'status', 'pop', 'adminNote', 'createdAt', 'updatedAt'])
         && request.resource.data.ownerUid == request.auth.uid
         && request.resource.data.status == 'awaiting_payment'
@@ -158,6 +161,8 @@ service cloud.firestore {
         && request.resource.data.choristers is int && request.resource.data.choristers >= 4 && request.resource.data.choristers <= 300
         && str(request.resource.data.conductorName, 2, 80) && phone(request.resource.data.conductorPhone) && email(request.resource.data.conductorEmail)
         && str(request.resource.data.contactName, 2, 80) && phone(request.resource.data.contactPhone) && email(request.resource.data.contactEmail)
+        && optStr(request.resource.data, 'africanPiece', 200)
+        && optStr(request.resource.data, 'westernPiece', 200)
         && str(request.resource.data.notes, 0, 1000)
         && categoryOk(request.resource.data);
 

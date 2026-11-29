@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { addDoc, collection, deleteDoc, doc, updateDoc, writeBatch } from 'firebase/firestore';
-import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, Trash2 } from 'lucide-react';
 import { db } from '../lib/firebase';
 import { removeFile, useLive } from '../lib/data';
 import { qSponsors } from '../lib/queries';
@@ -46,7 +46,7 @@ export default function SponsorsAdmin() {
       <form onSubmit={add} className="panel !p-5 grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end mb-6" noValidate>
         <label><span className="label">Name</span><input className="field" value={name} onChange={e => setName(e.target.value)} maxLength={80} /></label>
         <label><span className="label">Website (optional)</span><input className="field" value={website} onChange={e => setWebsite(e.target.value)} maxLength={300} placeholder="www.example.co.za" /></label>
-        <button type="submit" className="btn btn-primary"><Plus size={18} aria-hidden="true" /> Add sponsor</button>
+        <button type="submit" className="btn btn-primary"> Add sponsor</button>
       </form>
       {sponsors.loading && <div className="skeleton h-48" />}
       {!sponsors.loading && sponsors.data.length === 0 && <div className="panel text-center text-ink-soft py-12">No sponsors yet.</div>}

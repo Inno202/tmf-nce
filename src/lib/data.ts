@@ -89,3 +89,17 @@ export const formatDate = (iso: string) => {
 
 export const formatStamp = (t?: { toDate?: () => Date } | null) =>
   t?.toDate ? t.toDate().toLocaleString('en-ZA', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+
+/** Seasons to choose from: 2024 (the first season) to next year, newest first. */
+export function seasonOptions(extra?: number) {
+  const last = Math.max(new Date().getFullYear() + 1, extra || 0);
+  return Array.from({ length: last - 2024 + 1 }, (_, i) => last - i);
+}
+
+/** Loads a picture shipped with the site as a File, so it can be uploaded to storage. */
+export async function bundledFile(url: string, name: string): Promise<File> {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`Could not load ${name}`);
+  const blob = await res.blob();
+  return new File([blob], `${name}.webp`, { type: blob.type || 'image/webp' });
+}

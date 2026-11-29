@@ -1,6 +1,6 @@
-import { useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, CalendarClock, CircleDollarSign, Download, FileCheck2, Lock, Music } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { doc, serverTimestamp, setDoc } from 'firebase/firestore';
 import { db } from '../lib/firebase';
 import { PageHero } from '../components/PageHero';
@@ -22,6 +22,7 @@ const EMPTY = {
   choirName: '', categoryId: '', country: 'South Africa', province: '', town: '', institution: '', choristers: '',
   conductorName: '', conductorPhone: '', conductorEmail: '',
   sameContact: true, contactName: '', contactPhone: '', contactEmail: '',
+  africanPiece: '', westernPiece: '',
   notes: '', agree: false,
 };
 
@@ -33,23 +34,21 @@ export default function Register() {
 
   return (
     <>
-      <PageHero title="Choir registration" />
+      <PageHero title="Choir registration" image="photos/choir-white.webp" />
       <section className="section container-page grid gap-12 lg:grid-cols-12">
         <aside className="lg:col-span-4 space-y-6">
           <RichText text={str(reg, 'intro')} className="prose-tmf text-lg text-ink-soft" />
           <ul className="panel !p-6 space-y-5">
-            <Fact icon={<CircleDollarSign size={20} />} label="Registration fee"><span className="num">{str(reg, 'fee')}</span> (non-refundable)</Fact>
-            <Fact icon={<CalendarClock size={20} />} label="Registration closes"><span className="num">{str(reg, 'closes')}</span></Fact>
-            <Fact icon={<FileCheck2 size={20} />} label="To complete">Register, pay by EFT or deposit, then upload your proof of payment.</Fact>
+            <Fact label="Registration fee"><span className="num">{str(reg, 'fee')}</span> (non-refundable)</Fact>
+            <Fact label="Registration closes"><span className="num">{str(reg, 'closes')}</span></Fact>
+            <Fact label="To complete">Register, pay by EFT or deposit, then upload your proof of payment.</Fact>
           </ul>
           <p className="text-sm text-ink-soft">Please read the <Link to="/rules" className="underline">rules</Link> and download the <Link to="/song-list" className="underline">prescribed music</Link> for your category.</p>
         </aside>
 
         <div className="lg:col-span-8">
           {!open ? (
-            <div className="panel">
-              <Lock size={28} className="text-ink-soft" aria-hidden="true" />
-              <h2 className="h3 text-3xl mt-4">Registrations are closed</h2>
+            <div className="panel">             <h2 className="h3 text-3xl mt-4">Registrations are closed</h2>
               <RichText text={str(reg, 'closedText')} className="prose-tmf mt-3 text-ink-soft" />
               {user && <Link to="/account" className="btn btn-outline mt-8">See my registrations</Link>}
             </div>
@@ -73,11 +72,11 @@ export default function Register() {
   );
 }
 
-function Fact({ icon, label, children }: { icon: React.ReactNode; label: string; children: React.ReactNode }) {
+function Fact({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <li className="flex gap-4">
-      <span className="w-11 h-11 rounded-full bg-red/10 text-red-deep flex items-center justify-center shrink-0" aria-hidden="true">{icon}</span>
-      <div><p className="text-sm text-ink-soft">{label}</p><p className="font-medium">{children}</p></div>
+    <li>
+      <p className="text-sm text-ink-soft">{label}</p>
+      <p className="font-medium">{children}</p>
     </li>
   );
 }
@@ -92,6 +91,10 @@ function RegistrationForm({ season }: { season: number }) {
   const [busy, setBusy] = useState(false);
   const set = (k: keyof typeof EMPTY) => (e: { target: { value: string } }) => setF(s => ({ ...s, [k]: e.target.value }));
   const category = openCats.find(c => c.id === f.categoryId);
+  const sheets = useLive<Sheet>(qPublishedSheets(), []);
+  const pieces = useMemo(() => categoryPieces(sheets.data, category, season), [sheets.data, category, season]);
+  // A new category has its own list: clear pieces chosen for the previous one.
+  useEffect(() => { setF(s => ({ ...s, africanPiece: '', westernPiece: '' })); }, [f.categoryId]);
 
   const validate = () => {
     const e: Record<string, string> = {};
@@ -103,6 +106,9 @@ function RegistrationForm({ season }: { season: number }) {
     const n = Number(f.choristers);
     if (!Number.isInteger(n) || n < 4 || n > 300) e.choristers = 'Enter the number of choristers (4 to 300).';
     else if (category?.maxChoristers && n > category.maxChoristers) e.choristers = `${category.name} allows up to ${category.maxChoristers} choristers.`;
+    else if (category?.minChoristers && n < category.minChoristers) e.choristers = `${category.name} needs at least ${category.minChoristers} choristers.`;
+    if (pieces.african.length && !f.africanPiece) e.africanPiece = 'Choose your African piece.';
+    if (pieces.western.length && !f.westernPiece) e.westernPiece = 'Choose your Western piece.';
     if (f.conductorName.trim().length < 2) e.conductorName = 'Enter the conductor\'s name.';
     if (!PHONE.test(f.conductorPhone.trim())) e.conductorPhone = 'Enter a valid phone number.';
     if (!EMAIL.test(f.conductorEmail.trim())) e.conductorEmail = 'Enter a valid email address.';
@@ -138,6 +144,8 @@ function RegistrationForm({ season }: { season: number }) {
       town: t(f.town, 60),
       institution: t(f.institution, 100),
       choristers: Number(f.choristers),
+      africanPiece: f.africanPiece.slice(0, 200),
+      westernPiece: f.westernPiece.slice(0, 200),
       conductorName: t(f.conductorName, 80),
       conductorPhone: t(f.conductorPhone, 20),
       conductorEmail: t(f.conductorEmail, 120).toLowerCase(),
@@ -186,7 +194,7 @@ function RegistrationForm({ season }: { season: number }) {
       <fieldset className="panel grid gap-5 sm:grid-cols-2">
         <legend className="h3 text-3xl float-left w-full mb-2">The choir</legend>
         <F label="Choir name" error={errors.choirName} className="sm:col-span-2"><input className="field" value={f.choirName} onChange={set('choirName')} maxLength={100} {...inv('choirName')} /></F>
-        <F label="Category" error={errors.categoryId} hint={category?.maxChoristers ? `Up to ${category.maxChoristers} choristers.` : undefined}>
+        <F label="Category" error={errors.categoryId} hint={category ? choristerHint(category) : undefined}>
           <select className="field" value={f.categoryId} onChange={set('categoryId')} {...inv('categoryId')}>
             <option value="">Choose a category</option>
             {openCats.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
@@ -210,7 +218,13 @@ function RegistrationForm({ season }: { season: number }) {
         <F label="School, university, church or organisation (optional)"><input className="field" value={f.institution} onChange={set('institution')} maxLength={100} /></F>
       </fieldset>
 
-      <PrescribedMusic category={category} season={season} />
+      <PrescribedMusic
+        category={category}
+        pieces={pieces}
+        value={{ african: f.africanPiece, western: f.westernPiece }}
+        errors={{ african: errors.africanPiece, western: errors.westernPiece }}
+        onChange={(k, v) => setF(s => ({ ...s, [k === 'african' ? 'africanPiece' : 'westernPiece']: v }))}
+      />
 
       <fieldset className="panel grid gap-5 sm:grid-cols-2">
         <legend className="h3 text-3xl float-left w-full mb-2">Conductor</legend>
@@ -245,42 +259,76 @@ function RegistrationForm({ season }: { season: number }) {
   );
 }
 
-/** The prescribed music for the category chosen above, ready to download. */
-function PrescribedMusic({ category, season }: { category?: Category; season: number }) {
-  const sheets = useLive<Sheet>(qPublishedSheets(), []);
-  const pieces = useMemo(() => {
-    if (!category) return [];
-    const forCat = sheets.data.filter(s => s.categoryId === category.id || s.categoryId === GENERAL);
-    // This season's music; if none is published yet, the most recent season's.
-    const years = [...new Set(forCat.map(s => s.year))].sort((a, b) => b - a);
-    const year = years.includes(season) ? season : years[0];
-    return forCat.filter(s => s.year === year).sort((a, b) => a.type.localeCompare(b.type) || a.title.localeCompare(b.title));
-  }, [sheets.data, category, season]);
+const pieceLabel = (s: Sheet) => [s.title, s.composer].filter(Boolean).join(' - ');
 
+function choristerHint(c: Category) {
+  if (c.minChoristers && c.maxChoristers) return `${c.minChoristers} to ${c.maxChoristers} choristers.`;
+  if (c.maxChoristers) return `Up to ${c.maxChoristers} choristers.`;
+  if (c.minChoristers) return `At least ${c.minChoristers} choristers.`;
+  return undefined;
+}
+
+/** This season's list for the category (or the latest season that has one), split by type. */
+function categoryPieces(all: Sheet[], category: Category | undefined, season: number) {
+  if (!category) return { african: [] as Sheet[], western: [] as Sheet[], other: [] as Sheet[], year: season };
+  const mine = all.filter(s => s.categoryId === category.id);
+  const years = [...new Set(mine.map(s => s.year))].sort((a, b) => b - a);
+  const year = years.includes(season) ? season : years[0] ?? season;
+  const inYear = [...mine.filter(s => s.year === year), ...all.filter(s => s.categoryId === GENERAL && s.year === year)]
+    .sort((a, b) => a.title.localeCompare(b.title));
+  return { african: inYear.filter(s => s.type === 'African'), western: inYear.filter(s => s.type === 'Western'), other: inYear.filter(s => s.type === 'Other'), year };
+}
+
+type Pieces = ReturnType<typeof categoryPieces>;
+
+/** Choose the African and Western pieces from the category's list; every sheet can be downloaded. */
+function PrescribedMusic({ category, pieces, value, errors, onChange }: {
+  category?: Category; pieces: Pieces; value: { african: string; western: string };
+  errors: { african?: string; western?: string }; onChange: (k: 'african' | 'western', v: string) => void;
+}) {
+  const all = [...pieces.african, ...pieces.western, ...pieces.other];
   return (
-    <section className="panel" aria-live="polite">
-      <h2 className="h3 text-3xl flex items-center gap-3"><Music size={24} className="text-red-deep" aria-hidden="true" /> Prescribed music</h2>
-      {!category ? (
-        <p className="mt-3 text-ink-soft">Choose a category above to see the music your choir will perform.</p>
-      ) : sheets.loading ? (
-        <div className="skeleton h-20 mt-4" />
-      ) : pieces.length === 0 ? (
-        <p className="mt-3 text-ink-soft">The music for {category.name} has not been published yet. It will appear on the <Link to="/song-list" className="underline">Song List</Link> and on your account page.</p>
-      ) : (
-        <>
-          <p className="mt-2 text-ink-soft">For {category.name}{pieces[0].year !== season ? <>, <span className="num">{pieces[0].year}</span> season</> : null}. One African and one Western piece are performed at every round.</p>
-          <ul className="mt-4 divide-y divide-line">
-            {pieces.map(s => (
+    <section className="panel grid gap-5" aria-live="polite">
+      <div>
+        <h2 className="h3">Music</h2>
+        <p className="mt-1 text-ink-soft">
+          {!category ? 'Choose a category above to see its list of pieces.'
+            : all.length === 0 ? <>The list for {category.name} has not been published yet. It will appear here and on the <Link to="/song-list" className="underline">Song List</Link>.</>
+            : <>Choose one African and one Western piece from the {category.name} list{pieces.year ? <> (<span className="num">{pieces.year}</span>)</> : null}.</>}
+        </p>
+      </div>
+      {category && (pieces.african.length > 0 || pieces.western.length > 0) && (
+        <div className="grid gap-5 sm:grid-cols-2">
+          {pieces.african.length > 0 && (
+            <F label="African piece" error={errors.african}>
+              <select className="field" value={value.african} onChange={e => onChange('african', e.target.value)} aria-invalid={!!errors.african}>
+                <option value="">Choose a piece</option>
+                {pieces.african.map(s => <option key={s.id} value={pieceLabel(s)}>{pieceLabel(s)}</option>)}
+              </select>
+            </F>
+          )}
+          {pieces.western.length > 0 && (
+            <F label="Western piece" error={errors.western}>
+              <select className="field" value={value.western} onChange={e => onChange('western', e.target.value)} aria-invalid={!!errors.western}>
+                <option value="">Choose a piece</option>
+                {pieces.western.map(s => <option key={s.id} value={pieceLabel(s)}>{pieceLabel(s)}</option>)}
+              </select>
+            </F>
+          )}
+        </div>
+      )}
+      {all.length > 0 && (
+        <details className="rounded-2xl bg-sand px-5 py-1">
+          <summary className="min-h-11 flex items-center font-medium">Download the sheet music (<span className="num">{all.length}</span>)</summary>
+          <ul className="divide-y divide-line pb-2">
+            {all.map(s => (
               <li key={s.id} className="py-3 flex items-center gap-4 justify-between">
-                <div className="min-w-0">
-                  <p className="font-medium break-words">{s.title}</p>
-                  <p className="text-sm text-ink-soft">{s.type}{s.composer ? ` · ${s.composer}` : ''} · <span className="num">{fileSize(s.size)}</span></p>
-                </div>
-                {safeUrl(s.url) && <a href={safeUrl(s.url)} target="_blank" rel="noopener noreferrer" className="btn btn-outline btn-sm shrink-0" aria-label={`Download ${s.title}`}><Download size={16} aria-hidden="true" /> PDF</a>}
+                <span className="min-w-0"><span className="font-medium break-words">{s.title}</span> <span className="text-sm text-ink-soft">{s.type} · <span className="num">{fileSize(s.size)}</span></span></span>
+                {safeUrl(s.url) && <a href={safeUrl(s.url)} target="_blank" rel="noopener noreferrer" className="btn btn-outline btn-sm shrink-0">PDF</a>}
               </li>
             ))}
           </ul>
-        </>
+        </details>
       )}
     </section>
   );

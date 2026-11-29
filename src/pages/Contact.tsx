@@ -1,7 +1,6 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
-import { CheckCircle2, Clock, Mail, MapPin, Phone, Send } from 'lucide-react';
 import { db } from '../lib/firebase';
 import { PageHero } from '../components/PageHero';
 import { useContent, str } from '../content/store';
@@ -53,7 +52,7 @@ export default function Contact() {
     }
   };
 
-  const phone = str(site, 'phone'), email = str(site, 'email'), address = str(site, 'address'), hours = str(c, 'hours');
+  const email = str(site, 'email');
 
   return (
     <>
@@ -61,18 +60,16 @@ export default function Contact() {
       <section className="section container-page grid gap-12 lg:grid-cols-12">
         <div className="lg:col-span-5">
           <RichText text={str(c, 'intro')} className="prose-tmf text-lg text-ink-soft" />
-          <ul className="mt-10 space-y-6">
-            {phone && <Detail icon={<Phone size={20} />} label="Phone"><a href={`tel:${phone.replace(/\s/g, '')}`} className="num hover:text-red-deep">{phone}</a></Detail>}
-            {email && <Detail icon={<Mail size={20} />} label="Email"><a href={`mailto:${email}`} className="hover:text-red-deep break-all">{email}</a></Detail>}
-            {address && <Detail icon={<MapPin size={20} />} label="Address"><span className="whitespace-pre-line">{address}</span></Detail>}
-            {hours && <Detail icon={<Clock size={20} />} label="Office hours"><span className="num">{hours}</span></Detail>}
-          </ul>
+          {email && (
+            <div className="mt-10 border-t border-line pt-6">
+              <p className="text-sm text-ink-soft">Email</p>
+              <a href={`mailto:${email}`} className="font-display font-semibold text-xl hover:text-red-deep break-all">{email}</a>
+            </div>
+          )}
         </div>
         <div className="lg:col-span-7">
           {sent ? (
-            <div className="panel text-center py-16" role="status">
-              <CheckCircle2 size={40} className="mx-auto text-green" aria-hidden="true" />
-              <h2 className="h3 text-3xl mt-5">Thank you, your message is in</h2>
+            <div className="panel text-center py-16" role="status">             <h2 className="h3 text-3xl mt-5">Thank you, your message is in</h2>
               <p className="text-ink-soft mt-3 max-w-md mx-auto">The team will reply to {form.email || 'you'} as soon as possible.</p>
               <button type="button" className="btn btn-outline mt-8" onClick={() => { setSent(false); setForm(f => ({ ...f, message: '' })); opened.current = Date.now(); }}>Send another message</button>
             </div>
@@ -98,7 +95,7 @@ export default function Contact() {
               </div>
               <div className="sm:col-span-2 flex flex-col sm:flex-row sm:items-center gap-4 justify-between">
                 <p className="text-sm text-ink-soft">We use your details only to answer you. See our <Link to="/legal#privacy" className="underline">privacy policy</Link>.</p>
-                <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? 'Sending…' : <>Send message <Send size={17} aria-hidden="true" /></>}</button>
+                <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? 'Sending…' : <>Send message </>}</button>
               </div>
             </form>
           )}
@@ -108,14 +105,6 @@ export default function Contact() {
   );
 }
 
-function Detail({ icon, label, children }: { icon: React.ReactNode; label: string; children: React.ReactNode }) {
-  return (
-    <li className="flex gap-4">
-      <span className="w-11 h-11 rounded-full bg-white flex items-center justify-center text-red-deep shrink-0 shadow-sm" aria-hidden="true">{icon}</span>
-      <div><p className="text-sm text-ink-soft">{label}</p><p className="font-medium text-lg">{children}</p></div>
-    </li>
-  );
-}
 
 export function F({ label, error, hint, children, className = '' }: { label: string; error?: string; hint?: string; children: React.ReactElement<{ id?: string }>; className?: string }) {
   return (

@@ -13,9 +13,9 @@ Live preview: **https://inno202.github.io/tmf-nce/**
 | For | What |
 | --- | --- |
 | Visitors | Home (photo slideshow), About, Rules (numbered sections), Song List (filter by category, season, search; PDF downloads), Gallery (full-screen viewer), News, Sponsors, Contact form, Privacy/Terms/Cookies |
-| Choirs | Create an account (email or Google), register one or more choirs, see the bank details, upload proof of payment (PDF/JPG/PNG, 5 MB), follow the status, withdraw |
-| Registrars | See every registration by season, filter by status/category, search, open the proof of payment, mark **Payment verified** or **Needs attention** (with a note the choir sees), export to Excel (CSV); read and handle contact messages |
-| Editors | Edit every page's text and photos, the bank details, fee, closing date and whether registrations are open; upload music sheets (PDF, 20 MB) per category and season; manage categories, news, gallery and sponsors |
+| Choirs | Create an account (email or Google), register one or more choirs (category, country, province for South Africa, and the African and Western pieces chosen from the category's list), see the bank details, upload proof of payment (PDF/JPG/PNG, 5 MB), follow the status, withdraw |
+| Registrars | See every registration by season, sorted by category, with province, payment and country filters and search; see each choir's chosen pieces, open the proof of payment, mark **Payment verified** or **Needs attention** (with a note the choir sees), export to Excel (CSV); read and handle contact messages |
+| Editors | Edit every page's text and photos, the bank details, fee, closing date and whether registrations are open; upload music sheets (PDF, 20 MB) per category and season; manage categories (with minimum and maximum choristers), news, the gallery (photos filed by season and event) and sponsors |
 | Administrators | Everything, plus giving staff their roles |
 
 Lists in the editor (rules, steps, values) number themselves: adding one shows "Add rule 7", deleting rule 3 moves every later rule up one number, and the arrows reorder them. The public Rules page uses the same numbers.
@@ -81,9 +81,14 @@ npm run build        # static site in dist/
 19. Force HTTPS ............. Done: GitHub Pages serves HTTPS and the CSP upgrades any insecure request. **Needs you** on the custom domain: tick "Enforce HTTPS" in GitHub Pages settings.
 20. Scan dependencies ....... Done: `npm audit` reports 0 vulnerabilities (a gRPC library inside Firebase is pinned to its fixed version in `package.json` overrides). Run it again before each release.
 
+## Starter photos and news
+
+The site ships with the Foundation's photos (`public/photos`, each in a 1600px and an 800px WebP) and with news posts for the 2026 eliminations and earlier seasons (`src/content/starter.ts`). They show on the website while the database has no gallery photos or news. In Admin > Gallery and Admin > News, one button adds them to the database (the pictures are uploaded to storage) so they can be edited, re-seasoned or removed like anything else.
+
 ## Content to confirm with the Foundation
 
-- The rules summary was written from the current site's Rules page. Upload the official rules PDF (Music sheets > upload as "All categories" document), then paste its link in Page content > Rules.
-- Bank details, the office email address and the information officer's name are blank until filled in.
-- Category descriptions are short placeholders; adjust them in Music sheets > Categories.
-- No photos were available yet: the pages show calm placeholders until photos are uploaded.
+- Headings and facts come from tmfnce.co.za, its Song List and Rules pages, and the 2026 posters. Long passages could not be copied word for word by the tools used; paste the Foundation's exact wording into Admin > Page content where it should match the old site.
+- Upload the official rules PDF (Music sheets, category "All categories"), copy its link and paste it in Page content > Rules.
+- Bank: First National Bank, account name TMF-NCE (from the rules). Add the account number and branch code in Page content > Registration.
+- The only contact detail the Foundation publishes is info@tmfnce.co.za; no phone number or address is shown.
+- The supplied photos are filed under the 2026 season; change any photo's season in Admin > Gallery.

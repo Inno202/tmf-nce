@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { addDoc, collection, deleteDoc, doc, serverTimestamp, updateDoc, writeBatch } from 'firebase/firestore';
-import { ArrowDown, ArrowUp, Copy, Eye, EyeOff, FilePlus2, FileText, Pencil, Plus, Replace, Trash2, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, Copy, Eye, EyeOff, FileText, Pencil, Trash2, X } from 'lucide-react';
 import { db } from '../lib/firebase';
 import { checkFile, fileSize, removeFile, storageMessage, uploadFile, useLive, FILE_RULES } from '../lib/data';
 import { qAllSheets, qCategories } from '../lib/queries';
@@ -14,11 +14,11 @@ import { AdminTitle } from './AdminApp';
 
 const TYPES: PieceType[] = ['African', 'Western', 'Other'];
 const DEFAULT_CATEGORIES = [
-  { name: 'Tertiary', description: 'Choirs of universities and colleges.', maxChoristers: 60 },
-  { name: 'Advanced', description: 'Established community and church choirs.', maxChoristers: 50 },
-  { name: 'Premier', description: 'The leading choirs below Great Champs level.', maxChoristers: 65 },
+  { name: 'Advanced', description: 'African unaccompanied music by an African composer and a Western piece, both from the TMF-NCE list.', minChoristers: 30, maxChoristers: 50 },
+  { name: 'Premier', description: 'League format: the top 10 choirs go to the finals. African accompanied music by an African composer and a Western piece, both from the TMF-NCE list.', maxChoristers: 65 },
+  { name: 'Tertiary', description: 'Choirs of universities, colleges and TVET colleges.', maxChoristers: 60 },
   { name: 'Interdenominational', description: 'Church and interdenominational choirs.' },
-  { name: 'Great Champs', description: 'Champion choirs, by qualification only.' },
+  { name: 'Great Champions', description: 'Champion choirs, by qualification only.' },
 ];
 
 export default function Sheets() {
@@ -65,7 +65,7 @@ function SheetsTab() {
         <div className="flex flex-wrap gap-2" role="group" aria-label="Season">
           {(['all', ...years] as const).map(y => <button key={y} type="button" aria-pressed={year === y} onClick={() => setYear(y)} className={`btn btn-sm num ${year === y ? 'btn-dark' : 'btn-outline'}`}>{y === 'all' ? 'All seasons' : y}</button>)}
         </div>
-        <button type="button" className="btn btn-primary" onClick={() => setEditing('new')} disabled={cats.loading}><FilePlus2 size={18} aria-hidden="true" /> Upload a PDF</button>
+        <button type="button" className="btn btn-primary" onClick={() => setEditing('new')} disabled={cats.loading}> Upload a PDF</button>
       </div>
       {cats.data.length === 0 && !cats.loading && <p className="rounded-2xl bg-gold/15 text-gold-deep px-5 py-4 mb-6">Add the categories first (Categories tab), so each sheet can be filed under one.</p>}
       {sheets.loading && <div className="skeleton h-48" />}
@@ -74,7 +74,6 @@ function SheetsTab() {
         {shown.map(s => (
           <li key={s.id} className="panel !p-5 flex flex-col md:flex-row md:items-center gap-4">
             <div className="flex items-start gap-4 flex-grow min-w-0">
-              <span className="w-11 h-11 rounded-full bg-sand flex items-center justify-center shrink-0" aria-hidden="true"><FileText size={20} /></span>
               <div className="min-w-0">
                 <p className="font-medium text-lg break-words">{s.title} {!s.published && <span className="chip bg-sand text-ink-soft align-middle ml-1">Hidden</span>}</p>
                 <p className="text-sm text-ink-soft"><span className="num">{s.year}</span> · {catName(s.categoryId)} · {s.type}{s.composer ? ` · ${s.composer}` : ''} · <span className="num">{fileSize(s.size)}</span></p>
@@ -174,7 +173,6 @@ function SheetDialog({ sheet, cats, season, onClose }: { sheet: Sheet | 'new' | 
             <label className="flex items-center gap-3 rounded-2xl border border-dashed border-ink/25 p-4 cursor-pointer hover:border-ink/50"
               onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); pick(e.dataTransfer.files[0]); }}>
               <input type="file" accept="application/pdf" className="sr-only" onChange={e => pick(e.target.files?.[0])} />
-              {current && !file ? <Replace size={20} aria-hidden="true" /> : <FilePlus2 size={20} aria-hidden="true" />}
               <span className="min-w-0 break-all">{file ? <>{file.name} <span className="num text-ink-soft">({fileSize(file.size)})</span></> : current ? 'Keep the current file, or choose a new PDF to replace it' : 'Choose a PDF, or drop it here'}</span>
             </label>
             <p className="hint">{FILE_RULES.pdf.label}.</p>
@@ -218,14 +216,16 @@ function CategoriesTab() {
     const v = value(c);
     if (!v.name || v.name.trim().length < 2) { toast.error('Enter a category name.'); return; }
     const max = v.maxChoristers ? Number(v.maxChoristers) : null;
+    const min = v.minChoristers ? Number(v.minChoristers) : null;
+    if (min && max && min > max) { toast.error('The minimum cannot be more than the maximum.'); return; }
     try {
-      await updateDoc(doc(db, 'categories', c.id), { name: v.name.trim().slice(0, 60), description: (v.description || '').trim().slice(0, 300), maxChoristers: max && max > 0 && max < 500 ? max : null, open: v.open !== false });
+      await updateDoc(doc(db, 'categories', c.id), { name: v.name.trim().slice(0, 60), description: (v.description || '').trim().slice(0, 300), minChoristers: min && min > 0 && min < 500 ? min : null, maxChoristers: max && max > 0 && max < 500 ? max : null, open: v.open !== false });
       setDraft(d => { const n = { ...d }; delete n[c.id]; return n; });
       toast.success(`${v.name} saved.`);
     } catch { toast.error('Could not save. Try again.'); }
   };
   const add = async (data?: Partial<Category>, order?: number) => {
-    await addDoc(collection(db, 'categories'), { name: data?.name || 'New category', description: data?.description || '', maxChoristers: data?.maxChoristers || null, open: true, order: order ?? (cats.data.length ? Math.max(...cats.data.map(c => c.order)) + 1 : 0) });
+    await addDoc(collection(db, 'categories'), { name: data?.name || 'New category', description: data?.description || '', minChoristers: data?.minChoristers || null, maxChoristers: data?.maxChoristers || null, open: true, order: order ?? (cats.data.length ? Math.max(...cats.data.map(c => c.order)) + 1 : 0) });
   };
   const addDefaults = async () => {
     try { for (let i = 0; i < DEFAULT_CATEGORIES.length; i++) await add(DEFAULT_CATEGORIES[i], i); toast.success('Categories added. Check the details and save any changes.'); }
@@ -252,7 +252,7 @@ function CategoriesTab() {
         <div className="panel text-center py-12">
           <p className="h3">No categories yet</p>
           <p className="text-ink-soft mt-2">Start with the categories from the current rules, then adjust them.</p>
-          <button type="button" className="btn btn-primary mt-6" onClick={addDefaults}><Plus size={18} aria-hidden="true" /> Add Tertiary, Advanced, Premier, Interdenominational and Great Champs</button>
+          <button type="button" className="btn btn-primary mt-6" onClick={addDefaults}> Add the five standard categories</button>
         </div>
       )}
       <ol className="grid gap-3">
@@ -261,23 +261,23 @@ function CategoriesTab() {
           const changed = !!draft[c.id];
           const set = (patch: Partial<Category>) => setDraft(d => ({ ...d, [c.id]: { ...d[c.id], ...patch } }));
           return (
-            <li key={c.id} className="panel !p-5 grid gap-4 md:grid-cols-12 md:items-end">
-              <span className="num font-display text-2xl text-red-deep md:col-span-1 md:pb-2">{i + 1}.</span>
-              <label className="md:col-span-3"><span className="label">Name</span><input className="field" value={v.name || ''} onChange={e => set({ name: e.target.value })} maxLength={60} /></label>
-              <label className="md:col-span-4"><span className="label">Description</span><input className="field" value={v.description || ''} onChange={e => set({ description: e.target.value })} maxLength={300} /></label>
-              <label className="md:col-span-2"><span className="label">Max choristers</span><input className="field num" inputMode="numeric" value={v.maxChoristers ?? ''} onChange={e => set({ maxChoristers: e.target.value ? Number(e.target.value.replace(/\D/g, '')) : undefined })} placeholder="No limit" /></label>
-              <label className="md:col-span-2 flex items-center gap-2 min-h-[48px]"><input type="checkbox" className="w-5 h-5 accent-red" checked={v.open !== false} onChange={e => set({ open: e.target.checked })} /> Open for registration</label>
-              <div className="md:col-span-12 flex flex-wrap gap-2 justify-end">
+            <li key={c.id} className="panel !p-5 grid gap-4 grid-cols-2 lg:grid-cols-12 lg:items-end">
+              <label className="col-span-2 lg:col-span-4"><span className="label"><span className="num text-red-deep font-semibold">{i + 1}.</span> Name</span><input className="field" value={v.name || ''} onChange={e => set({ name: e.target.value })} maxLength={60} /></label>
+              <label className="col-span-2 lg:col-span-8"><span className="label">Description</span><input className="field" value={v.description || ''} onChange={e => set({ description: e.target.value })} maxLength={300} /></label>
+              <label className="lg:col-span-2"><span className="label">Min choristers</span><input className="field num" inputMode="numeric" value={v.minChoristers ?? ''} onChange={e => set({ minChoristers: e.target.value ? Number(e.target.value.replace(/\D/g, '')) : undefined })} placeholder="None" /></label>
+              <label className="lg:col-span-2"><span className="label">Max choristers</span><input className="field num" inputMode="numeric" value={v.maxChoristers ?? ''} onChange={e => set({ maxChoristers: e.target.value ? Number(e.target.value.replace(/\D/g, '')) : undefined })} placeholder="None" /></label>
+              <label className="col-span-2 lg:col-span-3 flex items-center gap-2 min-h-[48px]"><input type="checkbox" className="w-5 h-5 accent-red" checked={v.open !== false} onChange={e => set({ open: e.target.checked })} /> Open for registration</label>
+              <div className="col-span-2 lg:col-span-5 flex flex-wrap gap-1 justify-end items-center">
                 <button type="button" className="icon-btn" onClick={() => move(i, -1)} disabled={i === 0} aria-label={`Move ${c.name} up`}><ArrowUp size={18} aria-hidden="true" /></button>
                 <button type="button" className="icon-btn" onClick={() => move(i, 1)} disabled={i === cats.data.length - 1} aria-label={`Move ${c.name} down`}><ArrowDown size={18} aria-hidden="true" /></button>
-                <button type="button" className="btn btn-danger btn-sm" onClick={() => remove(c)}><Trash2 size={16} aria-hidden="true" /> Delete</button>
+                <button type="button" className="btn btn-danger btn-sm" onClick={() => remove(c)}>Delete</button>
                 <button type="button" className="btn btn-primary btn-sm" onClick={() => save(c)} disabled={!changed}>Save</button>
               </div>
             </li>
           );
         })}
       </ol>
-      {cats.data.length > 0 && <button type="button" className="btn btn-outline mt-4" onClick={() => add().catch(() => toast.error('Could not add. Try again.'))}><Plus size={18} aria-hidden="true" /> Add category <span className="num">{cats.data.length + 1}</span></button>}
+      {cats.data.length > 0 && <button type="button" className="btn btn-outline mt-4" onClick={() => add().catch(() => toast.error('Could not add. Try again.'))}> Add category <span className="num">{cats.data.length + 1}</span></button>}
     </>
   );
 }

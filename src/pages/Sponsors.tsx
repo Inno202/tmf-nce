@@ -12,7 +12,7 @@ export default function Sponsors() {
   const sponsors = useLive<Sponsor>(qSponsors(), []);
   return (
     <>
-      <PageHero title="Sponsors and partners" />
+      <PageHero title="Sponsors and partners" image="photos/choir-red.webp" />
       <section className="section container-page">
         {sponsors.loading && <div className="grid grid-cols-2 md:grid-cols-4 gap-4">{[0, 1, 2, 3].map(i => <div key={i} className="skeleton aspect-[3/2]" />)}</div>}
         {sponsors.data.length > 0 && (
@@ -33,7 +33,7 @@ export default function Sponsors() {
         )}
         <div className="mt-14 rounded-3xl bg-sand p-8 sm:p-12 grid gap-6 md:grid-cols-12 md:items-center">
           <div className="md:col-span-8">
-            <h2 className="h2">Partner <span className="text-red">with us</span></h2>
+            <h2 className="h2">Partner with us</h2>
             <p className="mt-4 text-lg text-ink-soft max-w-2xl">Support choral music across South Africa and the region, and put your brand in front of choirs, families and audiences at every round, from the eliminations to the National Finals.</p>
           </div>
           <div className="md:col-span-4 md:text-right">

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { doc, serverTimestamp, updateDoc } from 'firebase/firestore';
 import { getDownloadURL, ref } from 'firebase/storage';
-import { AlertCircle, ArrowRight, CheckCircle2, Copy, FileUp, LogOut, Music, Paperclip, Plus } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { db, storage } from '../lib/firebase';
 import { logOut, useAuth } from '../lib/auth';
 import { checkFile, fileSize, formatStamp, removeFile, storageMessage, uploadFile, useLive, FILE_RULES } from '../lib/data';
@@ -38,17 +38,17 @@ export default function Account() {
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
         <div>
           <p className="text-ink-soft">Signed in as {user?.email}</p>
-          <h1 className="display text-5xl sm:text-6xl mt-2">My <span className="text-red">registrations</span></h1>
+          <h1 className="display text-4xl sm:text-5xl mt-2">My registrations</h1>
         </div>
         <div className="flex flex-wrap gap-3">
           {isStaff(profile?.role) && <Link to="/admin" className="btn btn-dark">Admin area</Link>}
-          <Link to="/register" className="btn btn-primary"><Plus size={18} aria-hidden="true" /> Register a choir</Link>
-          <button type="button" className="btn btn-outline" onClick={() => logOut()}><LogOut size={18} aria-hidden="true" /> Sign out</button>
+          <Link to="/register" className="btn btn-primary"> Register a choir</Link>
+          <button type="button" className="btn btn-outline" onClick={() => logOut()}> Sign out</button>
         </div>
       </div>
 
       {user && !user.emailVerified && user.providerData.some(p => p.providerId === 'password') && (
-        <p className="mt-8 rounded-2xl bg-gold/15 text-gold-deep px-5 py-4 flex gap-3"><AlertCircle size={20} className="shrink-0 mt-0.5" aria-hidden="true" />Please confirm your email address with the link we sent you, so we can reach you about your registration.</p>
+        <p className="mt-8 rounded-2xl bg-gold/15 text-gold-deep px-5 py-4 flex gap-3"> Please confirm your email address with the link we sent you, so we can reach you about your registration.</p>
       )}
 
       <div className="mt-10 space-y-6">
@@ -138,20 +138,22 @@ function RegistrationCard({ reg }: { reg: Registration }) {
           <span className={`chip ${STATUS_STYLE[reg.status]}`}>{STATUS_LABEL[reg.status]}</span>
           <h2 className="h3 text-3xl mt-3 break-words">{reg.choirName}</h2>
           <p className="text-ink-soft mt-1">{reg.categoryName} · {reg.town}, {place(reg)} · <span className="num">{reg.choristers}</span> choristers · <span className="num">{reg.year}</span> season</p>
+          {(reg.westernPiece || reg.africanPiece) && (
+            <p className="text-sm text-ink-soft mt-2">{[reg.westernPiece && `Western: ${reg.westernPiece}`, reg.africanPiece && `African: ${reg.africanPiece}`].filter(Boolean).join(' · ')}</p>
+          )}
         </div>
         <div className="sm:text-right shrink-0">
           <p className="text-sm text-ink-soft">Registration number</p>
           <button type="button" onClick={() => copy(reg.id)} className="num font-display text-2xl tracking-wide inline-flex items-center gap-2 hover:text-red-deep" aria-label={`Copy registration number ${reg.id}`}>
-            {reg.id} <Copy size={16} aria-hidden="true" />
-          </button>
+            {reg.id}           </button>
         </div>
       </div>
 
       {reg.status === 'rejected' && reg.adminNote && (
-        <p className="mt-6 rounded-2xl bg-red/5 text-red-deep px-5 py-4 flex gap-3"><AlertCircle size={20} className="shrink-0 mt-0.5" aria-hidden="true" /><span><span className="font-medium">From the registrations team:</span> {reg.adminNote}</span></p>
+        <p className="mt-6 rounded-2xl bg-red/5 text-red-deep px-5 py-4 flex gap-3"> <span><span className="font-medium">From the registrations team:</span> {reg.adminNote}</span></p>
       )}
       {reg.status === 'verified' && (
-        <p className="mt-6 rounded-2xl bg-green/10 text-green-deep px-5 py-4 flex gap-3"><CheckCircle2 size={20} className="shrink-0 mt-0.5" aria-hidden="true" /><span>Your payment is verified and your registration is complete.{reg.adminNote ? ` ${reg.adminNote}` : ''}</span></p>
+        <p className="mt-6 rounded-2xl bg-green/10 text-green-deep px-5 py-4 flex gap-3"> <span>Your payment is verified and your registration is complete.{reg.adminNote ? ` ${reg.adminNote}` : ''}</span></p>
       )}
 
       {showBank && (
@@ -172,20 +174,16 @@ function RegistrationCard({ reg }: { reg: Registration }) {
       <div className="mt-6 flex flex-col sm:flex-row sm:items-center gap-3 sm:justify-between border-t border-line pt-6">
         <div className="text-sm text-ink-soft min-w-0">
           {reg.pop ? (
-            <button type="button" onClick={viewPop} className="inline-flex items-center gap-2 hover:text-ink text-left">
-              <Paperclip size={16} className="shrink-0" aria-hidden="true" />
-              <span className="break-all">{reg.pop.name}</span> <span className="num shrink-0">({[fileSize(reg.pop.size), formatStamp(reg.pop.uploadedAt)].filter(Boolean).join(', ')})</span>
+            <button type="button" onClick={viewPop} className="inline-flex items-center gap-2 hover:text-ink text-left">             <span className="break-all">{reg.pop.name}</span> <span className="num shrink-0">({[fileSize(reg.pop.size), formatStamp(reg.pop.uploadedAt)].filter(Boolean).join(', ')})</span>
             </button>
           ) : canUpload ? 'No proof of payment uploaded yet.' : null}
         </div>
         <div className="flex flex-wrap gap-3 shrink-0">
-          {reg.status !== 'withdrawn' && <Link to={`/song-list?cat=${reg.categoryId}`} className="btn btn-outline"><Music size={18} aria-hidden="true" /> Music</Link>}
+          {reg.status !== 'withdrawn' && <Link to={`/song-list?cat=${reg.categoryId}`} className="btn btn-outline"> Music</Link>}
           {canUpload && (
             <>
               <input ref={input} type="file" accept={FILE_RULES.pop.types.join(',')} className="sr-only" id={`pop-${reg.id}`} onChange={e => e.target.files?.[0] && upload(e.target.files[0])} disabled={progress !== null} />
-              <label htmlFor={`pop-${reg.id}`} className={`btn ${reg.pop ? 'btn-outline' : 'btn-primary'} ${progress !== null ? 'opacity-60 pointer-events-none' : ''}`}>
-                <FileUp size={18} aria-hidden="true" />
-                {progress !== null ? <span className="num">Uploading {Math.round(progress * 100)}%</span> : reg.pop ? 'Replace proof of payment' : 'Upload proof of payment'}
+              <label htmlFor={`pop-${reg.id}`} className={`btn ${reg.pop ? 'btn-outline' : 'btn-primary'} ${progress !== null ? 'opacity-60 pointer-events-none' : ''}`}>                 {progress !== null ? <span className="num">Uploading {Math.round(progress * 100)}%</span> : reg.pop ? 'Replace proof of payment' : 'Upload proof of payment'}
               </label>
             </>
           )}
