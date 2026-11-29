@@ -64,9 +64,6 @@ export default function Login() {
         <h1 className="display text-4xl text-center">
           {mode === 'signup' ? <>Create an account</> : mode === 'reset' ? <>Reset your password</> : <>Welcome back</>}
         </h1>
-        <p className="text-center text-ink-soft mt-4">
-          {mode === 'signup' ? 'One account lets you register your choirs and upload proof of payment.' : mode === 'reset' ? 'Enter your email and we will send you a link to choose a new password.' : 'Sign in to register your choir or see your registrations.'}
-        </p>
 
         <div className="panel mt-10">
           {mode !== 'reset' && (

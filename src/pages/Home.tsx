@@ -28,8 +28,7 @@ export default function Home() {
       <HeroSlideshow images={imgs(c, 'heroImages')}>
         <div className="max-w-3xl hero-rise">
           <h1 className="display text-[2.4rem] leading-[1.05] sm:text-6xl lg:text-7xl">{str(c, 'heroTitle')}</h1>
-          <p className="mt-5 text-lg sm:text-xl text-white/85 max-w-2xl">{str(c, 'heroText')}</p>
-          <div className="mt-8 flex flex-col sm:flex-row gap-3">
+          <div className="mt-9 flex flex-col sm:flex-row gap-3">
             <Link to="/register" className="btn btn-primary">{open ? 'Register your choir' : 'Registration'} <ArrowRight size={18} className="btn-arrow" aria-hidden="true" /></Link>
             <Link to="/song-list" className="btn btn-ghost-light">Song List</Link>
           </div>
@@ -76,10 +75,7 @@ export default function Home() {
 
       {/* Milestones */}
       <section className="section container-page">
-        <div className="max-w-3xl">
-          <h2 className="h2">{str(c, 'journeyTitle')}</h2>
-          {str(c, 'journeyText') && <p className="lead mt-4">{str(c, 'journeyText')}</p>}
-        </div>
+        <h2 className="h2 max-w-3xl">{str(c, 'journeyTitle')}</h2>
         <ol className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {list(c, 'journey').map((s, i) => (
             <li key={i} className="panel !p-7">
@@ -95,10 +91,7 @@ export default function Home() {
       {photos.data.length > 0 && (
         <section className="pb-16 md:pb-24 container-page">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <div>
-              <h2 className="h2">{str(c, 'galleryTitle')}</h2>
-              {str(c, 'galleryText') && <p className="lead mt-3">{str(c, 'galleryText')}</p>}
-            </div>
+            <h2 className="h2">{str(c, 'galleryTitle')}</h2>
             <Link to="/gallery" className="text-link shrink-0">View the gallery <ArrowRight size={16} aria-hidden="true" /></Link>
           </div>
           <ul className="mt-8 grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4">

@@ -44,14 +44,9 @@ export default function SongList() {
     <>
       <PageHero title="Song list" image="photos/choir-theatre.webp" />
       <section className="section container-page">
-        <div className="max-w-3xl">
-          <p className="text-lg text-ink-soft">
-            The prescribed music for each category, free to download. Every choir performs one African and one Western piece at the eliminations and the National Finals.
-          </p>
-        </div>
 
-        <div className="mt-10 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Category">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <div className={`flex flex-wrap gap-2 ${cats.data.length ? '' : 'hidden'}`} role="group" aria-label="Category">
             {[{ id: 'all', name: 'All' }, ...cats.data].map(c => (
               <button
                 key={c.id}
@@ -82,8 +77,7 @@ export default function SongList() {
         <div className="mt-10 space-y-6">
           {loading && [0, 1].map(i => <div key={i} className="skeleton h-48" />)}
           {!loading && groups.length === 0 && (
-            <div className="panel text-center py-14">             <p className="h3 mt-4">{sheets.data.length ? 'No music matches your choice' : 'The music will be published here soon'}</p>
-              <p className="text-ink-soft mt-2">{sheets.data.length ? 'Try another category or clear the search.' : 'Check back after registrations open, or follow our news page.'}</p>
+            <div className="panel text-center py-14">             <p className="h3">{sheets.data.length ? 'No music matches your choice' : 'The music will be published here soon'}</p>
             </div>
           )}
           {groups.map(g => (

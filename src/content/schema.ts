@@ -46,7 +46,6 @@ export const SCHEMAS: PageSchema[] = [
     id: 'home', title: 'Home page',
     fields: [
       { key: 'heroTitle', label: 'Main heading', type: 'text', max: 80, help: 'The last word is shown in red.' },
-      { key: 'heroText', label: 'Line under the heading', type: 'text', max: 200 },
       { key: 'heroImages', label: 'Slideshow photos', type: 'images', help: 'Wide photos of choirs on stage work best. The first one loads first.' },
       { key: 'introTitle', label: 'Welcome heading', type: 'text', max: 100 },
       { key: 'introText', label: 'Welcome text', type: 'textarea', max: 2000 },
@@ -61,13 +60,11 @@ export const SCHEMAS: PageSchema[] = [
         item: [{ key: 'title', label: 'Title', type: 'text', max: 60 }, { key: 'text', label: 'Text', type: 'textarea', max: 300 }],
       },
       { key: 'journeyTitle', label: 'Milestones heading', type: 'text', max: 120 },
-      { key: 'journeyText', label: 'Line under the milestones heading', type: 'text', max: 240 },
       {
         key: 'journey', label: 'Milestones', type: 'list', itemName: 'Milestone',
         item: [{ key: 'title', label: 'Title', type: 'text', max: 80 }, { key: 'text', label: 'Text', type: 'textarea', max: 300 }],
       },
       { key: 'galleryTitle', label: 'Gallery heading', type: 'text', max: 100 },
-      { key: 'galleryText', label: 'Line under the gallery heading', type: 'text', max: 200 },
       { key: 'newsTitle', label: 'News heading', type: 'text', max: 100 },
       { key: 'ctaTitle', label: 'Registration banner heading', type: 'text', max: 100 },
       { key: 'ctaText', label: 'Registration banner text', type: 'text', max: 240 },
@@ -154,7 +151,6 @@ export const DEFAULTS: Record<PageId, PageContent> = {
   },
   home: {
     heroTitle: 'Thousands of voices. One stage.',
-    heroText: 'A celebration of harmony, heritage and excellence, from the regional eliminations to the National Finals.',
     heroImages: [ph('stage-black'), ph('stage-eswatini'), ph('choir-red'), ph('choir-coral')],
     introTitle: 'Welcome to the Tiro Mpane Foundation National Choral Eisteddfod (TMFNCE)',
     introText:
@@ -174,7 +170,6 @@ export const DEFAULTS: Record<PageId, PageContent> = {
       { title: 'A national title', text: 'Choirs compete in their category for the national championship.' },
     ],
     journeyTitle: 'The Journey So Far: Building Africa\'s Biggest Choral Stage',
-    journeyText: 'Milestones of Excellence',
     journey: [
       { title: 'A Prestigious National Finale', text: 'World-class performances and audiences brought together by choral music.' },
       { title: 'A Growing Continental Footprint', text: 'Choirs from across Southern Africa meeting in musical excellence, cultural exchange and unity.' },
@@ -183,7 +178,6 @@ export const DEFAULTS: Record<PageId, PageContent> = {
       { title: 'A Platform for Growth and Opportunity', text: 'Pathways for choirs, conductors and composers to grow and be seen.' },
     ],
     galleryTitle: 'Gallery Highlights',
-    galleryText: 'Relive the Magic, The Music, and the Moments',
     newsTitle: 'Stay Connected: Don\'t Miss a Note',
     ctaTitle: 'Where Voices Rise. Nations Unite. Legends Are Made.',
     ctaText: 'The stage is set. Register your choir, pay the registration fee and upload your proof of payment, all in one place.',
