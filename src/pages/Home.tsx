@@ -9,7 +9,7 @@ import { withStarterNews, withStarterPhotos } from '../content/useStarter';
 import { useLive, formatDate } from '../lib/data';
 import { qPhotos, qPublishedNews, qSponsors } from '../lib/queries';
 import type { NewsPost, Photo as PhotoT, Sponsor } from '../lib/types';
-import { RichText, safeUrl } from '../lib/text';
+import { AccentTitle, Eyebrow, RichText, safeUrl } from '../lib/text';
 import { useTitle } from '../lib/useTitle';
 import { lightbox } from '../services/lightbox';
 
@@ -27,7 +27,7 @@ export default function Home() {
     <>
       <HeroSlideshow images={imgs(c, 'heroImages')}>
         <div className="max-w-3xl hero-rise">
-          <h1 className="display text-[2.4rem] leading-[1.05] sm:text-6xl lg:text-7xl">{str(c, 'heroTitle')}</h1>
+          <h1 className="statement text-[2.5rem] leading-[1.08] sm:text-6xl lg:text-7xl"><AccentTitle text={str(c, 'heroTitle')} /></h1>
           <div className="mt-9 flex flex-col sm:flex-row gap-3">
             <Link to="/register" className="btn btn-primary">{open ? 'Register your choir' : 'Registration'} <ArrowRight size={18} className="btn-arrow" aria-hidden="true" /></Link>
             <Link to="/song-list" className="btn btn-ghost-light">Song List</Link>
@@ -38,7 +38,8 @@ export default function Home() {
       {/* Welcome */}
       <section className="section container-page grid gap-10 lg:grid-cols-12 lg:gap-16 items-center">
         <div className={intro ? 'lg:col-span-6' : 'lg:col-span-8'}>
-          <h2 className="h2">{str(c, 'introTitle')}</h2>
+          <Eyebrow>Who we are</Eyebrow>
+          <h2 className="statement text-3xl sm:text-4xl"><AccentTitle text={str(c, 'introTitle')} /></h2>
           <RichText text={str(c, 'introText')} className="prose-tmf mt-6 lead" />
           <dl className="mt-10 grid grid-cols-3 gap-4 border-t border-line pt-8">
             {list(c, 'stats').map((s, i) => (
@@ -61,7 +62,8 @@ export default function Home() {
       {/* Highlights */}
       <section className="bg-white border-y border-line">
         <div className="container-page section">
-          <h2 className="h2 max-w-3xl">{str(c, 'highlightsTitle')}</h2>
+          <Eyebrow>A celebration of music brilliance</Eyebrow>
+          <h2 className="h2 max-w-3xl"><AccentTitle text={str(c, 'highlightsTitle')} /></h2>
           <ul className="mt-10 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
             {list(c, 'highlights').map((h, i) => (
               <li key={i} className="border-t-2 border-ink pt-5">
@@ -75,7 +77,8 @@ export default function Home() {
 
       {/* Milestones */}
       <section className="section container-page">
-        <h2 className="h2 max-w-3xl">{str(c, 'journeyTitle')}</h2>
+        <Eyebrow>Milestones of excellence</Eyebrow>
+        <h2 className="h2 max-w-3xl"><AccentTitle text={str(c, 'journeyTitle')} /></h2>
         <ol className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {list(c, 'journey').map((s, i) => (
             <li key={i} className="panel !p-7">
@@ -91,7 +94,7 @@ export default function Home() {
       {photos.data.length > 0 && (
         <section className="pb-16 md:pb-24 container-page">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <h2 className="h2">{str(c, 'galleryTitle')}</h2>
+            <div><Eyebrow>Gallery</Eyebrow><h2 className="h2"><AccentTitle text={str(c, 'galleryTitle')} /></h2></div>
             <Link to="/gallery" className="text-link shrink-0">View the gallery <ArrowRight size={16} aria-hidden="true" /></Link>
           </div>
           <ul className="mt-8 grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4">
@@ -111,7 +114,7 @@ export default function Home() {
         <section className="bg-white border-y border-line">
           <div className="container-page section">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-              <h2 className="h2">{str(c, 'newsTitle')}</h2>
+              <div><Eyebrow>News</Eyebrow><h2 className="h2"><AccentTitle text={str(c, 'newsTitle')} /></h2></div>
               <Link to="/news" className="text-link shrink-0">All news <ArrowRight size={16} aria-hidden="true" /></Link>
             </div>
             <div className="mt-10 grid gap-x-6 gap-y-10 md:grid-cols-3">
@@ -124,7 +127,7 @@ export default function Home() {
       {/* Sponsors */}
       {sponsors.data.length > 0 && (
         <section className="section container-page">
-          <h2 className="h3 text-center">Our sponsors and partners</h2>
+          <div className="text-center"><Eyebrow>Our sponsors and partners</Eyebrow></div>
           <ul className="mt-8 flex flex-wrap items-center justify-center gap-x-12 gap-y-8">
             {sponsors.data.map(s => {
               const inner = s.logo ? <img src={s.logo} alt={s.name} loading="lazy" className="h-14 w-auto max-w-40 object-contain" /> : <span className="font-display font-semibold text-lg text-ink">{s.name}</span>;
@@ -146,7 +149,8 @@ export default function Home() {
           )}
           <div className="relative px-6 sm:px-10 lg:px-14 py-14 md:py-20 grid gap-8 md:grid-cols-12 md:items-end">
             <div className="md:col-span-8">
-              <h2 className="h2">{str(c, 'ctaTitle')}</h2>
+              <Eyebrow light>The stage is set</Eyebrow>
+              <h2 className="statement text-3xl sm:text-4xl lg:text-5xl"><AccentTitle text={str(c, 'ctaTitle')} /></h2>
               <p className="mt-4 text-lg text-white/85 max-w-2xl">
                 {open ? str(c, 'ctaText') : str(reg, 'closedText')}
                 {open && str(reg, 'closes') && <> Registration closes <span className="num">{str(reg, 'closes')}</span>.</>}

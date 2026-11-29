@@ -45,9 +45,9 @@ export const SCHEMAS: PageSchema[] = [
   {
     id: 'home', title: 'Home page',
     fields: [
-      { key: 'heroTitle', label: 'Main heading', type: 'text', max: 80, help: 'The last word is shown in red.' },
+      { key: 'heroTitle', label: 'Main heading', type: 'text', max: 80, help: 'Wrap words in **double stars** to show them in bold.' },
       { key: 'heroImages', label: 'Slideshow photos', type: 'images', help: 'Wide photos of choirs on stage work best. The first one loads first.' },
-      { key: 'introTitle', label: 'Welcome heading', type: 'text', max: 100 },
+      { key: 'introTitle', label: 'Welcome heading', type: 'text', max: 140, help: 'Wrap words in **double stars** to show them in bold.' },
       { key: 'introText', label: 'Welcome text', type: 'textarea', max: 2000 },
       { key: 'introImage', label: 'Welcome photo', type: 'image' },
       {
@@ -66,7 +66,7 @@ export const SCHEMAS: PageSchema[] = [
       },
       { key: 'galleryTitle', label: 'Gallery heading', type: 'text', max: 100 },
       { key: 'newsTitle', label: 'News heading', type: 'text', max: 100 },
-      { key: 'ctaTitle', label: 'Registration banner heading', type: 'text', max: 100 },
+      { key: 'ctaTitle', label: 'Registration banner heading', type: 'text', max: 140, help: 'Wrap words in **double stars** to show them in bold.' },
       { key: 'ctaText', label: 'Registration banner text', type: 'text', max: 240 },
       { key: 'ctaImage', label: 'Registration banner photo', type: 'image' },
     ],
@@ -75,14 +75,14 @@ export const SCHEMAS: PageSchema[] = [
     id: 'about', title: 'About page',
     fields: [
       { key: 'heroImage', label: 'Header photo', type: 'image' },
-      { key: 'title', label: 'Heading', type: 'text', max: 100 },
+      { key: 'title', label: 'Heading', type: 'text', max: 140, help: 'Wrap words in **double stars** to show them in bold.' },
       { key: 'body', label: 'About text', type: 'textarea', max: 5000 },
       { key: 'image', label: 'Photo beside the text', type: 'image' },
       {
         key: 'pillars', label: 'What we stand for', type: 'list', itemName: 'Value',
         item: [{ key: 'title', label: 'Title', type: 'text', max: 60 }, { key: 'text', label: 'Text', type: 'textarea', max: 400 }],
       },
-      { key: 'foundationTitle', label: 'Foundation heading', type: 'text', max: 100 },
+      { key: 'foundationTitle', label: 'Foundation heading', type: 'text', max: 140, help: 'Wrap words in **double stars** to show them in bold.' },
       { key: 'foundationText', label: 'About the Tiro Mpane Foundation', type: 'textarea', max: 3000 },
     ],
   },
@@ -94,7 +94,7 @@ export const SCHEMAS: PageSchema[] = [
       { key: 'rulesPdf', label: 'Official rules document (PDF link)', type: 'text', max: 600, help: 'Upload the PDF under Music sheets (category: All categories), press its copy-link button, and paste the link here. Leave empty to hide the download button.' },
       {
         key: 'sections', label: 'Rule sections', type: 'list', itemName: 'Rule',
-        item: [{ key: 'title', label: 'Heading', type: 'text', max: 100 }, { key: 'text', label: 'Text', type: 'textarea', max: 4000 }],
+        item: [{ key: 'title', label: 'Heading', type: 'text', max: 140, help: 'Wrap words in **double stars** to show them in bold.' }, { key: 'text', label: 'Text', type: 'textarea', max: 4000 }],
       },
     ],
   },
@@ -150,9 +150,9 @@ export const DEFAULTS: Record<PageId, PageContent> = {
     tiktok: 'https://www.tiktok.com/@tmfnce',
   },
   home: {
-    heroTitle: 'Thousands of voices. One stage.',
+    heroTitle: 'Thousands of voices. **One stage.**',
     heroImages: [ph('stage-black'), ph('stage-eswatini'), ph('choir-red'), ph('choir-coral')],
-    introTitle: 'Welcome to the Tiro Mpane Foundation National Choral Eisteddfod (TMFNCE)',
+    introTitle: 'Welcome to the **Tiro Mpane Foundation National Choral Eisteddfod** (TMFNCE)',
     introText:
       'A celebration of voices, culture and musical excellence that unites choirs from South Africa and beyond on one grand stage.\n\nMore than a competition, the Eisteddfod is a showcase of harmony, where every performance carries the pride of tradition, the energy of our communities and the promise of artistic brilliance.',
     introImage: ph('conductor'),
@@ -179,13 +179,13 @@ export const DEFAULTS: Record<PageId, PageContent> = {
     ],
     galleryTitle: 'Gallery Highlights',
     newsTitle: 'Stay Connected: Don\'t Miss a Note',
-    ctaTitle: 'Where Voices Rise. Nations Unite. Legends Are Made.',
+    ctaTitle: 'Where voices rise. Nations unite. **Legends are made.**',
     ctaText: 'The stage is set. Register your choir, pay the registration fee and upload your proof of payment, all in one place.',
     ctaImage: ph('stage-eswatini'),
   },
   about: {
     heroImage: ph('choir-coral'),
-    title: 'Empowering Voices. Celebrating Heritage. Shaping the Future of Choral Music.',
+    title: 'Empowering voices. Celebrating heritage. **Shaping the future of choral music.**',
     body:
       'The Tiro Mpane Foundation National Choral Eisteddfod (TMF-NCE) is the choral music initiative of the Tiro Mpane Foundation, founded in 2024. Rooted in unity, artistic excellence and cultural celebration, it gives choirs from across the African continent a prestigious platform to showcase their talent, grow professionally and help preserve and develop African choral traditions.\n\nIn its first year the Eisteddfod welcomed more than 120 choirs from South Africa, Eswatini, Botswana, Lesotho and Zimbabwe. Choirs at every level, from community ensembles to university and professional groups, compete, collaborate and connect through music.',
     image: ph('conductor'),
@@ -195,7 +195,7 @@ export const DEFAULTS: Record<PageId, PageContent> = {
       { title: 'Heritage', text: 'African indigenous music is performed and celebrated alongside the Western canon.' },
       { title: 'Development', text: 'Workshops, masterclasses and mentorship grow the next generation of choral leaders.' },
     ],
-    foundationTitle: 'The Tiro Mpane Foundation',
+    foundationTitle: 'A movement that unites nations **through song**',
     foundationText: 'The Eisteddfod was founded by the Tiro Mpane Foundation. It brings together choirs, vocal ensembles and music lovers from South Africa and neighbouring countries: more than a competition, a movement that unites nations through song.',
   },
   rules: {

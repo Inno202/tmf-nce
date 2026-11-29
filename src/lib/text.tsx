@@ -20,9 +20,18 @@ export function RichText({ text, className = 'prose-tmf' }: { text: string; clas
   );
 }
 
-/** Headings are one colour across the site; kept as a component so call sites stay simple. */
+/** Heading text: one colour; words wrapped in **double stars** are set in bold. */
 export function AccentTitle({ text }: { text: string; soft?: boolean }) {
-  return <>{text}</>;
+  const parts = text.split(/\*\*(.+?)\*\*/g);
+  return <>{parts.map((p, i) => (i % 2 ? <strong key={i}>{p}</strong> : <Fragment key={i}>{p}</Fragment>))}</>;
+}
+
+/** Plain text of a heading (for page titles and alt text): the stars removed. */
+export const plain = (text: string) => text.replace(/\*\*/g, '');
+
+/** Small uppercase label with a short line under it, above a section heading. */
+export function Eyebrow({ children, light = false }: { children: React.ReactNode; light?: boolean }) {
+  return <p className={`eyebrow mb-4 ${light ? 'eyebrow-light' : ''}`}>{children}</p>;
 }
 
 /** Only http(s) and mailto/tel links are ever put into an href. */

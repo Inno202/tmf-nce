@@ -4,7 +4,7 @@ import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
 import { db } from '../lib/firebase';
 import { PageHero } from '../components/PageHero';
 import { useContent, str } from '../content/store';
-import { RichText } from '../lib/text';
+import { Eyebrow, RichText } from '../lib/text';
 import { useTitle } from '../lib/useTitle';
 import { toast } from '../services/toast';
 
@@ -59,6 +59,7 @@ export default function Contact() {
       <PageHero title="Get in touch" image={str(c, 'heroImage')} />
       <section className="section container-page grid gap-12 lg:grid-cols-12">
         <div className="lg:col-span-5">
+          <Eyebrow>Get in touch</Eyebrow>
           <RichText text={str(c, 'intro')} className="prose-tmf text-lg text-ink-soft" />
           {email && (
             <div className="mt-10 border-t border-line pt-6">

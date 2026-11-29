@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "@fontsource/montserrat/latin-300.css";
 @import "@fontsource/montserrat/latin-500.css";
 @import "@fontsource/montserrat/latin-600.css";
 @import "@fontsource/montserrat/latin-700.css";
@@ -77,6 +78,10 @@
   .h2 { @apply font-display font-bold text-3xl sm:text-4xl; letter-spacing: -0.025em; line-height: 1.15; }
   .h3 { @apply font-display font-semibold text-xl sm:text-2xl leading-snug; letter-spacing: -0.015em; }
   .lead { @apply text-lg text-ink-soft leading-relaxed; }
+  /* A statement heading: light Montserrat with the key words in bold (**like this** in content). */
+  .statement { font-family: var(--font-display); font-weight: 300; letter-spacing: -0.02em; line-height: 1.22; }
+  .statement strong { font-weight: 700; }
+  .h2 strong, .display strong { font-weight: 700; }
   .num { font-variant-numeric: tabular-nums; }
 
   .container-page { @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8; }
@@ -219,3 +224,4 @@
 .nav-link[aria-current="page"]::after, .nav-link:hover::after { transform: scaleX(1); }
 /* Small label with a short line under it (as on the MMS site), used for gallery seasons. */
 .eyebrow { display: inline-block; font-family: var(--font-display); font-size: max(0.75rem, 12px); font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--color-red-deep); padding-bottom: 0.45rem; background: linear-gradient(var(--color-red-deep), var(--color-red-deep)) left bottom / 32px 2px no-repeat; }
+.eyebrow-light { color: var(--color-red-soft); background-image: linear-gradient(var(--color-red-soft), var(--color-red-soft)); }
