@@ -1,0 +1,197 @@
+@import "tailwindcss";
+@import "@fontsource/oswald/500.css";
+@import "@fontsource/oswald/600.css";
+@import "@fontsource/dm-sans/400.css";
+@import "@fontsource/dm-sans/500.css";
+@import "@fontsource/dm-sans/700.css";
+
+/*
+  TMF-NCE design system.
+  Headings: Oswald, a condensed sans in the spirit of the "TIRO MPANE" lettering in the logo.
+  Body and interface: DM Sans. No italics anywhere.
+  Colours come from the logo: red (EISTEDDFOD), indigo, gold and green. Red is the one
+  accent for key words and primary actions; the others are used sparingly for categories.
+  Each colour has a deeper step for small text on light backgrounds and a softer step
+  for text on dark or photographic backgrounds (WCAG AA).
+*/
+@theme {
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Oswald", "Arial Narrow", ui-sans-serif, system-ui, sans-serif;
+
+  --color-red: #E1111D;
+  --color-red-deep: #B30E17;
+  --color-red-soft: #FF7A80;
+  --color-indigo: #241A9C;
+  --color-indigo-deep: #1A1273;
+  --color-indigo-soft: #ABA6FF;
+  --color-gold: #DDB800;
+  --color-gold-deep: #7A6000;
+  --color-green: #1E8A3A;
+  --color-green-deep: #15672B;
+
+  --color-ink: #0B0B0C;
+  --color-ink-soft: #55534E;
+  --color-charcoal: #16151A;
+  --color-bone: #FAF9F6;
+  --color-sand: #F1EEE8;
+  --color-line: #E4E0D8;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  html {
+    font-size: clamp(15px, 0.6vw + 12px, 16px);
+    -webkit-tap-highlight-color: transparent;
+    scroll-behavior: smooth;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+  }
+  body {
+    @apply bg-bone text-ink font-sans antialiased overflow-x-hidden;
+    line-height: 1.6;
+    caret-color: var(--color-red);
+  }
+  h1, h2, h3, h4 { text-wrap: balance; }
+  p, li, dd { text-wrap: pretty; }
+  em, i { font-style: normal; }
+  ::selection { background: var(--color-red); color: #fff; }
+  a { text-underline-offset: 0.2em; }
+  button:not(:disabled), [role="button"], select, label[for], summary { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 3px solid var(--color-indigo); outline-offset: 2px; border-radius: 6px; }
+  img { max-width: 100%; }
+}
+
+@layer components {
+  /* Display headings: condensed, semi-bold, tight. Figures line up in tables and dates. */
+  .display {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.02;
+    text-transform: uppercase;
+  }
+  .h2 { @apply font-display font-semibold uppercase text-4xl sm:text-5xl; letter-spacing: -0.01em; line-height: 1.02; }
+  .h3 { @apply font-display font-semibold text-2xl leading-tight; letter-spacing: -0.005em; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  .container-page { @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8; }
+  .section { @apply py-16 md:py-24; }
+
+  /* ---- Buttons: one pill shape ---- */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2.5 min-h-[48px] px-6 py-3 rounded-full font-medium text-[0.95rem] text-center select-none whitespace-nowrap;
+    transition: background-color .2s var(--ease-out), color .2s var(--ease-out), border-color .2s var(--ease-out), transform .16s var(--ease-out);
+  }
+  .btn:active:not(:disabled) { transform: scale(0.97); }
+  .btn:disabled { opacity: .55; }
+  .btn > .btn-arrow { transition: transform .25s var(--ease-out); }
+  @media (hover: hover) and (pointer: fine) {
+    .btn:hover:not(:disabled) > .btn-arrow { transform: translateX(3px); }
+  }
+  .btn-primary { @apply bg-red text-white; }
+  .btn-primary:hover:not(:disabled) { @apply bg-red-deep; }
+  .btn-dark { @apply bg-ink text-white; }
+  .btn-dark:hover:not(:disabled) { @apply bg-charcoal; }
+  .btn-outline { @apply border border-ink/20 text-ink bg-white; }
+  .btn-outline:hover:not(:disabled) { @apply border-ink/45; }
+  .btn-light { @apply bg-white text-ink; }
+  .btn-light:hover:not(:disabled) { @apply bg-sand; }
+  .btn-ghost-light { @apply border border-white/45 text-white; }
+  .btn-ghost-light:hover:not(:disabled) { @apply bg-white/10; }
+  .btn-danger { @apply border border-red-deep/30 text-red-deep bg-white; }
+  .btn-danger:hover:not(:disabled) { @apply bg-red/5; }
+  .btn-danger-solid { @apply bg-red-deep text-white; }
+  .btn-sm { @apply min-h-[40px] px-4 py-2 text-sm; }
+
+  .icon-btn {
+    @apply inline-flex items-center justify-center w-11 h-11 rounded-full shrink-0;
+    transition: background-color .2s var(--ease-out), transform .16s var(--ease-out);
+  }
+  .icon-btn:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
+  .icon-btn:active { transform: scale(0.94); }
+
+  /* ---- Fields ---- */
+  .label { @apply block text-sm font-medium text-ink mb-1.5; }
+  .hint { @apply text-sm text-ink-soft mt-1.5; }
+  .field {
+    @apply w-full min-h-[48px] rounded-xl border border-line bg-white px-4 py-3 text-base text-ink;
+    transition: border-color .2s var(--ease-out), box-shadow .2s var(--ease-out);
+  }
+  .field::placeholder { color: #8A877F; }
+  .field:focus { outline: none; border-color: var(--color-indigo); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-indigo) 18%, transparent); }
+  .field[aria-invalid="true"] { border-color: var(--color-red-deep); }
+  textarea.field { min-height: 8rem; line-height: 1.55; }
+  select.field { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%2355534E' stroke-width='2' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 1rem center; padding-right: 2.75rem; }
+  .error-text { @apply text-sm text-red-deep mt-1.5; }
+
+  /* ---- Surfaces: one large radius ---- */
+  .panel { @apply bg-white rounded-3xl p-6 sm:p-8; box-shadow: 0 1px 0 rgb(11 11 12 / .04), 0 12px 40px -24px rgb(11 11 12 / .25); }
+  .frame { @apply bg-sand rounded-3xl overflow-hidden; }
+  .chip { @apply inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium; }
+
+  .prose-tmf p { @apply mb-4 leading-relaxed; }
+  .prose-tmf p:last-child { @apply mb-0; }
+  .prose-tmf ul { @apply list-disc pl-5 mb-4 space-y-1.5; }
+  .prose-tmf ol { @apply list-decimal pl-5 mb-4 space-y-1.5; }
+
+  .skeleton { @apply bg-sand rounded-xl; animation: pulse-soft 1.4s ease-in-out infinite; }
+
+  .confirm-dialog { @apply rounded-3xl bg-white text-ink p-0 w-[min(28rem,calc(100vw-2rem))] m-auto; }
+  .confirm-dialog::backdrop { background: rgb(11 11 12 / .5); }
+  .confirm-dialog[open] { animation: settle .22s var(--ease-out); }
+}
+
+@layer utilities {
+  .hero-rise { animation: rise .7s var(--ease-out-expo) both; }
+  .toast-in { animation: settle .25s var(--ease-out); }
+  .zoom-photo { transition: transform .6s var(--ease-out); }
+  @media (hover: hover) { .group:hover .zoom-photo { transform: scale(1.03); } }
+}
+
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes settle { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes pulse-soft { 50% { opacity: .55; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+.photo-viewer {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: rgb(10 10 10 / 0.95);
+  color: #fff;
+  overflow: hidden;
+  opacity: 1;
+  transition: opacity 0.2s var(--ease-out);
+  @starting-style { opacity: 0; }
+}
+.photo-viewer::backdrop { background: transparent; }
+.photo-viewer-img { transition: opacity 0.25s var(--ease-out); touch-action: pan-y pinch-zoom; }
+.viewer-btn {
+  width: 48px;
+  height: 48px;
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgb(255 255 255 / 0.12);
+  color: #fff;
+  transition: background-color 0.2s var(--ease-out);
+}
+.viewer-btn:hover { background: rgb(255 255 255 / 0.25); }
+
+/* Hero slideshow: cross-fade between photos. */
+.slide { opacity: 0; transition: opacity 1.2s var(--ease-out); }
+.slide[data-active="true"] { opacity: 1; }
+.slide img { transform: scale(1.04); transition: transform 7s linear; }
+.slide[data-active="true"] img { transform: scale(1); }
+@media (prefers-reduced-motion: reduce) { .slide img { transform: none !important; } }

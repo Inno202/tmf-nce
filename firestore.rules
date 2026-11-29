@@ -1,0 +1,209 @@
+rules_version = '2';
+
+// TMF-NCE database rules. The website's code only decides what to SHOW;
+// these rules decide what is ALLOWED. Tested in tests/rules (npm run test:rules).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- helpers ----------
+    function signedIn() { return request.auth != null; }
+    function me() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
+    function hasProfile() { return signedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid)); }
+    function role() { return hasProfile() ? me().role : 'NONE'; }
+    function isAdmin() { return role() == 'ADMIN'; }
+    function isEditor() { return role() in ['EDITOR', 'ADMIN']; }
+    function isRegistrar() { return role() in ['REGISTRAR', 'ADMIN']; }
+
+    function str(v, min, max) { return v is string && v.size() >= min && v.size() <= max; }
+    function optStr(d, k, max) { return !(k in d) || d[k] == null || str(d[k], 0, max); }
+    function email(v) { return str(v, 5, 120) && v.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$'); }
+    function phone(v) { return str(v, 7, 20) && v.matches('^[+0-9][0-9 ()-]{6,19}$'); }
+    function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
+    function storageUrl(v) { return v == '' || (str(v, 10, 1000) && v.matches('^https://(firebasestorage\\.googleapis\\.com|127\\.0\\.0\\.1:9199)/.*')); }
+
+    // ---------- people ----------
+    match /users/{uid} {
+      allow read: if (signedIn() && request.auth.uid == uid) || isAdmin();
+      // Every account starts as a choir account. Nobody can give themselves a role.
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name', 'email', 'phone', 'role', 'createdAt'])
+        && request.resource.data.role == 'CHOIR'
+        && str(request.resource.data.name, 1, 80)
+        && str(request.resource.data.email, 0, 120)
+        && optStr(request.resource.data, 'phone', 30)
+        && request.resource.data.createdAt == request.time;
+      // People may edit their own name and phone. Only an administrator changes roles,
+      // and never their own (so the last administrator cannot lock everyone out by accident).
+      allow update: if (signedIn() && request.auth.uid == uid
+            && changed().hasOnly(['name', 'phone'])
+            && str(request.resource.data.name, 1, 80) && optStr(request.resource.data, 'phone', 30))
+        || (isAdmin() && request.auth.uid != uid
+            && changed().hasOnly(['role'])
+            && request.resource.data.role in ['CHOIR', 'REGISTRAR', 'EDITOR', 'ADMIN']);
+      allow delete: if false;
+    }
+
+    // ---------- public content, edited by editors ----------
+    match /content/{page} {
+      allow read: if true;
+      allow write: if isEditor()
+        && page in ['site', 'home', 'about', 'rules', 'registration', 'contact', 'legal']
+        && request.resource.data.updatedBy == request.auth.uid;
+    }
+
+    match /news/{id} {
+      allow read: if resource.data.published == true || isEditor();
+      allow create, update: if isEditor()
+        && str(request.resource.data.title, 3, 140)
+        && request.resource.data.date is string && request.resource.data.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && str(request.resource.data.summary, 0, 300)
+        && str(request.resource.data.body, 0, 20000)
+        && request.resource.data.published is bool
+        && storageUrl(request.resource.data.image);
+      allow delete: if isEditor();
+    }
+
+    match /gallery/{id} {
+      allow read: if true;
+      allow create, update: if isEditor()
+        && storageUrl(request.resource.data.url) && request.resource.data.url != ''
+        && str(request.resource.data.caption, 0, 160)
+        && str(request.resource.data.album, 0, 60)
+        && request.resource.data.order is number;
+      allow delete: if isEditor();
+    }
+
+    match /sponsors/{id} {
+      allow read: if true;
+      allow create, update: if isEditor()
+        && str(request.resource.data.name, 2, 80)
+        && (request.resource.data.website == '' || (str(request.resource.data.website, 8, 300) && request.resource.data.website.matches('^https?://.*')))
+        && storageUrl(request.resource.data.logo)
+        && request.resource.data.order is number;
+      allow delete: if isEditor();
+    }
+
+    match /categories/{id} {
+      allow read: if true;
+      allow create, update: if isEditor()
+        && str(request.resource.data.name, 2, 60)
+        && str(request.resource.data.description, 0, 300)
+        && request.resource.data.open is bool
+        && request.resource.data.order is number
+        && (request.resource.data.maxChoristers == null || (request.resource.data.maxChoristers is int && request.resource.data.maxChoristers > 0 && request.resource.data.maxChoristers < 500));
+      allow delete: if isEditor();
+    }
+
+    match /sheets/{id} {
+      allow read: if resource.data.published == true || isEditor();
+      allow create, update: if isEditor()
+        && str(request.resource.data.title, 2, 120)
+        && request.resource.data.type in ['African', 'Western', 'Other']
+        && str(request.resource.data.categoryId, 1, 60)
+        && request.resource.data.year is int && request.resource.data.year >= 2024 && request.resource.data.year <= 2100
+        && request.resource.data.published is bool
+        && storageUrl(request.resource.data.url) && request.resource.data.url != ''
+        && str(request.resource.data.path, 8, 300) && request.resource.data.path.matches('^sheets/.*')
+        && request.resource.data.size is int && request.resource.data.size <= 20 * 1024 * 1024;
+      allow delete: if isEditor();
+    }
+
+    // ---------- registrations ----------
+    function regOpen() {
+      return !exists(/databases/$(database)/documents/content/registration)
+        || get(/databases/$(database)/documents/content/registration).data.get('open', true) == true;
+    }
+    function categoryOk(d) {
+      let c = get(/databases/$(database)/documents/categories/$(d.categoryId));
+      return exists(/databases/$(database)/documents/categories/$(d.categoryId))
+        && c.data.open == true
+        && d.categoryName == c.data.name
+        && (c.data.get('maxChoristers', null) == null || d.choristers <= c.data.maxChoristers);
+    }
+    // South African choirs choose a province; choirs from the other countries leave it empty.
+    function placeOk(d) {
+      return d.country in ['South Africa', 'Botswana', 'Eswatini', 'Lesotho', 'Zimbabwe']
+        && ((d.country == 'South Africa' && d.province in ['Eastern Cape', 'Free State', 'Gauteng', 'KwaZulu-Natal', 'Limpopo', 'Mpumalanga', 'North West', 'Northern Cape', 'Western Cape'])
+          || (d.country != 'South Africa' && d.province == ''));
+    }
+    function popOk(p, uid, id) {
+      return p.keys().hasOnly(['path', 'name', 'type', 'size', 'uploadedAt'])
+        && str(p.path, 10, 300) && p.path.matches('^pop/' + uid + '/' + id + '/[^/]+$')
+        && str(p.name, 1, 120)
+        && p.type in ['application/pdf', 'image/jpeg', 'image/png']
+        && p.size is int && p.size > 0 && p.size <= 5 * 1024 * 1024
+        && p.uploadedAt == request.time;
+    }
+
+    match /registrations/{id} {
+      allow read: if (signedIn() && resource.data.ownerUid == request.auth.uid) || isRegistrar();
+
+      allow create: if signedIn()
+        && id.matches('^TMF[0-9]{2}-[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{5}$')
+        && regOpen()
+        && request.resource.data.keys().hasOnly(['ownerUid', 'year', 'choirName', 'categoryId', 'categoryName', 'country', 'province', 'town', 'institution', 'choristers',
+             'conductorName', 'conductorPhone', 'conductorEmail', 'contactName', 'contactPhone', 'contactEmail', 'notes', 'status', 'pop', 'adminNote', 'createdAt', 'updatedAt'])
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.status == 'awaiting_payment'
+        && request.resource.data.pop == null
+        && request.resource.data.adminNote == ''
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.year is int && request.resource.data.year >= 2024 && request.resource.data.year <= 2100
+        && id.matches('^TMF' + string(request.resource.data.year % 100) + '-.*')
+        && str(request.resource.data.choirName, 2, 100)
+        && placeOk(request.resource.data)
+        && str(request.resource.data.town, 2, 60)
+        && str(request.resource.data.institution, 0, 100)
+        && request.resource.data.choristers is int && request.resource.data.choristers >= 4 && request.resource.data.choristers <= 300
+        && str(request.resource.data.conductorName, 2, 80) && phone(request.resource.data.conductorPhone) && email(request.resource.data.conductorEmail)
+        && str(request.resource.data.contactName, 2, 80) && phone(request.resource.data.contactPhone) && email(request.resource.data.contactEmail)
+        && str(request.resource.data.notes, 0, 1000)
+        && categoryOk(request.resource.data);
+
+      // The choir: attach or replace proof of payment, or withdraw. Nothing else.
+      allow update: if signedIn() && resource.data.ownerUid == request.auth.uid && (
+          (changed().hasOnly(['pop', 'status', 'updatedAt'])
+            && resource.data.status in ['awaiting_payment', 'pop_submitted', 'rejected']
+            && request.resource.data.status == 'pop_submitted'
+            && popOk(request.resource.data.pop, request.auth.uid, id)
+            && request.resource.data.updatedAt == request.time)
+          ||
+          (changed().hasOnly(['status', 'updatedAt'])
+            && resource.data.status in ['awaiting_payment', 'pop_submitted', 'rejected']
+            && request.resource.data.status == 'withdrawn'
+            && request.resource.data.updatedAt == request.time)
+        );
+
+      // Registration staff: set the status and leave a note. They cannot alter the choir's details.
+      allow update: if isRegistrar()
+        && changed().hasOnly(['status', 'adminNote', 'updatedAt', 'reviewedBy'])
+        && request.resource.data.status in ['awaiting_payment', 'pop_submitted', 'verified', 'rejected', 'withdrawn']
+        && str(request.resource.data.adminNote, 0, 500)
+        && request.resource.data.reviewedBy == request.auth.uid
+        && request.resource.data.updatedAt == request.time;
+
+      allow delete: if isAdmin();
+    }
+
+    // ---------- contact form ----------
+    match /messages/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['name', 'email', 'phone', 'subject', 'message', 'handled', 'createdAt'])
+        && str(request.resource.data.name, 2, 80)
+        && email(request.resource.data.email)
+        && str(request.resource.data.phone, 0, 20)
+        && str(request.resource.data.subject, 2, 60)
+        && str(request.resource.data.message, 10, 3000)
+        && request.resource.data.handled == false
+        && request.resource.data.createdAt == request.time;
+      allow read: if isRegistrar();
+      allow update: if isRegistrar() && changed().hasOnly(['handled']) && request.resource.data.handled is bool;
+      allow delete: if isAdmin();
+    }
+
+    // Anything not listed above is closed.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

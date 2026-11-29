@@ -1,0 +1,151 @@
+import type { Timestamp } from 'firebase/firestore';
+
+/**
+ * Roles. The database rules enforce them; the interface only decides what to show.
+ * CHOIR: registers choirs and uploads proof of payment for them.
+ * REGISTRAR: sees and verifies registrations, reads messages.
+ * EDITOR: edits page content, news, gallery, sponsors, categories and music sheets.
+ * ADMIN: everything, including staff roles.
+ */
+export type Role = 'CHOIR' | 'REGISTRAR' | 'EDITOR' | 'ADMIN';
+export const ROLE_LABEL: Record<Role, string> = {
+  CHOIR: 'Choir account',
+  REGISTRAR: 'Registrar',
+  EDITOR: 'Editor',
+  ADMIN: 'Administrator',
+};
+
+export interface UserProfile {
+  uid: string;
+  name: string;
+  email: string;
+  phone?: string;
+  role: Role;
+  createdAt?: Timestamp;
+}
+
+export const canEdit = (r?: Role) => r === 'EDITOR' || r === 'ADMIN';
+export const canRegistrar = (r?: Role) => r === 'REGISTRAR' || r === 'ADMIN';
+export const isStaff = (r?: Role) => r === 'REGISTRAR' || r === 'EDITOR' || r === 'ADMIN';
+
+export interface Category {
+  id: string;
+  name: string;
+  description: string;
+  maxChoristers?: number;
+  order: number;
+  open: boolean;
+}
+
+export type PieceType = 'African' | 'Western' | 'Other';
+
+export interface Sheet {
+  id: string;
+  title: string;
+  composer?: string;
+  arranger?: string;
+  type: PieceType;
+  categoryId: string;
+  year: number;
+  url: string;
+  path: string;
+  size: number;
+  published: boolean;
+  createdAt?: Timestamp;
+}
+
+export interface NewsPost {
+  id: string;
+  title: string;
+  date: string; // YYYY-MM-DD
+  summary: string;
+  body: string;
+  image?: string;
+  published: boolean;
+}
+
+export interface Photo {
+  id: string;
+  url: string;
+  path?: string;
+  caption: string;
+  album: string;
+  order: number;
+}
+
+export interface Sponsor {
+  id: string;
+  name: string;
+  logo?: string;
+  path?: string;
+  website?: string;
+  order: number;
+}
+
+export type RegStatus = 'awaiting_payment' | 'pop_submitted' | 'verified' | 'rejected' | 'withdrawn';
+export const STATUS_LABEL: Record<RegStatus, string> = {
+  awaiting_payment: 'Awaiting payment',
+  pop_submitted: 'Proof of payment received',
+  verified: 'Payment verified',
+  rejected: 'Needs attention',
+  withdrawn: 'Withdrawn',
+};
+
+export interface ProofOfPayment {
+  path: string;
+  name: string;
+  type: string;
+  size: number;
+  uploadedAt: Timestamp;
+}
+
+export interface Registration {
+  id: string; // also the payment reference, e.g. TMF26-7KQ4X
+  ownerUid: string;
+  year: number;
+  choirName: string;
+  categoryId: string;
+  categoryName: string;
+  country: string;
+  /** South African choirs only; empty for other countries. */
+  province: string;
+  town: string;
+  institution?: string;
+  choristers: number;
+  conductorName: string;
+  conductorPhone: string;
+  conductorEmail: string;
+  contactName: string;
+  contactPhone: string;
+  contactEmail: string;
+  notes?: string;
+  status: RegStatus;
+  pop?: ProofOfPayment | null;
+  adminNote?: string;
+  createdAt: Timestamp;
+  updatedAt: Timestamp;
+}
+
+export interface Message {
+  id: string;
+  name: string;
+  email: string;
+  phone?: string;
+  subject: string;
+  message: string;
+  createdAt: Timestamp;
+  handled: boolean;
+}
+
+export const COUNTRIES = ['South Africa', 'Botswana', 'Eswatini', 'Lesotho', 'Zimbabwe'] as const;
+export const DEFAULT_COUNTRY = 'South Africa';
+/** Only South African choirs choose a province. */
+export const PROVINCES = [
+  'Eastern Cape', 'Free State', 'Gauteng', 'KwaZulu-Natal', 'Limpopo', 'Mpumalanga',
+  'North West', 'Northern Cape', 'Western Cape',
+] as const;
+
+/** Paid means the payment has been verified; everything else still open is unpaid. */
+export const isPaid = (s: RegStatus) => s === 'verified';
+/** Where a choir is from, for lists: the province for South Africa, otherwise the country. */
+export const place = (r: { country?: string; province: string }) => (r.country && r.country !== DEFAULT_COUNTRY ? r.country : r.province || DEFAULT_COUNTRY);

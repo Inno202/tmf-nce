@@ -1,0 +1,172 @@
+/**
+ * Security-rule tests, run against the Firebase emulators:
+ *   npm run test:rules   (needs Java; runs in GitHub Actions before every publish)
+ * They check the things that matter most: nobody can give themselves a role, read or
+ * change another choir's registration, forge a "verified" status, or upload files they
+ * should not.
+ */
+import { readFileSync } from 'node:fs';
+import { afterAll, beforeAll, beforeEach, describe, it } from 'vitest';
+import { assertFails, assertSucceeds, initializeTestEnvironment, type RulesTestEnvironment } from '@firebase/rules-unit-testing';
+import { doc, getDoc, setDoc, updateDoc, serverTimestamp, collection, query, where, getDocs, addDoc, deleteDoc } from 'firebase/firestore';
+import { ref, uploadBytes, getBytes } from 'firebase/storage';
+
+let env: RulesTestEnvironment;
+
+const REG_ID = 'TMF26-ABCDE';
+const regData = (uid: string, extra: Record<string, unknown> = {}) => ({
+  ownerUid: uid, year: 2026, choirName: 'Welkom Voices', categoryId: 'adv', categoryName: 'Advanced',
+  country: 'South Africa', province: 'Free State', town: 'Welkom', institution: '', choristers: 40,
+  conductorName: 'Thabo Mokoena', conductorPhone: '082 555 1234', conductorEmail: 'thabo@example.com',
+  contactName: 'Thabo Mokoena', contactPhone: '082 555 1234', contactEmail: 'thabo@example.com',
+  notes: '', status: 'awaiting_payment', pop: null, adminNote: '',
+  createdAt: serverTimestamp(), updatedAt: serverTimestamp(), ...extra,
+});
+
+beforeAll(async () => {
+  env = await initializeTestEnvironment({
+    projectId: 'demo-tmf',
+    firestore: { rules: readFileSync('firestore.rules', 'utf8'), host: '127.0.0.1', port: 8080 },
+    storage: { rules: readFileSync('storage.rules', 'utf8'), host: '127.0.0.1', port: 9199 },
+  });
+});
+afterAll(async () => { await env?.cleanup(); });
+
+beforeEach(async () => {
+  await env.clearFirestore();
+  await env.withSecurityRulesDisabled(async ctx => {
+    const db = ctx.firestore();
+    await setDoc(doc(db, 'users/admin'), { name: 'Admin', email: 'a@x.com', role: 'ADMIN' });
+    await setDoc(doc(db, 'users/editor'), { name: 'Editor', email: 'e@x.com', role: 'EDITOR' });
+    await setDoc(doc(db, 'users/registrar'), { name: 'Reg', email: 'r@x.com', role: 'REGISTRAR' });
+    await setDoc(doc(db, 'users/alice'), { name: 'Alice', email: 'alice@x.com', role: 'CHOIR' });
+    await setDoc(doc(db, 'users/bob'), { name: 'Bob', email: 'bob@x.com', role: 'CHOIR' });
+    await setDoc(doc(db, 'categories/adv'), { name: 'Advanced', description: '', maxChoristers: 50, open: true, order: 0 });
+    await setDoc(doc(db, 'categories/closed'), { name: 'Closed', description: '', maxChoristers: null, open: false, order: 1 });
+    await setDoc(doc(db, 'content/registration'), { open: true, season: '2026' });
+    await setDoc(doc(db, 'sheets/pub'), { title: 'Song', published: true });
+    await setDoc(doc(db, 'sheets/hidden'), { title: 'Draft', published: false });
+  });
+});
+
+const as = (uid: string | null) => (uid ? env.authenticatedContext(uid) : env.unauthenticatedContext());
+
+describe('accounts and roles', () => {
+  it('a new account can only be a choir account', async () => {
+    const db = as('carol').firestore();
+    await assertFails(setDoc(doc(db, 'users/carol'), { name: 'Carol', email: 'c@x.com', role: 'ADMIN', createdAt: serverTimestamp() }));
+    await assertSucceeds(setDoc(doc(db, 'users/carol'), { name: 'Carol', email: 'c@x.com', phone: '', role: 'CHOIR', createdAt: serverTimestamp() }));
+  });
+  it('nobody can promote themselves', async () => {
+    await assertFails(updateDoc(doc(as('alice').firestore(), 'users/alice'), { role: 'ADMIN' }));
+    await assertFails(updateDoc(doc(as('editor').firestore(), 'users/editor'), { role: 'ADMIN' }));
+  });
+  it('an admin can change other people\'s roles, but not their own', async () => {
+    await assertSucceeds(updateDoc(doc(as('admin').firestore(), 'users/alice'), { role: 'EDITOR' }));
+    await assertFails(updateDoc(doc(as('admin').firestore(), 'users/admin'), { role: 'CHOIR' }));
+  });
+  it('people cannot read other people\'s profiles', async () => {
+    await assertFails(getDoc(doc(as('alice').firestore(), 'users/bob')));
+    await assertSucceeds(getDoc(doc(as('alice').firestore(), 'users/alice')));
+  });
+});
+
+describe('content', () => {
+  it('anyone can read content; only editors can change it', async () => {
+    await assertSucceeds(getDoc(doc(as(null).firestore(), 'content/registration')));
+    await assertFails(setDoc(doc(as('alice').firestore(), 'content/home'), { heroTitle: 'Hacked', updatedBy: 'alice' }));
+    await assertFails(setDoc(doc(as('registrar').firestore(), 'content/home'), { heroTitle: 'x', updatedBy: 'registrar' }));
+    await assertSucceeds(setDoc(doc(as('editor').firestore(), 'content/home'), { heroTitle: 'New', updatedBy: 'editor' }));
+  });
+  it('hidden music sheets are not readable by the public', async () => {
+    await assertSucceeds(getDoc(doc(as(null).firestore(), 'sheets/pub')));
+    await assertFails(getDoc(doc(as(null).firestore(), 'sheets/hidden')));
+    await assertSucceeds(getDocs(query(collection(as(null).firestore(), 'sheets'), where('published', '==', true))));
+  });
+});
+
+describe('registrations', () => {
+  it('a choir can register for itself in an open category', async () => {
+    await assertSucceeds(setDoc(doc(as('alice').firestore(), `registrations/${REG_ID}`), regData('alice')));
+  });
+  it('cannot register on behalf of someone else, or as already verified', async () => {
+    await assertFails(setDoc(doc(as('alice').firestore(), `registrations/${REG_ID}`), regData('bob')));
+    await assertFails(setDoc(doc(as('alice').firestore(), `registrations/${REG_ID}`), regData('alice', { status: 'verified' })));
+  });
+  it('enforces the category: open, real name and chorister limit', async () => {
+    const db = as('alice').firestore();
+    await assertFails(setDoc(doc(db, `registrations/${REG_ID}`), regData('alice', { categoryId: 'closed', categoryName: 'Closed' })));
+    await assertFails(setDoc(doc(db, `registrations/${REG_ID}`), regData('alice', { categoryName: 'Premier' })));
+    await assertFails(setDoc(doc(db, `registrations/${REG_ID}`), regData('alice', { choristers: 51 })));
+  });
+  it('South African choirs need a province; other countries must not have one', async () => {
+    const db = as('alice').firestore();
+    await assertFails(setDoc(doc(db, `registrations/${REG_ID}`), regData('alice', { province: '' })));
+    await assertFails(setDoc(doc(db, `registrations/${REG_ID}`), regData('alice', { country: 'Lesotho', province: 'Free State' })));
+    await assertFails(setDoc(doc(db, `registrations/${REG_ID}`), regData('alice', { country: 'Narnia', province: '' })));
+    await assertSucceeds(setDoc(doc(db, `registrations/${REG_ID}`), regData('alice', { country: 'Lesotho', province: '' })));
+  });
+  it('is refused while registrations are closed', async () => {
+    await env.withSecurityRulesDisabled(ctx => setDoc(doc(ctx.firestore(), 'content/registration'), { open: false }));
+    await assertFails(setDoc(doc(as('alice').firestore(), `registrations/${REG_ID}`), regData('alice')));
+  });
+  it('a choir cannot see or change another choir\'s registration', async () => {
+    await assertSucceeds(setDoc(doc(as('alice').firestore(), `registrations/${REG_ID}`), regData('alice')));
+    await assertFails(getDoc(doc(as('bob').firestore(), `registrations/${REG_ID}`)));
+    await assertFails(updateDoc(doc(as('bob').firestore(), `registrations/${REG_ID}`), { status: 'withdrawn', updatedAt: serverTimestamp() }));
+    // Taking over an existing number counts as changing it, so it is refused.
+    await assertFails(setDoc(doc(as('bob').firestore(), `registrations/${REG_ID}`), regData('bob')));
+    await assertSucceeds(getDocs(query(collection(as('alice').firestore(), 'registrations'), where('ownerUid', '==', 'alice'))));
+    await assertFails(getDocs(collection(as('alice').firestore(), 'registrations')));
+  });
+  it('a choir can attach proof of payment but cannot mark itself verified or edit details', async () => {
+    const db = as('alice').firestore();
+    await assertSucceeds(setDoc(doc(db, `registrations/${REG_ID}`), regData('alice')));
+    const pop = { path: `pop/alice/${REG_ID}/x.pdf`, name: 'x.pdf', type: 'application/pdf', size: 1000, uploadedAt: serverTimestamp() };
+    await assertSucceeds(updateDoc(doc(db, `registrations/${REG_ID}`), { pop, status: 'pop_submitted', updatedAt: serverTimestamp() }));
+    await assertFails(updateDoc(doc(db, `registrations/${REG_ID}`), { status: 'verified', updatedAt: serverTimestamp() }));
+    await assertFails(updateDoc(doc(db, `registrations/${REG_ID}`), { choristers: 45, updatedAt: serverTimestamp() }));
+    await assertFails(updateDoc(doc(db, `registrations/${REG_ID}`), { pop: { ...pop, path: `pop/bob/${REG_ID}/x.pdf` }, status: 'pop_submitted', updatedAt: serverTimestamp() }));
+  });
+  it('registration staff can verify but not edit the choir\'s details', async () => {
+    await assertSucceeds(setDoc(doc(as('alice').firestore(), `registrations/${REG_ID}`), regData('alice')));
+    const db = as('registrar').firestore();
+    await assertSucceeds(updateDoc(doc(db, `registrations/${REG_ID}`), { status: 'verified', adminNote: 'Thanks', reviewedBy: 'registrar', updatedAt: serverTimestamp() }));
+    await assertFails(updateDoc(doc(db, `registrations/${REG_ID}`), { choirName: 'Other', reviewedBy: 'registrar', updatedAt: serverTimestamp() }));
+    await assertFails(updateDoc(doc(as('editor').firestore(), `registrations/${REG_ID}`), { status: 'verified', adminNote: '', reviewedBy: 'editor', updatedAt: serverTimestamp() }));
+  });
+});
+
+describe('messages', () => {
+  it('anyone can send a valid message; only registration staff can read them', async () => {
+    const msg = { name: 'Visitor', email: 'v@x.com', phone: '', subject: 'Media', message: 'Hello there, a question.', handled: false, createdAt: serverTimestamp() };
+    await assertSucceeds(addDoc(collection(as(null).firestore(), 'messages'), msg));
+    await assertFails(addDoc(collection(as(null).firestore(), 'messages'), { ...msg, handled: true }));
+    await assertFails(getDocs(collection(as('alice').firestore(), 'messages')));
+    await assertSucceeds(getDocs(collection(as('registrar').firestore(), 'messages')));
+  });
+  it('only an admin can delete a message', async () => {
+    let id = '';
+    await env.withSecurityRulesDisabled(async ctx => { id = (await addDoc(collection(ctx.firestore(), 'messages'), { name: 'V', handled: false })).id; });
+    await assertFails(deleteDoc(doc(as('registrar').firestore(), `messages/${id}`)));
+    await assertSucceeds(deleteDoc(doc(as('admin').firestore(), `messages/${id}`)));
+  });
+});
+
+describe('file storage', () => {
+  const pdf = new Uint8Array([37, 80, 68, 70, 45]);
+  it('only editors can upload music sheets, and only PDFs', async () => {
+    await assertFails(uploadBytes(ref(as('alice').storage(), 'sheets/a.pdf'), pdf, { contentType: 'application/pdf' }));
+    await assertFails(uploadBytes(ref(as('editor').storage(), 'sheets/a.html'), pdf, { contentType: 'text/html' }));
+    await assertSucceeds(uploadBytes(ref(as('editor').storage(), 'sheets/a.pdf'), pdf, { contentType: 'application/pdf' }));
+  });
+  it('proof of payment is private to its choir and registration staff', async () => {
+    await assertSucceeds(setDoc(doc(as('alice').firestore(), `registrations/${REG_ID}`), regData('alice')));
+    const path = `pop/alice/${REG_ID}/p.pdf`;
+    await assertFails(uploadBytes(ref(as('bob').storage(), `pop/bob/${REG_ID}/p.pdf`), pdf, { contentType: 'application/pdf' }));
+    await assertSucceeds(uploadBytes(ref(as('alice').storage(), path), pdf, { contentType: 'application/pdf' }));
+    await assertFails(getBytes(ref(as('bob').storage(), path)));
+    await assertFails(getBytes(ref(as(null).storage(), path)));
+    await assertSucceeds(getBytes(ref(as('registrar').storage(), path)));
+  });
+});

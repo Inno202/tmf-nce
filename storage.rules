@@ -1,0 +1,53 @@
+rules_version = '2';
+
+// TMF-NCE file storage rules. Roles are read from the database (users/{uid}.role).
+service firebase.storage {
+  match /b/{bucket}/o {
+    function signedIn() { return request.auth != null; }
+    function roleOf() {
+      return firestore.exists(/databases/(default)/documents/users/$(request.auth.uid))
+        ? firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role : 'NONE';
+    }
+    function isEditor() { return signedIn() && roleOf() in ['EDITOR', 'ADMIN']; }
+    function isRegistrar() { return signedIn() && roleOf() in ['REGISTRAR', 'ADMIN']; }
+    function isAdmin() { return signedIn() && roleOf() == 'ADMIN'; }
+
+    // Music sheets and documents: public to read, only editors upload. PDFs up to 20 MB.
+    match /sheets/{file} {
+      allow read: if true;
+      allow create, update: if isEditor()
+        && request.resource.contentType == 'application/pdf'
+        && request.resource.size > 0 && request.resource.size <= 20 * 1024 * 1024;
+      allow delete: if isEditor();
+    }
+
+    // Photos for pages, news, gallery and sponsors: public to read, only editors upload.
+    match /photos/{path=**} {
+      allow read: if true;
+      allow create, update: if isEditor()
+        && request.resource.contentType.matches('image/(jpeg|png|webp)')
+        && request.resource.size > 0 && request.resource.size <= 8 * 1024 * 1024;
+      allow delete: if isEditor();
+    }
+
+    // Proof of payment: private. Only the choir that owns the registration can upload,
+    // and only they and registration staff can open it. PDF, JPG or PNG up to 5 MB.
+    match /pop/{uid}/{regId}/{file} {
+      allow read: if (signedIn() && request.auth.uid == uid) || isRegistrar();
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.contentType in ['application/pdf', 'image/jpeg', 'image/png']
+        && request.resource.size > 0 && request.resource.size <= 5 * 1024 * 1024
+        && firestore.exists(/databases/(default)/documents/registrations/$(regId))
+        && firestore.get(/databases/(default)/documents/registrations/$(regId)).data.ownerUid == uid
+        && firestore.get(/databases/(default)/documents/registrations/$(regId)).data.status in ['awaiting_payment', 'pop_submitted', 'rejected'];
+      // A verified proof of payment is kept as the record; the choir cannot remove it.
+      allow delete: if (signedIn() && request.auth.uid == uid
+          && firestore.get(/databases/(default)/documents/registrations/$(regId)).data.status != 'verified')
+        || isAdmin();
+    }
+
+    match /{path=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "name": "tmf-nce",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && node scripts/spa-fallback.mjs",
+    "preview": "vite preview",
+    "lint": "tsc --noEmit",
+    "test:unit": "vitest run tests/unit",
+    "test:rules": "npx -y firebase-tools@13 emulators:exec --only firestore,storage --project demo-tmf \"vitest run tests/rules\"",
+    "test": "npm run lint && npm run test:unit && npm run test:rules",
+    "deploy": "echo \"Publishing happens on GitHub only: merge into main (or run Actions > Publish site).\" && exit 1"
+  },
+  "dependencies": {
+    "@fontsource/dm-sans": "^5.3.0",
+    "@fontsource/oswald": "^5.3.0",
+    "firebase": "^12.19.0",
+    "lucide-react": "^1.83.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.7"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^5.0.2",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^22.20.7",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^5.2.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.9.3",
+    "vite": "^6.4.6",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "@grpc/grpc-js": "^1.14.0"
+  }
+}
