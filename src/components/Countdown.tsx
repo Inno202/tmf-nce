@@ -1,3 +1,4 @@
+import '@fontsource/great-vibes/latin-400.css';
 import { useEffect, useState } from 'react';
 import { formatSA } from '../lib/season';
 
@@ -39,9 +40,9 @@ export function GameDay({ season, day, of }: { season: number; day: number; of: 
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgb(225_17_29/0.45),transparent_65%)]" aria-hidden="true" />
       <div className="relative">
         <p className="eyebrow eyebrow-light mx-auto mb-4 w-fit">The {season} National Finals</p>
-        <h2 className="font-display font-bold uppercase tracking-tight text-5xl sm:text-7xl leading-none">Game <span className="text-red-soft">Day</span></h2>
+        <h2 className="game-day text-[4.5rem] sm:text-[7rem] leading-[1.05]">Game Day</h2>
         {of > 1 && <p className="mt-4 font-display font-semibold text-xl num tracking-wide">Day {day} of {of}</p>}
-        <p className="mt-5 text-lg sm:text-xl text-white/85 max-w-xl mx-auto text-balance">Good luck to every choir taking the stage. Sing with pride, and make every note count.</p>
+        <p className="mt-5 text-lg sm:text-xl text-white/85 max-w-xl mx-auto text-balance">Good luck to every choir taking the stage.</p>
       </div>
     </section>
   );
