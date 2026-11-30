@@ -42,7 +42,7 @@ export function GameDay({ season, day, of }: { season: number; day: number; of: 
         <p className="eyebrow eyebrow-light mb-4 whitespace-nowrap" style={{ fontSize: 'clamp(0.625rem, 2.9vw, 0.75rem)', letterSpacing: 'clamp(0.1em, 0.6vw, 0.2em)' }}>The TMF-NCE {season} National Finals</p>
         <h2 className="game-day text-[4.5rem] sm:text-[7rem] leading-[1.05]">Game Day</h2>
         {of > 1 && <p className="mt-2 text-xs sm:text-sm font-medium uppercase tracking-[0.2em] text-white/60 num">Day {day} of {of}</p>}
-        <p className="statement mt-5 text-white/90 whitespace-nowrap text-[clamp(0.8rem,3.7vw,1.375rem)]">Good luck to every choir taking the stage.</p>
+        <p className="statement mt-5 text-white/90 whitespace-nowrap text-[clamp(0.75rem,3.2vw,1.0625rem)]">Good luck to every choir taking the stage.</p>
       </div>
     </section>
   );
