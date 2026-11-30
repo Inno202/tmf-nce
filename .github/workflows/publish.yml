@@ -79,16 +79,20 @@ jobs:
         # Lets Google sign-in run on the site's own domain instead of tmf-f7170.firebaseapp.com.
         # Never blocks publishing: without these files sign-in simply uses the Firebase address.
         continue-on-error: true
+        env:
+          AUTH_DOMAIN: ${{ vars.AUTH_DOMAIN }}
         run: |
           set -e
           mkdir -p dist/__/auth dist/__/firebase
+          # The helper reads the project's settings from init.json; Firebase only serves it when
+          # Firebase Hosting is set up, so it is written here from firebase-config.json.
+          node -e "const c=require('./firebase-config.json'); require('fs').writeFileSync('dist/__/firebase/init.json', JSON.stringify({...c, authDomain: process.env.AUTH_DOMAIN || c.authDomain}))"
           base=https://tmf-f7170.firebaseapp.com/__
           curl -fsSL "$base/auth/handler" -o dist/__/auth/handler.html
           curl -fsSL "$base/auth/handler.js" -o dist/__/auth/handler.js
           curl -fsSL "$base/auth/experiments.js" -o dist/__/auth/experiments.js
           curl -fsSL "$base/auth/iframe" -o dist/__/auth/iframe.html
           curl -fsSL "$base/auth/iframe.js" -o dist/__/auth/iframe.js
-          curl -fsSL "$base/firebase/init.json" -o dist/__/firebase/init.json
           ls -la dist/__/auth
       # Phones that still have the previous version open ask for its files when they move
       # to another page. Keep the previous release's files beside the new ones so those
@@ -97,8 +101,21 @@ jobs:
         continue-on-error: true
         run: |
           git clone --depth 1 --branch gh-pages "https://github.com/${{ github.repository }}.git" previous
-          if [ -d previous/assets ]; then cp -n previous/assets/* dist/assets/ 2>/dev/null || true; fi
-          ls dist/assets | wc -l
+          # Only the files the previous release uses (its page shell and the parts it loads),
+          # so old releases do not pile up.
+          node -e "
+            const fs=require('fs'), path=require('path');
+            const prev='previous', keep=new Set();
+            const html=fs.existsSync(prev+'/index.html') ? fs.readFileSync(prev+'/index.html','utf8') : '';
+            const queue=[...html.matchAll(/assets\/[\w.-]+\.(?:js|css)/g)].map(m=>m[0]);
+            while (queue.length) {
+              const f=queue.pop(); if (keep.has(f) || !fs.existsSync(path.join(prev,f))) continue;
+              keep.add(f);
+              if (f.endsWith('.js')) for (const m of fs.readFileSync(path.join(prev,f),'utf8').matchAll(/[\w.-]+\.(?:js|css)/g)) queue.push('assets/'+m[0]);
+            }
+            let n=0; for (const f of keep) { const to=path.join('dist',f); if (!fs.existsSync(to)) { fs.copyFileSync(path.join(prev,f), to); n++; } }
+            console.log('kept', n, 'files from the previous release');
+          "
       - name: Publish to GitHub Pages (gh-pages branch)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
