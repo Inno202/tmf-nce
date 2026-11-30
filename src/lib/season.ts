@@ -57,5 +57,15 @@ export function musicVisible(year: number, reg: PageContent, now = Date.now()): 
   return !(year === season && seasonClosed(reg, now));
 }
 
+/** Checks the finals dates before they are saved. Returns the problem, or null. */
+export function finalsDatesProblem(reg: PageContent): { field: 'finalsStartDate' | 'finalsDate'; message: string } | null {
+  const first = typeof reg.finalsStartDate === 'string' ? reg.finalsStartDate.trim() : '';
+  const last = typeof reg.finalsDate === 'string' ? reg.finalsDate.trim() : '';
+  if (first && !last) return { field: 'finalsDate', message: 'Set the last day of the National Finals as well (the same day if the finals are on one day).' };
+  if (first && last && first > last) return { field: 'finalsStartDate', message: 'The first day of the National Finals cannot be after the last day.' };
+  if (first && last && (Date.parse(last) - Date.parse(first)) / 86400000 > 6) return { field: 'finalsDate', message: 'The National Finals cannot run longer than a week. Check the first and last days.' };
+  return null;
+}
+
 export const formatSA = (ms: number, withTime = false) =>
   new Date(ms).toLocaleString('en-ZA', { timeZone: 'Africa/Johannesburg', day: 'numeric', month: 'long', year: 'numeric', ...(withTime ? { hour: '2-digit', minute: '2-digit' } : {}) });

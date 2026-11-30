@@ -3,6 +3,7 @@ import { useBlocker, useSearchParams } from 'react-router-dom';
 import { ArrowDown, ArrowUp, Trash2 } from 'lucide-react';
 import { SCHEMAS, type Field, type PageContent, type PageId } from '../content/schema';
 import { saveContent, useContent } from '../content/store';
+import { finalsDatesProblem } from '../lib/season';
 import { useAuth } from '../lib/auth';
 import { toast } from '../services/toast';
 import { confirmAction } from '../services/confirm';
@@ -46,6 +47,14 @@ export default function ContentEditor() {
 
   const save = async () => {
     if (!user) return;
+    const problem = pageId === 'registration' ? finalsDatesProblem(draft) : null;
+    if (problem) {
+      toast.error(problem.message);
+      const el = document.getElementById(`f-${problem.field}`);
+      el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      el?.focus({ preventScroll: true });
+      return;
+    }
     setBusy(true);
     try {
       await saveContent(pageId, draft, user.uid);

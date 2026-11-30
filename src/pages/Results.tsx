@@ -67,7 +67,7 @@ export default function Results() {
         )}
         {gameDay
           ? <div className="mb-10"><GameDay season={seasonOf(reg)} day={gameDay.day} of={gameDay.of} /></div>
-          : finals !== null && finals > Date.now() && <div className="mb-10"><Countdown to={finals} title={`The ${seasonOf(reg)} National Finals`} /></div>}
+          : finals !== null && finals > Date.now() && <div className="mb-10"><Countdown to={finals} season={seasonOf(reg)} /></div>}
         {!live.loading && live.data.some(t => t.id.startsWith('sample-')) && (
           <p className="mb-8 rounded-2xl bg-gold/15 text-gold-deep px-5 py-4"><span className="font-medium">Sample results.</span> These choirs and scores are made up, to show how results will look. They disappear as soon as TMF publishes real results.</p>
         )}

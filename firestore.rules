@@ -45,11 +45,19 @@ service cloud.firestore {
     }
 
     // ---------- public content, edited by editors ----------
+    // National Finals dates (YYYY-MM-DD): the first day may not come after the last day,
+    // and a first day needs a last day.
+    function finalsDatesOk(d) {
+      let first = d.get('finalsStartDate', '');
+      let last = d.get('finalsDate', '');
+      return first == '' || (last != '' && first <= last);
+    }
     match /content/{page} {
       allow read: if true;
       allow write: if isEditor()
         && page in ['site', 'home', 'about', 'rules', 'registration', 'music', 'contact', 'legal']
-        && request.resource.data.updatedBy == request.auth.uid;
+        && request.resource.data.updatedBy == request.auth.uid
+        && (page != 'registration' || finalsDatesOk(request.resource.data));
       // Registration staff may open or close registrations, and nothing else.
       allow create, update: if isRegistrar() && page == 'registration'
         && request.resource.data.open is bool

@@ -217,6 +217,16 @@ describe('events and results', () => {
   });
 });
 
+describe('finals dates', () => {
+  it('the first day of the finals cannot be after the last day', async () => {
+    const r = doc(as('editor').firestore(), 'content/registration');
+    await assertSucceeds(setDoc(r, { season: '2026', finalsStartDate: '2026-12-11', finalsDate: '2026-12-12', updatedBy: 'editor' }));
+    await assertSucceeds(setDoc(r, { season: '2026', finalsStartDate: '', finalsDate: '2026-12-12', updatedBy: 'editor' }));
+    await assertFails(setDoc(r, { season: '2026', finalsStartDate: '2026-12-12', finalsDate: '2026-12-01', updatedBy: 'editor' }));
+    await assertFails(setDoc(r, { season: '2026', finalsStartDate: '2026-12-12', finalsDate: '', updatedBy: 'editor' }));
+  });
+});
+
 describe('opening and closing registrations', () => {
   it('registration staff can open or close registrations but change nothing else', async () => {
     const r = doc(as('registrar').firestore(), 'content/registration');
