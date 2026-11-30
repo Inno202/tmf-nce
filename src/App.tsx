@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, type ReactNode } from 'react';
+import { onPageChange } from './lib/updates';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from './lib/auth';
 import { isStaff } from './lib/types';
@@ -28,6 +29,7 @@ const Admin = lazy(() => import('./admin/AdminApp'));
 
 function ScrollToTop() {
   const { pathname, hash } = useLocation();
+  useEffect(() => { onPageChange(); }, [pathname]);
   useEffect(() => {
     if (hash) {
       const el = document.getElementById(hash.slice(1));

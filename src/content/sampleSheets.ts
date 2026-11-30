@@ -2,6 +2,8 @@ import { useMemo } from 'react';
 import { useLive, type Live } from '../lib/data';
 import { qCategories, qPublishedSheets } from '../lib/queries';
 import type { Category, PieceType, Sheet } from '../lib/types';
+import { useContent } from './store';
+import { musicVisible } from '../lib/season';
 
 /**
  * Test music: TMF's 2026 Western list as published on tmfnce.co.za, and African pieces from
@@ -71,9 +73,12 @@ const TEST_SEASON = 2026;
  * fill in, attached to the matching categories (by first word, e.g. "Great Champs").
  */
 export function useMusic(): { sheets: Live<Sheet>; cats: Live<Category>; sample: boolean } {
-  const live = useLive<Sheet>(qPublishedSheets(), []);
+  const raw = useLive<Sheet>(qPublishedSheets(), []);
   const liveCats = useLive<Category>(qCategories(), []);
-  const sample = !live.loading && live.data.length === 0;
+  const reg = useContent('registration');
+  // Only the current season's music, and none once the season has closed.
+  const live = useMemo(() => ({ ...raw, data: raw.data.filter(s => musicVisible(s.year, reg)) }), [raw, reg]);
+  const sample = !raw.loading && raw.data.length === 0 && musicVisible(TEST_SEASON, reg);
   return useMemo(() => {
     if (!sample) return { sheets: live, cats: liveCats, sample };
     const extra: Category[] = [];

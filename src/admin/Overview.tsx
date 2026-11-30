@@ -5,6 +5,7 @@ import { canEdit, canRegistrar, type Message, type Registration, type RegStatus 
 import { useLive } from '../lib/data';
 import { qMessages, qRegistrations } from '../lib/queries';
 import { useContent, str, registrationOpen } from '../content/store';
+import { finalsDate, formatSA, seasonClosed, seasonClosesMs } from '../lib/season';
 import { AdminTitle } from './AdminApp';
 
 export default function Overview() {
@@ -43,6 +44,7 @@ export default function Overview() {
 
 function RegistrarStats({ season, open }: { season: number; open: boolean }) {
   const regs = useLive<Registration>(qRegistrations(season), [season]);
+  const reg = useContent('registration');
   const msgs = useLive<Message>(qMessages(), []);
   const count = (s: RegStatus) => regs.data.filter(r => r.status === s).length;
   const active = regs.data.filter(r => r.status !== 'withdrawn');
@@ -59,7 +61,7 @@ function RegistrarStats({ season, open }: { season: number; open: boolean }) {
   return (
     <section>
       <p className="text-ink-soft">
-        <span className="num">{season}</span> season · registrations are <span className={open ? 'text-green-deep font-medium' : 'text-red-deep font-medium'}>{open ? 'open' : 'closed'}</span> · <span className="num">{active.length}</span> active registrations
+        <span className="num">{season}</span> season{finalsDate(reg) ? <> · National Finals <span className="num">{formatSA(Date.parse(`${finalsDate(reg)}T12:00:00+02:00`))}</span> · season {seasonClosed(reg) ? 'closed' : 'closes'} <span className="num">{formatSA(seasonClosesMs(reg)!)}</span></> : null} · registrations are <span className={open ? 'text-green-deep font-medium' : 'text-red-deep font-medium'}>{open ? 'open' : 'closed'}</span> · <span className="num">{active.length}</span> active registrations
       </p>
       <ul className="mt-6 grid gap-3 grid-cols-2 xl:grid-cols-4">
         {tiles.map(([label, n, to]) => (

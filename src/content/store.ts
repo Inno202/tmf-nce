@@ -1,3 +1,4 @@
+import { seasonClosed } from '../lib/season';
 import { useEffect, useState } from 'react';
 import { doc, onSnapshot, serverTimestamp, setDoc } from 'firebase/firestore';
 import { db } from '../lib/firebase';
@@ -24,7 +25,7 @@ export function clean(id: PageId, saved: Record<string, unknown> | undefined): P
         for (const sub of f.item || []) item[sub.key] = typeof (x as Record<string, unknown>)[sub.key] === 'string' ? (x as Record<string, string>)[sub.key] : '';
         return item;
       });
-    } else if (typeof v === 'string' && ['text', 'textarea', 'image', 'datetime'].includes(f.type)) out[f.key] = v;
+    } else if (typeof v === 'string' && ['text', 'textarea', 'image', 'datetime', 'date'].includes(f.type)) out[f.key] = v;
   }
   return out;
 }
@@ -75,7 +76,7 @@ export function closingMs(c: PageContent): number | null {
 /** Registrations are open when switched on and the automatic closing time (if any) has not passed. */
 export function registrationOpen(c: PageContent, now = Date.now()): boolean {
   const ms = closingMs(c);
-  return c.open === true && (ms === null || now < ms);
+  return c.open === true && (ms === null || now < ms) && !seasonClosed(c, now);
 }
 
 export const str = (c: PageContent, k: string) => (typeof c[k] === 'string' ? (c[k] as string) : '');

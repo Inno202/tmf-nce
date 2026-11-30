@@ -90,6 +90,15 @@ jobs:
           curl -fsSL "$base/auth/iframe.js" -o dist/__/auth/iframe.js
           curl -fsSL "$base/firebase/init.json" -o dist/__/firebase/init.json
           ls -la dist/__/auth
+      # Phones that still have the previous version open ask for its files when they move
+      # to another page. Keep the previous release's files beside the new ones so those
+      # requests still succeed (the site then reloads itself onto the new version).
+      - name: Keep the previous release's files
+        continue-on-error: true
+        run: |
+          git clone --depth 1 --branch gh-pages "https://github.com/${{ github.repository }}.git" previous
+          if [ -d previous/assets ]; then cp -n previous/assets/* dist/assets/ 2>/dev/null || true; fi
+          ls dist/assets | wc -l
       - name: Publish to GitHub Pages (gh-pages branch)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

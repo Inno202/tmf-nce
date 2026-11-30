@@ -8,6 +8,7 @@ import { RichText, safeUrl } from '../lib/text';
 import { useContent, str } from '../content/store';
 import { ChevronDown } from 'lucide-react';
 import { useMusic } from '../content/sampleSheets';
+import { seasonClosed, seasonOf } from '../lib/season';
 
 export const GENERAL = '_all';
 
@@ -17,6 +18,8 @@ export default function SongList() {
   // Until real music is published, test songs fill in (names only).
   const { sheets, cats, sample } = useMusic();
   const music = useContent('music');
+  const reg = useContent('registration');
+  const closed = seasonClosed(reg);
   const years = useMemo(() => [...new Set(sheets.data.map(s => s.year))].sort((a, b) => b - a), [sheets.data]);
   const [year, setYear] = useState<number | null>(null);
   const [params] = useSearchParams();
@@ -87,7 +90,8 @@ export default function SongList() {
         <div className="mt-10 space-y-6">
           {loading && [0, 1].map(i => <div key={i} className="skeleton h-48" />)}
           {!loading && groups.length === 0 && (
-            <div className="panel text-center py-14">             <p className="h3">{sheets.data.length ? 'No music matches your choice' : 'The music will be published here soon'}</p>
+            <div className="panel text-center py-14">             <p className="h3">{sheets.data.length ? 'No music matches your choice' : closed ? `The ${seasonOf(reg)} season has closed` : 'The music will be published here soon'}</p>
+              {!sheets.data.length && closed && <p className="text-ink-soft mt-2">Music for the next season will be published here.</p>}
             </div>
           )}
           {groups.map(g => (

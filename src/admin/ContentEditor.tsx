@@ -108,12 +108,12 @@ function FieldInput({ field: f, value, onChange, folder }: { field: Field; value
   if (f.type === 'images') return <>{head}<ImagesField value={(value as string[]) || []} onChange={onChange} folder={folder} /></>;
   if (f.type === 'list') return <ListInput field={f} items={(value as Item[]) || []} onChange={onChange} />;
   const text = (value as string) || '';
-  if (f.type === 'datetime') {
+  if (f.type === 'datetime' || f.type === 'date') {
     return (
       <>
         {head}
         <div className="flex flex-wrap gap-3 items-center">
-          <input id={id} type="datetime-local" className="field max-w-xs num" value={text} onChange={e => onChange(e.target.value)} />
+          <input id={id} type={f.type === 'date' ? 'date' : 'datetime-local'} className="field max-w-xs num" value={text} onChange={e => onChange(e.target.value)} />
           {text && <button type="button" className="btn btn-sm btn-outline" onClick={() => onChange('')}>Clear</button>}
         </div>
       </>

@@ -6,7 +6,7 @@
  * Long text: a blank line starts a new paragraph; lines starting "- " become a list.
  */
 
-export type FieldType = 'text' | 'textarea' | 'image' | 'images' | 'boolean' | 'list' | 'datetime';
+export type FieldType = 'text' | 'textarea' | 'image' | 'images' | 'boolean' | 'list' | 'datetime' | 'date';
 
 export interface Field {
   key: string;
@@ -112,7 +112,8 @@ export const SCHEMAS: PageSchema[] = [
     fields: [
       { key: 'open', label: 'Registrations are open', type: 'boolean', help: 'Also under Registered choirs: Close registrations.' },
       { key: 'closesAt', label: 'Close automatically at (South African time)', type: 'datetime', help: 'Registrations close by themselves at this date and time. Leave empty to close them only with the button.' },
-      { key: 'season', label: 'Season (year)', type: 'text', max: 4, help: 'Registrations are filed under this year.' },
+      { key: 'season', label: 'Season (year)', type: 'text', max: 4, help: 'Registrations are filed under this year. When a new season starts, change it to the new year.' },
+      { key: 'finalsDate', label: 'National Finals (last day)', type: 'date', help: 'The Results page counts down to it. Seven days later the season closes by itself: its music leaves the website and registration closes.' },
       { key: 'closes', label: 'Closing date (shown to choirs)', type: 'text', max: 60 },
       { key: 'fee', label: 'Registration fee (shown to choirs)', type: 'text', max: 40 },
       { key: 'intro', label: 'Text above the form', type: 'textarea', max: 1500 },
@@ -254,6 +255,7 @@ export const DEFAULTS: Record<PageId, PageContent> = {
   registration: {
     open: true,
     season: '2026',
+    finalsDate: '',
     closesAt: '',
     closes: '31 July 2026 at midnight',
     fee: 'R1,000',

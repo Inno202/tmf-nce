@@ -8,11 +8,16 @@ import type { Category, ResultTable } from '../lib/types';
 import { withStarterResults } from '../content/useStarter';
 import { pct, placeName, rank, STAGE_LABEL } from '../lib/results';
 import { Eyebrow } from '../lib/text';
+import { useContent } from '../content/store';
+import { finalsStartMs, seasonOf } from '../lib/season';
+import { Countdown } from '../components/Countdown';
 import { useTitle } from '../lib/useTitle';
 
 export default function Results() {
   useTitle('Results');
   const live = withStarterResults(useLive<ResultTable>(qPublishedResults(), []));
+  const reg = useContent('registration');
+  const finals = finalsStartMs(reg);
   const cats = useLive<Category>(qCategories(), []);
   const seasons = useMemo(() => [...new Set(live.data.map(t => t.season))].sort((a, b) => b - a), [live.data]);
   const [seasonPick, setSeason] = useState<number | null>(null);
@@ -59,6 +64,7 @@ export default function Results() {
             <p className="text-ink-soft mt-2">League standings and winners appear after each round of the Eisteddfod.</p>
           </div>
         )}
+        {finals !== null && finals > Date.now() && <div className="mb-10"><Countdown to={finals} title={`The ${seasonOf(reg)} National Finals`} /></div>}
         {!live.loading && live.data.some(t => t.id.startsWith('sample-')) && (
           <p className="mb-8 rounded-2xl bg-gold/15 text-gold-deep px-5 py-4"><span className="font-medium">Sample results.</span> These choirs and scores are made up, to show how results will look. They disappear as soon as TMF publishes real results.</p>
         )}
@@ -70,15 +76,15 @@ export default function Results() {
                 <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-ink-soft pointer-events-none" aria-hidden="true" />
                 <input type="search" className="field !pl-11" placeholder="Find your choir" value={q} onChange={e => setQ(e.target.value)} />
               </label>
-              {seasons.length > 1 && (
-                <label className="shrink-0">
-                  <span className="sr-only">Season</span>
-                  <select className="field num" value={season} onChange={e => { setSeason(Number(e.target.value)); setCat(null); setRound(null); }}>
-                    {seasons.map(y => <option key={y} value={y}>{y} season</option>)}
-                  </select>
-                </label>
-              )}
             </div>
+            {seasons.length > 1 && (
+              <div className="mt-4 even-row sm-natural" style={{ '--even-min': '7rem' } as React.CSSProperties} role="group" aria-label="Season">
+                {seasons.map(y => (
+                  <button key={y} type="button" aria-pressed={season === y} onClick={() => { setSeason(y); setCat(null); setRound(null); }} className={`btn btn-sm num ${season === y ? 'btn-dark' : 'btn-outline'}`}>{y} season</button>
+                ))}
+              </div>
+            )}
+            {needle.length < 2 && <h2 className="eyebrow num mt-8 mb-0">{season} season</h2>}
 
             {needle.length >= 2 ? (
               <div className="mt-8" aria-live="polite">

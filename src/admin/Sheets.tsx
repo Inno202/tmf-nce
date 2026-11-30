@@ -11,6 +11,7 @@ import { toast } from '../services/toast';
 import { confirmAction } from '../services/confirm';
 import { useBackToClose } from '../components/useBackToClose';
 import { AdminTitle } from './AdminApp';
+import { musicVisible } from '../lib/season';
 
 const TYPES: PieceType[] = ['African', 'Western', 'Other'];
 const DEFAULT_CATEGORIES = [
@@ -59,8 +60,29 @@ function SheetsTab() {
   };
   const copyLink = (s: Sheet) => navigator.clipboard?.writeText(s.url).then(() => toast.success('Link copied. Paste it where you need it, for example the rules PDF field.'), () => undefined);
 
+  // Music of a closed or earlier season is hidden from the website; offer to delete it to free storage.
+  const old = sheets.data.filter(x => !musicVisible(x.year, reg));
+  const [clearing, setClearing] = useState<string | null>(null);
+  const clearOld = async () => {
+    const years = [...new Set(old.map(x => x.year))].sort().join(', ');
+    if (!(await confirmAction({ title: `Delete the ${years} music?`, message: `${old.length} sheet${old.length === 1 ? '' : 's'} from finished seasons will be deleted, with their PDF files, to free storage. Results and photos stay. This cannot be undone.`, confirmLabel: 'Delete', tone: 'danger' }))) return;
+    for (let i = 0; i < old.length; i++) {
+      setClearing(`${i + 1} of ${old.length}`);
+      try { await removeFile(old[i].path); await deleteDoc(doc(db, 'sheets', old[i].id)); }
+      catch { toast.error(`Could not delete "${old[i].title}". Try again.`); setClearing(null); return; }
+    }
+    setClearing(null);
+    toast.success('The old music is deleted.');
+  };
+
   return (
     <>
+      {old.length > 0 && (
+        <div className="mb-6 rounded-2xl bg-gold/15 text-gold-deep px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <p><span className="font-medium">{old.length} sheet{old.length === 1 ? '' : 's'} from finished seasons</span> {old.length === 1 ? 'is' : 'are'} hidden from the website. Delete them to free storage; results and photos stay.</p>
+          <button type="button" className="btn btn-sm btn-danger shrink-0" onClick={clearOld} disabled={!!clearing}>{clearing ? <span className="num">Deleting {clearing}</span> : 'Delete old music'}</button>
+        </div>
+      )}
       <div className="flex flex-col sm:flex-row gap-3 sm:items-center justify-between mb-6">
         <div className="even-row sm-natural" style={{ '--even-min': '6rem' } as React.CSSProperties} role="group" aria-label="Season">
           {(['all', ...years] as const).map(y => <button key={y} type="button" aria-pressed={year === y} onClick={() => setYear(y)} className={`btn btn-sm num ${year === y ? 'btn-dark' : 'btn-outline'}`}>{y === 'all' ? 'All seasons' : y}</button>)}
