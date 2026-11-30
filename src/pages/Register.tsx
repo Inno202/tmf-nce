@@ -7,10 +7,11 @@ import { PageHero } from '../components/PageHero';
 import { useContent, str, registrationOpen } from '../content/store';
 import { useAuth } from '../lib/auth';
 import { fileSize, newReference, useLive } from '../lib/data';
-import { qCategories, qPublishedSheets } from '../lib/queries';
+import { qCategories } from '../lib/queries';
 import { COUNTRIES, DEFAULT_COUNTRY, PROVINCES, type Category, type Sheet } from '../lib/types';
 import { RichText, safeUrl } from '../lib/text';
 import { GENERAL } from './SongList';
+import { useMusic } from '../content/sampleSheets';
 import { F } from './Contact';
 import { toast } from '../services/toast';
 import { useTitle } from '../lib/useTitle';
@@ -95,7 +96,7 @@ function RegistrationForm({ season, stillOpen, onClosed }: { season: number; sti
   const [busy, setBusy] = useState(false);
   const set = (k: keyof typeof EMPTY) => (e: { target: { value: string } }) => setF(s => ({ ...s, [k]: e.target.value }));
   const category = openCats.find(c => c.id === f.categoryId);
-  const sheets = useLive<Sheet>(qPublishedSheets(), []);
+  const { sheets } = useMusic();
   const pieces = useMemo(() => categoryPieces(sheets.data, category, season), [sheets.data, category, season]);
   // A new category has its own list: clear pieces chosen for the previous one.
   useEffect(() => { setF(s => ({ ...s, africanPiece: '', westernPiece: '' })); }, [f.categoryId]);

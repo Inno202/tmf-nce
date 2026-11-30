@@ -5,13 +5,14 @@ import { X } from 'lucide-react';
 import { auth, db } from '../lib/firebase';
 import { useAuth } from '../lib/auth';
 import { useLive } from '../lib/data';
-import { qCategories, qPublishedSheets } from '../lib/queries';
+import { qCategories } from '../lib/queries';
 import { COUNTRIES, DEFAULT_COUNTRY, PROVINCES, type Category, type Registration, type Sheet } from '../lib/types';
 import { useBackToClose } from '../components/useBackToClose';
 import { Spinner } from '../components/Spinner';
 import { toast } from '../services/toast';
 import { F } from './Contact';
 import { sameContact } from '../lib/types';
+import { useMusic } from '../content/sampleSheets';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const PHONE = /^[+\d][\d\s()-]{6,19}$/;
@@ -90,7 +91,7 @@ const pieceLabel = (s: Sheet) => [s.title, s.composer].filter(Boolean).join(' - 
 /** Correct a registration's details. The category, number and payment are not editable here. */
 export function ChoirDetailsDialog({ reg, open, onClose }: { reg: Registration; open: boolean; onClose: () => void }) {
   const cats = useLive<Category>(qCategories(), []);
-  const sheets = useLive<Sheet>(qPublishedSheets(), []);
+  const { sheets } = useMusic();
   const category = cats.data.find(c => c.id === reg.categoryId);
   const pieces = sheets.data.filter(s => s.categoryId === reg.categoryId && s.year === reg.year);
   const african = pieces.filter(s => s.type === 'African'), western = pieces.filter(s => s.type === 'Western');
