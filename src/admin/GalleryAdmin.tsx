@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from 'react';
 import { addDoc, collection, deleteDoc, doc, updateDoc, writeBatch } from 'firebase/firestore';
 import { ArrowLeft, ArrowRight, Trash2 } from 'lucide-react';
 import { db } from '../lib/firebase';
-import { bundledFile, removeFile, seasonOptions, useLive } from '../lib/data';
+import { removeFile, seasonOptions, useLive } from '../lib/data';
 import { qPhotos } from '../lib/queries';
 import type { Photo } from '../lib/types';
 import { useContent, str } from '../content/store';
@@ -10,7 +10,7 @@ import { resolveImg } from '../content/photos';
 import { STARTER_PHOTOS } from '../content/starter';
 import { toast } from '../services/toast';
 import { confirmAction } from '../services/confirm';
-import { ImageButton, uploadImage, uploadError } from './Uploads';
+import { ImageButton } from './Uploads';
 import { AdminTitle } from './AdminApp';
 
 export default function GalleryAdmin() {
@@ -49,10 +49,9 @@ export default function GalleryAdmin() {
       const s = STARTER_PHOTOS[i];
       setImporting(`${i + 1} of ${STARTER_PHOTOS.length}`);
       try {
-        const file = await bundledFile(resolveImg(s.url), s.file);
-        const { url, path } = await uploadImage('photos/gallery', file);
-        await addDoc(collection(db, 'gallery'), { url, path, caption: s.caption, album: s.album, season: s.season, order: nextOrder.current++ });
-      } catch (err) { toast.error(`${s.caption}: ${uploadError(err)}`); setImporting(null); return; }
+        // The photos ship with the website, so they are linked, not uploaded again.
+        await addDoc(collection(db, 'gallery'), { url: s.url, path: '', caption: s.caption, album: s.album, season: s.season, order: nextOrder.current++ });
+      } catch (err) { toast.error(`${s.caption}: ${(err as { code?: string }).code === 'permission-denied' ? 'The database refused it. Publish the latest database rules.' : 'Could not add it. Try again.'}`); setImporting(null); return; }
     }
     setImporting(null);
     toast.success('The starter photos are in the gallery. Edit their captions and seasons below.');
@@ -91,7 +90,7 @@ export default function GalleryAdmin() {
               <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                 {list.map((p, i) => (
                   <li key={p.id} className="panel !p-3">
-                    <div className="frame aspect-[4/3] !rounded-2xl"><img src={p.url} alt={p.caption} loading="lazy" className="w-full h-full object-cover" /></div>
+                    <div className="frame aspect-[4/3] !rounded-2xl"><img src={resolveImg(p.url)} alt={p.caption} loading="lazy" className="w-full h-full object-cover" /></div>
                     <div className="p-2 grid gap-2 mt-1">
                       <input className="field !min-h-[44px] !py-2" defaultValue={p.caption} placeholder="Caption (also read aloud to blind visitors)" maxLength={160} onBlur={e => e.target.value.trim() !== p.caption && update(p, { caption: e.target.value.trim() })} aria-label="Caption" />
                       <div className="grid grid-cols-[1fr_6.5rem] gap-2">

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { addDoc, collection, deleteDoc, doc, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore';
 import { Eye, EyeOff, Pencil, Trash2, X } from 'lucide-react';
 import { db } from '../lib/firebase';
-import { bundledFile, formatDate, useLive } from '../lib/data';
+import { formatDate, useLive } from '../lib/data';
 import { resolveImg } from '../content/photos';
 import { STARTER_NEWS } from '../content/starter';
 import { qAllNews } from '../lib/queries';
@@ -10,7 +10,7 @@ import type { NewsPost } from '../lib/types';
 import { toast } from '../services/toast';
 import { confirmAction } from '../services/confirm';
 import { useBackToClose } from '../components/useBackToClose';
-import { ImageField, uploadImage, uploadError } from './Uploads';
+import { ImageField } from './Uploads';
 import { AdminTitle } from './AdminApp';
 import { Spinner } from '../components/Spinner';
 
@@ -22,13 +22,12 @@ export default function NewsAdmin() {
   const [importing, setImporting] = useState<string | null>(null);
   const importStarter = async () => {
     for (let i = 0; i < STARTER_NEWS.length; i++) {
-      const { id, file, image, ...post } = STARTER_NEWS[i];
+      const { id, file: _file, image, ...post } = STARTER_NEWS[i];
       setImporting(`${i + 1} of ${STARTER_NEWS.length}`);
       try {
-        let url = '';
-        if (image) url = (await uploadImage('photos/news', await bundledFile(resolveImg(image), file || id))).url;
-        await setDoc(doc(db, 'news', id), { ...post, image: url, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
-      } catch (err) { toast.error(`${post.title}: ${uploadError(err)}`); setImporting(null); return; }
+        // The pictures ship with the website, so they are linked, not uploaded again.
+        await setDoc(doc(db, 'news', id), { ...post, image: image || '', createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+      } catch (err) { toast.error(`${post.title}: ${(err as { code?: string }).code === 'permission-denied' ? 'The database refused it. Publish the latest database rules.' : 'Could not add it. Try again.'}`); setImporting(null); return; }
     }
     setImporting(null);
     toast.success('The news posts are added. Edit or hide them below.');
@@ -52,7 +51,7 @@ export default function NewsAdmin() {
       <ul className="grid gap-3 grid-cols-[minmax(0,1fr)]">
         {news.data.map(p => (
           <li key={p.id} className="panel !p-4 flex items-center gap-4">
-            <div className="frame w-24 aspect-[4/3] shrink-0 !rounded-xl">{p.image && <img src={p.image} alt="" className="w-full h-full object-cover" />}</div>
+            <div className="frame w-24 aspect-[4/3] shrink-0 !rounded-xl">{p.image && <img src={resolveImg(p.image)} alt="" className="w-full h-full object-cover" />}</div>
             <div className="min-w-0 flex-grow">
               <p className="font-medium text-lg truncate">{p.title} {!p.published && <span className="chip bg-sand text-ink-soft align-middle">Draft</span>}</p>
               <p className="text-sm text-ink-soft num">{formatDate(p.date)}</p>

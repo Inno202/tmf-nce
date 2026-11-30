@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Trash2 } from 'lucide-react';
 import { checkFile, FILE_RULES, storageMessage, uploadFile } from '../lib/data';
 import { toast } from '../services/toast';
+import { resolveImg } from '../content/photos';
 
 /** Shrinks big photos in the browser before upload (max 2000px, JPEG/WebP), so pages stay fast. */
 export async function downscale(file: File, max = 2000): Promise<File> {
@@ -67,7 +68,7 @@ export function ImageField({ value, onChange, folder }: { value: string; onChang
   return (
     <div className="flex flex-col sm:flex-row gap-4 sm:items-center">
       <div className="frame w-full sm:w-48 aspect-[4/3] shrink-0 flex items-center justify-center">
-        {value ? <img src={value} alt="" className="w-full h-full object-cover" /> : <span className="text-sm text-ink-soft">No photo</span>}
+        {value ? <img src={resolveImg(value)} alt="" className="w-full h-full object-cover" /> : <span className="text-sm text-ink-soft">No photo</span>}
       </div>
       <div className="even-row sm-natural">
         <ImageButton folder={folder} onDone={url => onChange(url)} label={value ? 'Replace photo' : 'Upload photo'} />
@@ -95,7 +96,7 @@ export function ImagesField({ value, onChange, folder }: { value: string[]; onCh
         <ul className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3 mb-4">
           {value.map((url, i) => (
             <li key={url + i} className="frame relative aspect-[4/3]">
-              <img src={url} alt="" className="w-full h-full object-cover" />
+              <img src={resolveImg(url)} alt="" className="w-full h-full object-cover" />
               <span className="absolute top-2 left-2 chip bg-black/60 text-white num">{i + 1}</span>
               <div className="absolute bottom-0 inset-x-0 p-1.5 flex justify-between bg-gradient-to-t from-black/60 to-transparent text-white">
                 <span className="flex">

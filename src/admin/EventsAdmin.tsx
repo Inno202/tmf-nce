@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { addDoc, collection, deleteDoc, doc, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore';
 import { Eye, EyeOff, Pencil, Trash2, X } from 'lucide-react';
 import { db } from '../lib/firebase';
-import { bundledFile, formatDate, useLive } from '../lib/data';
+import { formatDate, useLive } from '../lib/data';
 import { resolveImg } from '../content/photos';
 import { STARTER_EVENTS } from '../content/starter';
 import { qAllEvents } from '../lib/queries';
@@ -10,7 +10,7 @@ import type { EventItem } from '../lib/types';
 import { toast } from '../services/toast';
 import { confirmAction } from '../services/confirm';
 import { useBackToClose } from '../components/useBackToClose';
-import { ImageField, uploadImage, uploadError } from './Uploads';
+import { ImageField } from './Uploads';
 import { AdminTitle } from './AdminApp';
 import { Spinner } from '../components/Spinner';
 import { todaySA } from '../pages/Events';
@@ -23,13 +23,12 @@ export default function EventsAdmin() {
   const [importing, setImporting] = useState<string | null>(null);
   const importStarter = async () => {
     for (let i = 0; i < STARTER_EVENTS.length; i++) {
-      const { id, file, image, ...ev } = STARTER_EVENTS[i];
+      const { id, file: _file, image, ...ev } = STARTER_EVENTS[i];
       setImporting(`${i + 1} of ${STARTER_EVENTS.length}`);
       try {
-        let url = '';
-        if (image) url = (await uploadImage('photos/events', await bundledFile(resolveImg(image), file || id))).url;
-        await setDoc(doc(db, 'events', id), { ...ev, image: url, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
-      } catch (err) { toast.error(`${ev.title}: ${uploadError(err)}`); setImporting(null); return; }
+        // The posters ship with the website, so they are linked, not uploaded again.
+        await setDoc(doc(db, 'events', id), { ...ev, image: image || '', createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+      } catch (err) { toast.error(`${ev.title}: ${(err as { code?: string }).code === 'permission-denied' ? 'The database refused it. Publish the latest database rules.' : 'Could not add it. Try again.'}`); setImporting(null); return; }
     }
     setImporting(null);
     toast.success('The events are added. Edit or hide them below.');
@@ -54,7 +53,7 @@ export default function EventsAdmin() {
       <ul className="grid gap-3 grid-cols-[minmax(0,1fr)]">
         {events.data.map(e => (
           <li key={e.id} className="panel !p-4 flex items-center gap-4">
-            <div className="frame w-16 aspect-[3/4] shrink-0 !rounded-xl">{e.image && <img src={e.image} alt="" className="w-full h-full object-cover" />}</div>
+            <div className="frame w-16 aspect-[3/4] shrink-0 !rounded-xl">{e.image && <img src={resolveImg(e.image)} alt="" className="w-full h-full object-cover" />}</div>
             <div className="min-w-0 flex-grow">
               <p className="font-medium text-lg truncate">{e.title} {!e.published && <span className="chip bg-sand text-ink-soft align-middle">Draft</span>}</p>
               <p className="text-sm text-ink-soft"><span className="num">{formatDate(e.date)}</span>{e.venue ? ` · ${e.venue}` : ''}</p>

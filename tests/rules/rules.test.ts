@@ -197,6 +197,10 @@ describe('events and results', () => {
     await assertSucceeds(updateDoc(doc(as('editor').firestore(), 'events/e1'), { published: true }));
     await assertSucceeds(getDoc(doc(as(null).firestore(), 'events/e1')));
     await assertFails(setDoc(doc(as('editor').firestore(), 'events/e2'), ev({ ticketUrl: 'javascript:alert(1)' })));
+    // Pictures that ship with the website can be linked; other addresses cannot.
+    await assertSucceeds(setDoc(doc(as('editor').firestore(), 'events/e5'), ev({ image: 'photos/poster-gauteng-2026.webp' })));
+    await assertFails(setDoc(doc(as('editor').firestore(), 'events/e6'), ev({ image: 'https://evil.example.com/x.webp' })));
+    await assertFails(setDoc(doc(as('editor').firestore(), 'events/e7'), ev({ image: 'photos/../../x.webp' })));
     await assertFails(setDoc(doc(as('alice').firestore(), 'events/e3'), ev()));
     await assertFails(setDoc(doc(as('registrar').firestore(), 'events/e4'), ev()));
   });
