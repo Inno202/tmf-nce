@@ -267,7 +267,7 @@ function RegistrationDialog({ reg, onClose }: { reg: Registration | null; onClos
           </div>
 
           <dl className="mt-5 grid grid-cols-2 gap-x-4 gap-y-3">
-            {rows.map(([k, v]) => <div key={k} className={/piece|Conductor|Contact|note/i.test(String(k)) ? 'col-span-2 sm:col-span-1' : ''}><dt className="text-sm text-ink-soft">{k}</dt><dd className="mt-0.5 break-anywhere">{v}</dd></div>)}
+            {rows.map(([k, v]) => <div key={k} className={/Conductor|Contact|note/i.test(String(k)) ? 'col-span-2 sm:col-span-1' : ''}><dt className="text-sm text-ink-soft">{k}</dt><dd className="mt-0.5 break-anywhere">{v}</dd></div>)}
           </dl>
 
           <div className="mt-6 rounded-2xl bg-sand p-5">
