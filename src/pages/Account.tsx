@@ -6,7 +6,7 @@ import { ArrowRight } from 'lucide-react';
 import { db, storage } from '../lib/firebase';
 import { logOut, useAuth } from '../lib/auth';
 import { checkFile, fileSize, formatStamp, removeFile, storageMessage, uploadFile, useLive, FILE_RULES } from '../lib/data';
-import { qMyRegistrations } from '../lib/queries';
+import { qMyRegistrations, qRegistrationsByEmail } from '../lib/queries';
 import { isStaff, place, STATUS_LABEL, type Registration, type RegStatus } from '../lib/types';
 import { useContent, str } from '../content/store';
 import { toast } from '../services/toast';
@@ -25,7 +25,18 @@ export const STATUS_STYLE: Record<RegStatus, string> = {
 export default function Account() {
   useTitle('My account');
   const { user, profile } = useAuth();
-  const regs = useLive<Registration>(user ? qMyRegistrations(user.uid) : null, [user?.uid]);
+  // The choir's registrations: those this account created, and those that name this
+  // account's confirmed email as the conductor's or contact's email (so a conductor can
+  // use the choir's account or their own and see the same registration).
+  const email = user?.emailVerified && user.email ? user.email : '';
+  const own = useLive<Registration>(user ? qMyRegistrations(user.uid) : null, [user?.uid]);
+  const asConductor = useLive<Registration>(email ? qRegistrationsByEmail('conductorEmail', email) : null, [email]);
+  const asContact = useLive<Registration>(email ? qRegistrationsByEmail('contactEmail', email) : null, [email]);
+  const regs = {
+    loading: own.loading || (!!email && (asConductor.loading || asContact.loading) && !asConductor.error && !asContact.error),
+    error: own.error,
+    data: [...new Map([...own.data, ...(asConductor.error ? [] : asConductor.data), ...(asContact.error ? [] : asContact.data)].map(r => [r.id, r])).values()],
+  };
   const { hash } = useLocation();
   const sorted = [...regs.data].sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
 
@@ -49,7 +60,7 @@ export default function Account() {
       </div>
 
       {user && !user.emailVerified && user.providerData.some(p => p.providerId === 'password') && (
-        <p className="mt-8 rounded-2xl bg-gold/15 text-gold-deep px-5 py-4">Please confirm your email address with the link we sent you, so we can reach you about your registration.</p>
+        <p className="mt-8 rounded-2xl bg-gold/15 text-gold-deep px-5 py-4">Please confirm your email address with the link we sent you. Once it is confirmed, any registration that gives this email as the conductor's or contact's email also appears here.</p>
       )}
 
       <h2 className="h2 mt-12">My choirs</h2>
@@ -154,11 +165,14 @@ function RegistrationCard({ reg }: { reg: Registration }) {
         </div>
       </div>
 
-      {reg.status === 'rejected' && reg.adminNote && (
-        <p className="mt-6 rounded-2xl bg-red/5 text-red-deep px-5 py-4 flex gap-3"> <span><span className="font-medium">From the registrations team:</span> {reg.adminNote}</span></p>
-      )}
       {reg.status === 'verified' && (
-        <p className="mt-6 rounded-2xl bg-green/10 text-green-deep px-5 py-4 flex gap-3"> <span>Your payment is verified and your registration is complete.{reg.adminNote ? ` ${reg.adminNote}` : ''}</span></p>
+        <p className="mt-6 rounded-2xl bg-green/10 text-green-deep px-5 py-4">Your payment is verified and your registration is complete.</p>
+      )}
+      {reg.adminNote && (
+        <div className={`mt-6 rounded-2xl px-5 py-4 ${reg.status === 'rejected' ? 'bg-red/5 text-red-deep' : 'bg-sand text-ink'}`} role="note">
+          <p className="font-medium">{reg.status === 'rejected' ? 'Needs your attention' : 'Note from the registrations team'}</p>
+          <p className="mt-1 whitespace-pre-line break-anywhere">{reg.adminNote}</p>
+        </div>
       )}
 
       {showBank && (

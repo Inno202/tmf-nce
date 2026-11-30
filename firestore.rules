@@ -145,8 +145,19 @@ service cloud.firestore {
         && p.uploadedAt == request.time;
     }
 
+    // A choir's registration can be managed from the account that created it, or from any
+    // account whose confirmed email is the conductor's or contact's email on the registration
+    // (so a conductor can use the choir's account or their own).
+    function myEmail() {
+      return request.auth.token.get('email_verified', false) == true ? request.auth.token.get('email', '').lower() : '';
+    }
+    function canManage(d) {
+      return signedIn() && (d.ownerUid == request.auth.uid
+        || (myEmail() != '' && (d.conductorEmail == myEmail() || d.contactEmail == myEmail())));
+    }
+
     match /registrations/{id} {
-      allow read: if (signedIn() && resource.data.ownerUid == request.auth.uid) || isRegistrar();
+      allow read: if canManage(resource.data) || isRegistrar();
 
       allow create: if signedIn()
         && id.matches('^TMF[0-9]{2}-[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{5}$')
@@ -175,7 +186,7 @@ service cloud.firestore {
 
       // The choir: correct its details (never its category, number, status or payment),
       // attach or replace proof of payment, or withdraw.
-      allow update: if signedIn() && resource.data.ownerUid == request.auth.uid
+      allow update: if canManage(resource.data)
         && resource.data.status != 'withdrawn'
         && changed().hasOnly(['choirName', 'institution', 'town', 'country', 'province', 'choristers', 'africanPiece', 'westernPiece',
              'conductorName', 'conductorPhone', 'conductorEmail', 'contactName', 'contactPhone', 'contactEmail', 'notes', 'updatedAt'])
@@ -191,7 +202,7 @@ service cloud.firestore {
         && str(request.resource.data.contactName, 2, 80) && phone(request.resource.data.contactPhone) && email(request.resource.data.contactEmail)
         && str(request.resource.data.notes, 0, 1000);
 
-      allow update: if signedIn() && resource.data.ownerUid == request.auth.uid && (
+      allow update: if canManage(resource.data) && (
           (changed().hasOnly(['pop', 'status', 'updatedAt'])
             && resource.data.status in ['awaiting_payment', 'pop_submitted', 'rejected']
             && request.resource.data.status == 'pop_submitted'
@@ -221,9 +232,9 @@ service cloud.firestore {
     match /payouts/{regId} {
       function ownsReg() {
         return signedIn() && exists(/databases/$(database)/documents/registrations/$(regId))
-          && get(/databases/$(database)/documents/registrations/$(regId)).data.ownerUid == request.auth.uid;
+          && canManage(get(/databases/$(database)/documents/registrations/$(regId)).data);
       }
-      allow read: if (signedIn() && resource.data.ownerUid == request.auth.uid) || isAdmin();
+      allow read: if ownsReg() || isAdmin();
       allow create, update: if ownsReg()
         && request.resource.data.keys().hasOnly(['ownerUid', 'accountHolder', 'bankName', 'accountNumber', 'branchCode', 'accountType', 'updatedAt'])
         && request.resource.data.ownerUid == request.auth.uid
@@ -233,7 +244,7 @@ service cloud.firestore {
         && request.resource.data.branchCode is string && request.resource.data.branchCode.matches('^[0-9]{4,8}$')
         && str(request.resource.data.accountType, 0, 40)
         && request.resource.data.updatedAt == request.time;
-      allow delete: if (signedIn() && resource.data.ownerUid == request.auth.uid) || isAdmin();
+      allow delete: if ownsReg() || isAdmin();
     }
 
     // ---------- contact form ----------

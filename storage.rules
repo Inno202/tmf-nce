@@ -30,20 +30,28 @@ service firebase.storage {
       allow delete: if isEditor();
     }
 
-    // Proof of payment: private. Only the choir that owns the registration can upload,
-    // and only they and registration staff can open it. PDF, JPG or PNG up to 5 MB.
+    // Proof of payment: private. Files sit in the uploader's folder. A choir can upload and
+    // open proof for a registration it manages (the account that created it, or an account
+    // whose confirmed email is the conductor's or contact's email); registration staff can
+    // open it. PDF, JPG or PNG up to 5 MB.
+    function reg(regId) { return firestore.get(/databases/(default)/documents/registrations/$(regId)).data; }
+    function myEmail() {
+      return request.auth.token.get('email_verified', false) == true ? request.auth.token.get('email', '').lower() : '';
+    }
+    function manages(regId) {
+      return signedIn() && firestore.exists(/databases/(default)/documents/registrations/$(regId))
+        && (reg(regId).ownerUid == request.auth.uid
+          || (myEmail() != '' && (reg(regId).conductorEmail == myEmail() || reg(regId).contactEmail == myEmail())));
+    }
     match /pop/{uid}/{regId}/{file} {
-      allow read: if (signedIn() && request.auth.uid == uid) || isRegistrar();
+      allow read: if manages(regId) || isRegistrar();
       allow create, update: if signedIn() && request.auth.uid == uid
         && request.resource.contentType in ['application/pdf', 'image/jpeg', 'image/png']
         && request.resource.size > 0 && request.resource.size <= 5 * 1024 * 1024
-        && firestore.exists(/databases/(default)/documents/registrations/$(regId))
-        && firestore.get(/databases/(default)/documents/registrations/$(regId)).data.ownerUid == uid
-        && firestore.get(/databases/(default)/documents/registrations/$(regId)).data.status in ['awaiting_payment', 'pop_submitted', 'rejected'];
+        && manages(regId)
+        && reg(regId).status in ['awaiting_payment', 'pop_submitted', 'rejected'];
       // A verified proof of payment is kept as the record; the choir cannot remove it.
-      allow delete: if (signedIn() && request.auth.uid == uid
-          && firestore.get(/databases/(default)/documents/registrations/$(regId)).data.status != 'verified')
-        || isAdmin();
+      allow delete: if (manages(regId) && reg(regId).status != 'verified') || isAdmin();
     }
 
     match /{path=**} {

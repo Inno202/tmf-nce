@@ -29,13 +29,13 @@ export default function Legal() {
             <li>Account details: your name, email address and, if you give it, your cellphone number. If you sign in with Google, we receive your name and email address from Google.</li>
             <li>Registration details: choir name, category, province or country, town, organisation, number of choristers, and the names, phone numbers and email addresses of the conductor and contact person.</li>
             <li>Proof of payment: the file you upload to show that the registration fee was paid.</li>
-            <li>Prize banking details, if you add them: the account holder, bank, account number, branch code and account type used to pay out prize money. Only you and the Foundation's administrators can see them.</li>
+            <li>Prize banking details, if you add them: the account holder, bank, account number, branch code and account type used to pay out prize money. Only the choir (as described below) and the Foundation's administrators can see them.</li>
             <li>Messages: what you send through the contact form, with your name, email and optional phone number.</li>
           </ul>
           <h3 className="font-medium text-lg mt-6 mb-2">Why we use it</h3>
           <p>To create and manage your account, to process and verify choir registrations, to pay out prize money, to contact you about your registration and the Eisteddfod, and to answer your messages. We do not sell your information or use it for advertising.</p>
           <h3 className="font-medium text-lg mt-6 mb-2">Who can see it</h3>
-          <p>Only you and the Foundation's authorised staff can see your registrations and proof of payment. Staff access is limited by role: for example, only registration staff and administrators can open proof-of-payment files. The music sheets, news, photos and sponsors on this site are public.</p>
+          <p>A registration, its proof of payment and its prize banking details can be seen and managed from the account that created it and from any account whose confirmed email address is the conductor's or contact person's email on that registration, so a conductor can use the choir's account or their own. Apart from them, only the Foundation's authorised staff can see them. Staff access is limited by role: for example, only registration staff and administrators can open proof-of-payment files. The music sheets, news, photos and sponsors on this site are public.</p>
           <h3 className="font-medium text-lg mt-6 mb-2">Where it is stored</h3>
           <p>The site uses Google Firebase to store accounts, registrations, files and messages. Google may store this data on servers outside South Africa, under its own security and data-protection commitments. All traffic to and from the site is encrypted (HTTPS).</p>
           <h3 className="font-medium text-lg mt-6 mb-2">How long we keep it</h3>

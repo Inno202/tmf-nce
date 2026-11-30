@@ -188,6 +188,36 @@ describe('messages', () => {
   });
 });
 
+describe('one registration, several accounts', () => {
+  const choir = () => env.authenticatedContext('choiracc', { email: 'Thabo@Example.com', email_verified: true });
+  const unverified = () => env.authenticatedContext('pending', { email: 'thabo@example.com', email_verified: false });
+  it('an account whose confirmed email is on the registration can see and manage it', async () => {
+    await assertSucceeds(setDoc(doc(as('alice').firestore(), `registrations/${REG_ID}`), regData('alice')));
+    const db = choir().firestore();
+    await assertSucceeds(getDocs(query(collection(db, 'registrations'), where('conductorEmail', '==', 'thabo@example.com'))));
+    await assertSucceeds(getDocs(query(collection(db, 'registrations'), where('contactEmail', '==', 'thabo@example.com'))));
+    await assertSucceeds(getDoc(doc(db, `registrations/${REG_ID}`)));
+    const pdf = new Uint8Array([37, 80, 68, 70, 45]);
+    await assertSucceeds(uploadBytes(ref(choir().storage(), `pop/choiracc/${REG_ID}/p.pdf`), pdf, { contentType: 'application/pdf' }));
+    const pop = { path: `pop/choiracc/${REG_ID}/p.pdf`, name: 'p.pdf', type: 'application/pdf', size: 5, uploadedAt: serverTimestamp() };
+    await assertSucceeds(updateDoc(doc(db, `registrations/${REG_ID}`), { pop, status: 'pop_submitted', updatedAt: serverTimestamp() }));
+    // The account that created it can still open the proof the other account uploaded.
+    await assertSucceeds(getBytes(ref(as('alice').storage(), `pop/choiracc/${REG_ID}/p.pdf`)));
+    await assertFails(updateDoc(doc(db, `registrations/${REG_ID}`), { status: 'verified', updatedAt: serverTimestamp() }));
+    await assertSucceeds(setDoc(doc(db, `payouts/${REG_ID}`), { ownerUid: 'choiracc', accountHolder: 'Choir', bankName: 'FNB', accountNumber: '1234567890', branchCode: '250655', accountType: '', updatedAt: serverTimestamp() }));
+    await assertSucceeds(getDoc(doc(as('alice').firestore(), `payouts/${REG_ID}`)));
+  });
+  it('an unconfirmed email or a different email gets nothing', async () => {
+    await assertSucceeds(setDoc(doc(as('alice').firestore(), `registrations/${REG_ID}`), regData('alice')));
+    await assertFails(getDoc(doc(unverified().firestore(), `registrations/${REG_ID}`)));
+    await assertFails(getDocs(query(collection(unverified().firestore(), 'registrations'), where('conductorEmail', '==', 'thabo@example.com'))));
+    const other = env.authenticatedContext('bob', { email: 'bob@x.com', email_verified: true }).firestore();
+    await assertFails(getDoc(doc(other, `registrations/${REG_ID}`)));
+    await assertFails(getDocs(query(collection(other, 'registrations'), where('conductorEmail', '==', 'thabo@example.com'))));
+    await assertFails(getDoc(doc(other, `payouts/${REG_ID}`)));
+  });
+});
+
 describe('file storage', () => {
   const pdf = new Uint8Array([37, 80, 68, 70, 45]);
   it('only editors can upload music sheets, and only PDFs', async () => {
