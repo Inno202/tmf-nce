@@ -11,6 +11,7 @@ import { useBackToClose } from '../components/useBackToClose';
 import { Spinner } from '../components/Spinner';
 import { toast } from '../services/toast';
 import { F } from './Contact';
+import { sameContact } from '../lib/types';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const PHONE = /^[+\d][\d\s()-]{6,19}$/;
@@ -100,9 +101,10 @@ export function ChoirDetailsDialog({ reg, open, onClose }: { reg: Registration; 
     contactName: reg.contactName, contactPhone: reg.contactPhone, contactEmail: reg.contactEmail, notes: reg.notes || '',
   });
   const [f, setF] = useState(init);
+  const [same, setSame] = useState(() => sameContact(reg));
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
-  useEffect(() => { if (open) { setF(init()); setErrors({}); } /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [open]);
+  useEffect(() => { if (open) { setF(init()); setSame(sameContact(reg)); setErrors({}); } /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [open]);
   const set = (k: keyof ReturnType<typeof init>) => (e: { target: { value: string } }) => setF(s => ({ ...s, [k]: e.target.value }));
 
   const submit = async (e: FormEvent) => {
@@ -115,7 +117,7 @@ export function ChoirDetailsDialog({ reg, open, onClose }: { reg: Registration; 
     if (!Number.isInteger(n) || n < 4 || n > 300) er.choristers = 'Enter the number of choristers (4 to 300).';
     else if (category?.maxChoristers && n > category.maxChoristers) er.choristers = `${category.name} allows up to ${category.maxChoristers} choristers.`;
     else if (category?.minChoristers && n < category.minChoristers) er.choristers = `${category.name} needs at least ${category.minChoristers} choristers.`;
-    for (const k of ['conductor', 'contact'] as const) {
+    for (const k of (same ? ['conductor'] : ['conductor', 'contact']) as ('conductor' | 'contact')[]) {
       if (f[`${k}Name`].trim().length < 2) er[`${k}Name`] = 'Enter a name.';
       if (!PHONE.test(f[`${k}Phone`].trim())) er[`${k}Phone`] = 'Enter a valid phone number.';
       if (!EMAIL.test(f[`${k}Email`].trim())) er[`${k}Email`] = 'Enter a valid email address.';
@@ -130,7 +132,7 @@ export function ChoirDetailsDialog({ reg, open, onClose }: { reg: Registration; 
         country: f.country, province: f.country === DEFAULT_COUNTRY ? f.province : '', choristers: n,
         africanPiece: f.africanPiece.slice(0, 200), westernPiece: f.westernPiece.slice(0, 200),
         conductorName: t(f.conductorName, 80), conductorPhone: t(f.conductorPhone, 20), conductorEmail: t(f.conductorEmail, 120).toLowerCase(),
-        contactName: t(f.contactName, 80), contactPhone: t(f.contactPhone, 20), contactEmail: t(f.contactEmail, 120).toLowerCase(),
+        contactName: t(same ? f.conductorName : f.contactName, 80), contactPhone: t(same ? f.conductorPhone : f.contactPhone, 20), contactEmail: t(same ? f.conductorEmail : f.contactEmail, 120).toLowerCase(),
         notes: t(f.notes, 1000), updatedAt: serverTimestamp(),
       });
       toast.success('Choir details updated.');
@@ -184,9 +186,14 @@ export function ChoirDetailsDialog({ reg, open, onClose }: { reg: Registration; 
       <F label="Cellphone" error={errors.conductorPhone}><input className="field num" type="tel" value={f.conductorPhone} onChange={set('conductorPhone')} maxLength={20} {...inv('conductorPhone')} /></F>
       <F label="Email" error={errors.conductorEmail}><input className="field" type="email" value={f.conductorEmail} onChange={set('conductorEmail')} maxLength={120} {...inv('conductorEmail')} /></F>
       <h3 className="sm:col-span-2 font-display font-semibold mt-2">Contact person</h3>
-      <F label="Full name" error={errors.contactName} className="sm:col-span-2"><input className="field" value={f.contactName} onChange={set('contactName')} maxLength={80} {...inv('contactName')} /></F>
-      <F label="Cellphone" error={errors.contactPhone}><input className="field num" type="tel" value={f.contactPhone} onChange={set('contactPhone')} maxLength={20} {...inv('contactPhone')} /></F>
-      <F label="Email" error={errors.contactEmail}><input className="field" type="email" value={f.contactEmail} onChange={set('contactEmail')} maxLength={120} {...inv('contactEmail')} /></F>
+      <label className="sm:col-span-2 flex items-center gap-3 min-h-[44px]"><input type="checkbox" className="w-5 h-5 accent-red" checked={same} onChange={e => setSame(e.target.checked)} /> The conductor is the contact person</label>
+      {!same && (
+        <>
+          <F label="Full name" error={errors.contactName} className="sm:col-span-2"><input className="field" value={f.contactName} onChange={set('contactName')} maxLength={80} {...inv('contactName')} /></F>
+          <F label="Cellphone" error={errors.contactPhone}><input className="field num" type="tel" value={f.contactPhone} onChange={set('contactPhone')} maxLength={20} {...inv('contactPhone')} /></F>
+          <F label="Email" error={errors.contactEmail}><input className="field" type="email" value={f.contactEmail} onChange={set('contactEmail')} maxLength={120} {...inv('contactEmail')} /></F>
+        </>
+      )}
       <F label="Notes (optional)" className="sm:col-span-2"><textarea className="field" rows={3} value={f.notes} onChange={set('notes')} maxLength={1000} /></F>
     </FormDialog>
   );

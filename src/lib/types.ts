@@ -202,3 +202,10 @@ export const PROVINCES = [
 export const isPaid = (s: RegStatus) => s === 'verified';
 /** Where a choir is from, for lists: the province for South Africa, otherwise the country. */
 export const place = (r: { country?: string; province: string }) => (r.country && r.country !== DEFAULT_COUNTRY ? r.country : r.province || DEFAULT_COUNTRY);
+
+const norm = (v?: string) => (v || '').trim().toLowerCase().replace(/\s+/g, ' ');
+const digits = (v?: string) => (v || '').replace(/\D/g, '');
+/** True when the contact person is the conductor (same name, phone and email). */
+export const sameContact = (r: Pick<Registration, 'conductorName' | 'conductorPhone' | 'conductorEmail' | 'contactName' | 'contactPhone' | 'contactEmail'>) =>
+  norm(r.conductorName) === norm(r.contactName) && digits(r.conductorPhone) === digits(r.contactPhone) && norm(r.conductorEmail) === norm(r.contactEmail);
+

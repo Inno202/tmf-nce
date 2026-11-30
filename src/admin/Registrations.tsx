@@ -7,7 +7,7 @@ import { db, storage } from '../lib/firebase';
 import { useAuth } from '../lib/auth';
 import { fileSize, formatStamp, formatWhen, useLive } from '../lib/data';
 import { qCategories, qRegistrations } from '../lib/queries';
-import { COUNTRIES, DEFAULT_COUNTRY, isPaid, place, PROVINCES, STATUS_LABEL, type Category, type Registration, type RegStatus } from '../lib/types';
+import { COUNTRIES, DEFAULT_COUNTRY, isPaid, sameContact, place, PROVINCES, STATUS_LABEL, type Category, type Registration, type RegStatus } from '../lib/types';
 import { useContent, str, registrationOpen, closingMs, setRegistrationOpen } from '../content/store';
 import { STATUS_STYLE } from '../pages/Account';
 import { toast } from '../services/toast';
@@ -245,8 +245,10 @@ function RegistrationDialog({ reg, onClose }: { reg: Registration | null; onClos
     ['Category', reg.categoryName], ['Choristers', <span className="num">{reg.choristers}</span>], ['Country', reg.country || DEFAULT_COUNTRY], ['Province', reg.province || '—'], ['Town', reg.town],
     ['Organisation', reg.institution || '—'],
     ['Western piece', reg.westernPiece || '—'], ['African piece', reg.africanPiece || '—'],
-    ['Conductor', <>{reg.conductorName}<br /><a className="underline num" href={`tel:${reg.conductorPhone}`}>{reg.conductorPhone}</a><br /><a className="underline break-all" href={`mailto:${reg.conductorEmail}`}>{reg.conductorEmail}</a></>],
-    ['Contact', <>{reg.contactName}<br /><a className="underline num" href={`tel:${reg.contactPhone}`}>{reg.contactPhone}</a><br /><a className="underline break-all" href={`mailto:${reg.contactEmail}`}>{reg.contactEmail}</a></>],
+    // When the conductor is also the contact person, show them once.
+    ...(sameContact(reg)
+      ? [['Conductor and contact person', person(reg.conductorName, reg.conductorPhone, reg.conductorEmail)] as [string, React.ReactNode]]
+      : [['Conductor', person(reg.conductorName, reg.conductorPhone, reg.conductorEmail)], ['Contact person', person(reg.contactName, reg.contactPhone, reg.contactEmail)]] as [string, React.ReactNode][]),
     ['Registered', <span className="num">{formatStamp(reg.createdAt)}</span>], ['Last change', <span className="num">{formatStamp(reg.updatedAt)}</span>],
     ['Choir notes', reg.notes || '—'],
   ] : [];
@@ -359,4 +361,8 @@ function OpenCloseBar() {
       </button>
     </div>
   );
+}
+
+function person(name: string, phone: string, email: string) {
+  return <>{name}<br /><a className="underline num" href={`tel:${phone}`}>{phone}</a><br /><a className="underline break-all" href={`mailto:${email}`}>{email}</a></>;
 }
