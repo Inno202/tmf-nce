@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { HeroSlideshow } from '../components/HeroSlideshow';
 import { Photo } from '../components/Brand';
-import { useContent, str, list, imgs } from '../content/store';
+import { useContent, str, list, imgs, registrationOpen } from '../content/store';
 import { img, resolveImg } from '../content/photos';
 import { withStarterNews, withStarterPhotos } from '../content/useStarter';
 import { useLive, formatDate } from '../lib/data';
@@ -20,7 +20,7 @@ export default function Home() {
   const news = withStarterNews(useLive<NewsPost>(qPublishedNews(3), []), 3);
   const photos = withStarterPhotos(useLive<PhotoT>(qPhotos(6), []), 6);
   const sponsors = useLive<Sponsor>(qSponsors(), []);
-  const open = reg.open === true;
+  const open = registrationOpen(reg);
   const intro = str(c, 'introImage');
 
   return (

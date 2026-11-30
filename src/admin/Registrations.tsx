@@ -8,13 +8,14 @@ import { useAuth } from '../lib/auth';
 import { fileSize, formatStamp, formatWhen, useLive } from '../lib/data';
 import { qCategories, qRegistrations } from '../lib/queries';
 import { COUNTRIES, DEFAULT_COUNTRY, isPaid, place, PROVINCES, STATUS_LABEL, type Category, type Registration, type RegStatus } from '../lib/types';
-import { useContent, str } from '../content/store';
+import { useContent, str, registrationOpen, closingMs, setRegistrationOpen } from '../content/store';
 import { STATUS_STYLE } from '../pages/Account';
 import { toast } from '../services/toast';
 import { confirmAction } from '../services/confirm';
 import { useBackToClose } from '../components/useBackToClose';
 import { AdminTitle } from './AdminApp';
 import { BulkNotice } from './BulkNotice';
+import { Spinner } from '../components/Spinner';
 
 /** Payment filter: paid = verified; the rest split by what the team needs to do. */
 const PAYMENT = {
@@ -107,6 +108,7 @@ export default function Registrations() {
         </label>
         <button type="button" className="btn btn-outline" onClick={exportCsv} disabled={!shown.length}> Export to Excel</button>
       </AdminTitle>
+      <OpenCloseBar />
 
       {/* 1. Category: the main sorting. */}
       <div className="even-row fit" style={{ '--even-min': '8rem' } as React.CSSProperties} role="tablist" aria-label="Category">
@@ -318,3 +320,43 @@ function RegistrationDialog({ reg, onClose }: { reg: Registration | null; onClos
   );
 }
 
+/** Whether choirs can register right now, with one button to close or reopen registrations. */
+function OpenCloseBar() {
+  const reg = useContent('registration');
+  const { user } = useAuth();
+  const [busy, setBusy] = useState(false);
+  const open = registrationOpen(reg);
+  const auto = closingMs(reg);
+  const autoText = auto ? new Date(auto).toLocaleString('en-ZA', { timeZone: 'Africa/Johannesburg', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+  const passed = auto !== null && Date.now() >= auto;
+
+  const toggle = async () => {
+    if (!user) return;
+    const closing = open;
+    const ok = await confirmAction(closing
+      ? { title: 'Close registrations?', message: 'Choirs will no longer be able to register. Anyone who opens the registration page is told registrations are closed. Choirs already registered can still upload proof of payment.', confirmLabel: 'Close registrations', tone: 'danger' as const }
+      : { title: 'Open registrations?', message: passed ? `The automatic closing time (${autoText}) has passed. Clear or change it under Page content > Registration, or registrations stay closed.` : 'Choirs will be able to register again.', confirmLabel: 'Open registrations' });
+    if (!ok) return;
+    setBusy(true);
+    try {
+      await setRegistrationOpen(!closing, user.uid);
+      toast.success(closing ? 'Registrations are closed.' : 'Registrations are open.');
+    } catch (err) {
+      console.error(err);
+      toast.error((err as { code?: string }).code === 'permission-denied' ? 'The database refused the change. Make sure the latest database rules are published.' : 'Could not save. Check your connection.');
+    } finally { setBusy(false); }
+  };
+
+  return (
+    <div className={`mb-6 rounded-2xl px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${open ? 'bg-green/10' : 'bg-red/5'}`}>
+      <p className={open ? 'text-green-deep' : 'text-red-deep'}>
+        <span className="font-medium">Registrations are {open ? 'open' : 'closed'}.</span>{' '}
+        {open && auto ? <>They close automatically on <span className="num">{autoText}</span>.</> : null}
+        {!open && passed && reg.open === true ? <>The automatic closing time (<span className="num">{autoText}</span>) has passed.</> : null}
+      </p>
+      <button type="button" className={`btn btn-sm shrink-0 ${open ? 'btn-danger' : 'btn-dark'}`} onClick={toggle} disabled={busy}>
+        {busy ? <Spinner label="Saving" /> : null}{open ? 'Close registrations' : 'Open registrations'}
+      </button>
+    </div>
+  );
+}

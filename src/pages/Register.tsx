@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { useBackToClose } from '../components/useBackToClose';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { doc, serverTimestamp, setDoc } from 'firebase/firestore';
 import { db } from '../lib/firebase';
 import { PageHero } from '../components/PageHero';
-import { useContent, str } from '../content/store';
+import { useContent, str, registrationOpen } from '../content/store';
 import { useAuth } from '../lib/auth';
 import { fileSize, newReference, useLive } from '../lib/data';
 import { qCategories, qPublishedSheets } from '../lib/queries';
@@ -31,7 +32,14 @@ export default function Register() {
   useTitle('Choir registration');
   const reg = useContent('registration');
   const { user, loading } = useAuth();
-  const open = reg.open === true;
+  // Re-checked every half minute, so a page left open closes on time.
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => { const t = window.setInterval(() => setNow(Date.now()), 30000); return () => window.clearInterval(t); }, []);
+  const open = registrationOpen(reg, now);
+  // Anyone who arrives (or tries to submit) after closing is told so in a dialog.
+  const [closedNotice, setClosedNotice] = useState(false);
+  const [shown, setShown] = useState(false);
+  useEffect(() => { if (!open && !shown) { setClosedNotice(true); setShown(true); } }, [open, shown]);
 
   return (
     <>
@@ -65,11 +73,38 @@ export default function Register() {
               </div>
             </div>
           ) : (
-            <RegistrationForm season={Number(str(reg, 'season')) || new Date().getFullYear()} />
+            <RegistrationForm season={Number(str(reg, 'season')) || new Date().getFullYear()} stillOpen={() => registrationOpen(reg)} onClosed={() => setClosedNotice(true)} />
           )}
         </div>
       </section>
+      <ClosedDialog open={closedNotice} onClose={() => setClosedNotice(false)} text={str(reg, 'closedText')} signedIn={!!user} />
     </>
+  );
+}
+
+function ClosedDialog({ open, onClose, text, signedIn }: { open: boolean; onClose: () => void; text: string; signedIn: boolean }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useBackToClose(open, onClose);
+  useEffect(() => {
+    const d = ref.current;
+    if (!d) return;
+    if (open && !d.open) { d.showModal(); d.querySelector<HTMLElement>('[data-autofocus]')?.focus(); }
+    if (!open && d.open) d.close();
+  }, [open]);
+  return (
+    <dialog ref={ref} className="confirm-dialog" onCancel={e => { e.preventDefault(); onClose(); }} aria-labelledby="closed-title">
+      {open && (
+        <div className="p-6 sm:p-8">
+          <h2 id="closed-title" className="h3">Registrations are closed</h2>
+          <RichText text={text || 'Registrations for this season are closed.'} className="prose-tmf mt-3 text-ink-soft" />
+          <p className="mt-3 text-ink-soft">For questions, contact us at <a className="underline" href="mailto:info@tmfnce.co.za">info@tmfnce.co.za</a>.</p>
+          <div className="mt-6 even-cols">
+            {signedIn ? <Link to="/account" className="btn btn-outline" onClick={onClose}>My registrations</Link> : <Link to="/contact" className="btn btn-outline" onClick={onClose}>Contact us</Link>}
+            <button type="button" className="btn btn-primary" onClick={onClose} data-autofocus>OK</button>
+          </div>
+        </div>
+      )}
+    </dialog>
   );
 }
 
@@ -82,7 +117,7 @@ function Fact({ label, children }: { label: string; children: React.ReactNode })
   );
 }
 
-function RegistrationForm({ season }: { season: number }) {
+function RegistrationForm({ season, stillOpen, onClosed }: { season: number; stillOpen: () => boolean; onClosed: () => void }) {
   const { user, profile } = useAuth();
   const navigate = useNavigate();
   const cats = useLive<Category>(qCategories(), []);
@@ -132,6 +167,7 @@ function RegistrationForm({ season }: { season: number }) {
       return;
     }
     if (!user || !category) return;
+    if (!stillOpen()) { onClosed(); return; }
     setBusy(true);
     const t = (s: string, n: number) => s.trim().slice(0, n);
     const data = {

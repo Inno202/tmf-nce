@@ -49,6 +49,13 @@ service cloud.firestore {
       allow write: if isEditor()
         && page in ['site', 'home', 'about', 'rules', 'registration', 'music', 'contact', 'legal']
         && request.resource.data.updatedBy == request.auth.uid;
+      // Registration staff may open or close registrations, and nothing else.
+      allow create, update: if isRegistrar() && page == 'registration'
+        && request.resource.data.open is bool
+        && request.resource.data.updatedBy == request.auth.uid
+        && (resource == null
+          ? request.resource.data.keys().hasOnly(['open', 'updatedAt', 'updatedBy'])
+          : changed().hasOnly(['open', 'updatedAt', 'updatedBy']));
     }
 
     match /news/{id} {
@@ -111,9 +118,12 @@ service cloud.firestore {
     }
 
     // ---------- registrations ----------
+    // Open when switched on and the automatic closing time (if set) has not passed.
     function regOpen() {
-      return !exists(/databases/$(database)/documents/content/registration)
-        || get(/databases/$(database)/documents/content/registration).data.get('open', true) == true;
+      let path = /databases/$(database)/documents/content/registration;
+      return !exists(path)
+        || (get(path).data.get('open', true) == true
+          && (get(path).data.get('closesAtMs', null) == null || request.time < timestamp.value(get(path).data.closesAtMs)));
     }
     function categoryOk(d) {
       let c = get(/databases/$(database)/documents/categories/$(d.categoryId));

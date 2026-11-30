@@ -24,7 +24,7 @@ export function clean(id: PageId, saved: Record<string, unknown> | undefined): P
         for (const sub of f.item || []) item[sub.key] = typeof (x as Record<string, unknown>)[sub.key] === 'string' ? (x as Record<string, string>)[sub.key] : '';
         return item;
       });
-    } else if (typeof v === 'string' && ['text', 'textarea', 'image'].includes(f.type)) out[f.key] = v;
+    } else if (typeof v === 'string' && ['text', 'textarea', 'image', 'datetime'].includes(f.type)) out[f.key] = v;
   }
   return out;
 }
@@ -54,7 +54,28 @@ export function useContent<T extends PageContent = PageContent>(id: PageId): T {
 }
 
 export async function saveContent(id: PageId, value: PageContent, uid: string) {
-  await setDoc(doc(db, 'content', id), { ...value, updatedAt: serverTimestamp(), updatedBy: uid });
+  // The database rules read the automatic closing time as a number.
+  const extra = id === 'registration' ? { closesAtMs: closingMs(value) } : {};
+  await setDoc(doc(db, 'content', id), { ...value, ...extra, updatedAt: serverTimestamp(), updatedBy: uid });
+}
+
+/** Opens or closes registrations (registration staff and editors). */
+export async function setRegistrationOpen(open: boolean, uid: string) {
+  await setDoc(doc(db, 'content', 'registration'), { open, updatedAt: serverTimestamp(), updatedBy: uid }, { merge: true });
+}
+
+/** The automatic closing time as milliseconds, or null when none is set. Times are South African (UTC+2). */
+export function closingMs(c: PageContent): number | null {
+  const v = typeof c.closesAt === 'string' ? c.closesAt.trim() : '';
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(v)) return null;
+  const ms = Date.parse(`${v}:00+02:00`);
+  return Number.isNaN(ms) ? null : ms;
+}
+
+/** Registrations are open when switched on and the automatic closing time (if any) has not passed. */
+export function registrationOpen(c: PageContent, now = Date.now()): boolean {
+  const ms = closingMs(c);
+  return c.open === true && (ms === null || now < ms);
 }
 
 export const str = (c: PageContent, k: string) => (typeof c[k] === 'string' ? (c[k] as string) : '');

@@ -188,6 +188,22 @@ describe('messages', () => {
   });
 });
 
+describe('opening and closing registrations', () => {
+  it('registration staff can open or close registrations but change nothing else', async () => {
+    const r = doc(as('registrar').firestore(), 'content/registration');
+    await assertSucceeds(setDoc(r, { open: false, updatedAt: serverTimestamp(), updatedBy: 'registrar' }, { merge: true }));
+    await assertFails(setDoc(r, { open: true, fee: 'R5', updatedAt: serverTimestamp(), updatedBy: 'registrar' }, { merge: true }));
+    await assertFails(setDoc(doc(as('registrar').firestore(), 'content/home'), { open: true, updatedAt: serverTimestamp(), updatedBy: 'registrar' }, { merge: true }));
+    await assertFails(setDoc(doc(as('alice').firestore(), 'content/registration'), { open: true, updatedAt: serverTimestamp(), updatedBy: 'alice' }, { merge: true }));
+  });
+  it('no new registrations after the automatic closing time', async () => {
+    await env.withSecurityRulesDisabled(ctx => setDoc(doc(ctx.firestore(), 'content/registration'), { open: true, season: '2026', closesAtMs: Date.now() - 60000 }));
+    await assertFails(setDoc(doc(as('alice').firestore(), `registrations/${REG_ID}`), regData('alice')));
+    await env.withSecurityRulesDisabled(ctx => setDoc(doc(ctx.firestore(), 'content/registration'), { open: true, season: '2026', closesAtMs: Date.now() + 3600000 }));
+    await assertSucceeds(setDoc(doc(as('alice').firestore(), `registrations/${REG_ID}`), regData('alice')));
+  });
+});
+
 describe('notices to many choirs', () => {
   const n = (by: string, text = 'Final date for proof of payment: 15 August 2026.') => ({ text, at: '2026-11-30T09:40:00.000Z', by });
   it('registration staff can add a notice; choirs and editors cannot', async () => {

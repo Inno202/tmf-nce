@@ -6,7 +6,7 @@
  * Long text: a blank line starts a new paragraph; lines starting "- " become a list.
  */
 
-export type FieldType = 'text' | 'textarea' | 'image' | 'images' | 'boolean' | 'list';
+export type FieldType = 'text' | 'textarea' | 'image' | 'images' | 'boolean' | 'list' | 'datetime';
 
 export interface Field {
   key: string;
@@ -110,7 +110,8 @@ export const SCHEMAS: PageSchema[] = [
   {
     id: 'registration', title: 'Registration',
     fields: [
-      { key: 'open', label: 'Registrations are open', type: 'boolean' },
+      { key: 'open', label: 'Registrations are open', type: 'boolean', help: 'Also under Registered choirs: Close registrations.' },
+      { key: 'closesAt', label: 'Close automatically at (South African time)', type: 'datetime', help: 'Registrations close by themselves at this date and time. Leave empty to close them only with the button.' },
       { key: 'season', label: 'Season (year)', type: 'text', max: 4, help: 'Registrations are filed under this year.' },
       { key: 'closes', label: 'Closing date (shown to choirs)', type: 'text', max: 60 },
       { key: 'fee', label: 'Registration fee (shown to choirs)', type: 'text', max: 40 },
@@ -253,6 +254,7 @@ export const DEFAULTS: Record<PageId, PageContent> = {
   registration: {
     open: true,
     season: '2026',
+    closesAt: '',
     closes: '31 July 2026 at midnight',
     fee: 'R1,000',
     intro: "We’re excited to welcome choirs from across the nation and beyond to be part of the Tiro Mpane Foundation National Choral Eisteddfod. This is your opportunity to showcase your choir’s talent, compete on a prestigious stage, and be part of a musical legacy that inspires generations.\n\nComplete the registration form below to secure your place in the upcoming Eisteddfod. We can’t wait to hear your voices rise!",

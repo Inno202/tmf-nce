@@ -4,7 +4,7 @@ import { useAuth } from '../lib/auth';
 import { canEdit, canRegistrar, type Message, type Registration, type RegStatus } from '../lib/types';
 import { useLive } from '../lib/data';
 import { qMessages, qRegistrations } from '../lib/queries';
-import { useContent, str } from '../content/store';
+import { useContent, str, registrationOpen } from '../content/store';
 import { AdminTitle } from './AdminApp';
 
 export default function Overview() {
@@ -16,7 +16,7 @@ export default function Overview() {
   return (
     <>
       <AdminTitle title={`Hello, ${(profile?.name || '').split(' ')[0] || 'there'}`} />
-      {canRegistrar(role) && <RegistrarStats season={season} open={reg.open === true} />}
+      {canRegistrar(role) && <RegistrarStats season={season} open={registrationOpen(reg)} />}
       {canEdit(role) && (
         <section className="mt-10">
           <h2 className="h3">Update the website</h2>
