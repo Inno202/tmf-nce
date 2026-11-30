@@ -28,6 +28,7 @@ export default function Home() {
       <HeroSlideshow images={imgs(c, 'heroImages')}>
         <div className="max-w-3xl hero-rise">
           <h1 className="statement text-[2.5rem] leading-[1.08] sm:text-6xl lg:text-7xl"><AccentTitle text={str(c, 'heroTitle')} /></h1>
+          {str(c, 'heroText') && <p className="mt-5 text-lg sm:text-xl text-white/85 max-w-xl">{str(c, 'heroText')}</p>}
           <div className="mt-9 flex flex-col sm:flex-row gap-3">
             <Link to="/register" className="btn btn-primary">{open ? 'Register your choir' : 'Registration'} <ArrowRight size={18} className="btn-arrow" aria-hidden="true" /></Link>
             <Link to="/prescribed-music" className="btn btn-ghost-light">Prescribed music</Link>
