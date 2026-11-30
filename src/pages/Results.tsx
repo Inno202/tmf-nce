@@ -1,30 +1,53 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Search } from 'lucide-react';
 import { PageHero } from '../components/PageHero';
 import { useLive } from '../lib/data';
-import { qPublishedResults } from '../lib/queries';
-import type { ResultTable } from '../lib/types';
+import { qCategories, qPublishedResults } from '../lib/queries';
+import type { Category, ResultTable } from '../lib/types';
 import { withStarterResults } from '../content/useStarter';
-import { pct, placeName, rank, STAGE_LABEL, tableOrder } from '../lib/results';
+import { pct, placeName, rank, STAGE_LABEL } from '../lib/results';
 import { Eyebrow } from '../lib/text';
 import { useTitle } from '../lib/useTitle';
 
 export default function Results() {
   useTitle('Results');
   const live = withStarterResults(useLive<ResultTable>(qPublishedResults(), []));
+  const cats = useLive<Category>(qCategories(), []);
   const seasons = useMemo(() => [...new Set(live.data.map(t => t.season))].sort((a, b) => b - a), [live.data]);
   const [seasonPick, setSeason] = useState<number | null>(null);
   const season = seasonPick ?? seasons[0];
   const inSeason = useMemo(() => live.data.filter(t => t.season === season), [live.data, season]);
-  const categories = useMemo(() => [...new Set(inSeason.map(t => t.category))], [inSeason]);
-  const [catPick, setCat] = useState<string>('all');
-  const cat = catPick !== 'all' && categories.includes(catPick) ? catPick : 'all';
-  const tables = inSeason.filter(t => cat === 'all' || t.category === cat).sort((a, b) => a.category.localeCompare(b.category) || tableOrder(a, b));
+
+  // Categories in the order set in admin, then any others (e.g. older categories).
+  const categories = useMemo(() => {
+    const present = [...new Set(inSeason.map(t => t.category))];
+    const ordered = cats.data.map(c => c.name).filter(n => present.includes(n));
+    return [...ordered, ...present.filter(n => !ordered.includes(n)).sort()];
+  }, [inSeason, cats.data]);
+  const [catPick, setCat] = useState<string | null>(null);
+  const cat = catPick && categories.includes(catPick) ? catPick : categories[0];
+
+  // Rounds of the category in the order they happen; the latest opens first.
+  const rounds = useMemo(() => inSeason.filter(t => t.category === cat).sort(roundOrder), [inSeason, cat]);
+  const [roundPick, setRound] = useState<string | null>(null);
+  const table = rounds.find(t => t.id === roundPick) || rounds[rounds.length - 1];
+
+  const [q, setQ] = useState('');
+  const needle = q.trim().toLowerCase();
+  const matches = useMemo(() => {
+    if (needle.length < 2) return [];
+    return [...inSeason].sort(roundOrder).flatMap(t => rank(t.rows.filter(r => r.choir.trim()))
+      .filter(r => r.choir.toLowerCase().includes(needle))
+      .map(r => ({ t, r })));
+  }, [inSeason, needle]);
+
+  const open = (t: ResultTable) => { setCat(t.category); setRound(t.id); setQ(''); window.scrollTo({ top: document.getElementById('results-top')?.offsetTop ?? 0, behavior: 'smooth' }); };
 
   return (
     <>
       <PageHero title="Results" image="photos/stage-eswatini.webp" />
-      <section className="section container-page">
+      <section id="results-top" className="section container-page scroll-mt-24">
         {live.loading && <div className="skeleton h-96" />}
         {!live.loading && live.data.length === 0 && (
           <div className="panel text-center py-14">
@@ -34,26 +57,63 @@ export default function Results() {
         )}
         {!live.loading && live.data.length > 0 && (
           <>
-            <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-              {categories.length > 1 && (
-                <div className="even-row fit lg:flex-1" role="group" aria-label="Category">
-                  {['all', ...categories].map(c => (
-                    <button key={c} type="button" aria-pressed={cat === c} onClick={() => setCat(c)} className={`btn btn-sm ${cat === c ? 'btn-dark' : 'btn-outline'}`}>{c === 'all' ? 'All' : c}</button>
-                  ))}
-                </div>
-              )}
+            <div className="flex flex-col sm:flex-row gap-3">
+              <label className="relative flex-grow">
+                <span className="sr-only">Find a choir</span>
+                <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-ink-soft pointer-events-none" aria-hidden="true" />
+                <input type="search" className="field !pl-11" placeholder="Find your choir" value={q} onChange={e => setQ(e.target.value)} />
+              </label>
               {seasons.length > 1 && (
-                <label className="shrink-0 lg:ml-auto">
+                <label className="shrink-0">
                   <span className="sr-only">Season</span>
-                  <select className="field !min-h-[44px] !py-2 num" value={season} onChange={e => { setSeason(Number(e.target.value)); setCat('all'); }}>
+                  <select className="field num" value={season} onChange={e => { setSeason(Number(e.target.value)); setCat(null); setRound(null); }}>
                     {seasons.map(y => <option key={y} value={y}>{y} season</option>)}
                   </select>
                 </label>
               )}
             </div>
-            <div className="mt-10 space-y-6">
-              {tables.map(t => <ResultPanel key={t.id} table={t} />)}
-            </div>
+
+            {needle.length >= 2 ? (
+              <div className="mt-8" aria-live="polite">
+                <p className="text-ink-soft"><span className="num">{matches.length}</span> {matches.length === 1 ? 'result' : 'results'} for “{q.trim()}” in the <span className="num">{season}</span> season</p>
+                <ul className="mt-4 grid gap-3 grid-cols-[minmax(0,1fr)]">
+                  {matches.map(({ t, r }, i) => (
+                    <li key={i}>
+                      <button type="button" onClick={() => open(t)} className="panel !p-5 w-full text-left flex items-center gap-4 hover:ring-2 hover:ring-ink/10 transition">
+                        <span className="num font-display font-semibold text-3xl w-12 shrink-0 text-center">{r.rank}</span>
+                        <span className="min-w-0 flex-grow">
+                          <span className="font-medium text-lg block break-words">{r.choir}</span>
+                          <span className="text-sm text-ink-soft block">{t.category} · {roundName(t)}{t.stage === 'league' && t.qualify > 0 && r.rank <= t.qualify ? ' · Qualified' : ''}{t.stage !== 'league' && placeName(t.stage, r.rank) ? ` · ${placeName(t.stage, r.rank)}` : ''}</span>
+                        </span>
+                        {r.total !== null && <span className="num font-medium shrink-0">{pct(r.total)}</span>}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+                {matches.length === 0 && <p className="panel mt-4 text-center text-ink-soft py-10">No choir by that name in the published results.</p>}
+              </div>
+            ) : (
+              <>
+                {categories.length > 1 && (
+                  <div className="mt-6 even-row fit" role="group" aria-label="Category">
+                    {categories.map(c => (
+                      <button key={c} type="button" aria-pressed={cat === c} onClick={() => { setCat(c); setRound(null); }} className={`btn btn-sm ${cat === c ? 'btn-dark' : 'btn-outline'}`}>{c}</button>
+                    ))}
+                  </div>
+                )}
+                {rounds.length > 1 && (
+                  <div className="mt-4 flex gap-1 p-1 rounded-full bg-sand overflow-x-auto" role="tablist" aria-label="Round">
+                    {rounds.map(t => (
+                      <button key={t.id} type="button" role="tab" aria-selected={table?.id === t.id} onClick={() => setRound(t.id)}
+                        className={`min-h-[44px] px-4 rounded-full text-sm font-medium whitespace-nowrap flex-1 transition-colors ${table?.id === t.id ? 'bg-white text-ink shadow-sm' : 'text-ink-soft hover:text-ink'}`}>
+                        {roundName(t)}
+                      </button>
+                    ))}
+                  </div>
+                )}
+                <div className="mt-6">{table && <ResultPanel key={table.id} table={table} />}</div>
+              </>
+            )}
           </>
         )}
         <p className="mt-10 text-sm text-ink-soft max-w-3xl">Scores are percentages. A choir's score is the average of its African and Western pieces. The decision of the assessors is final, as set out in the <Link to="/rules" className="underline">rules</Link>.</p>
@@ -61,6 +121,11 @@ export default function Results() {
     </>
   );
 }
+
+/** Rounds in the order they happen: regional rounds, the league, then the finals. */
+const roundOrder = (a: ResultTable, b: ResultTable) =>
+  ['regional', 'league', 'finals'].indexOf(a.stage) - ['regional', 'league', 'finals'].indexOf(b.stage) || a.label.localeCompare(b.label);
+const roundName = (t: ResultTable) => (t.stage === 'regional' && t.label ? t.label : STAGE_LABEL[t.stage]);
 
 function ResultPanel({ table }: { table: ResultTable }) {
   const rows = rank(table.rows.filter(r => r.choir.trim()));
