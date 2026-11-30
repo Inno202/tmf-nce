@@ -36,10 +36,10 @@ export function Countdown({ to, title, place }: { to: number; title: string; pla
 /** Shown on each day of the finals instead of the countdown. */
 export function GameDay({ season, day, of }: { season: number; day: number; of: number }) {
   return (
-    <section className="relative overflow-hidden rounded-3xl bg-ink text-white p-6 sm:p-10 text-center" aria-label="Game day">
+    <section className="relative overflow-hidden rounded-3xl bg-ink text-white px-4 py-7 sm:p-10 text-center" aria-label="Game day">
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgb(225_17_29/0.45),transparent_65%)]" aria-hidden="true" />
       <div className="relative">
-        <p className="eyebrow eyebrow-light mx-auto mb-4 w-fit">The {season} National Finals</p>
+        <p className="eyebrow eyebrow-light eyebrow-center mb-4 whitespace-nowrap" style={{ fontSize: 'clamp(0.625rem, 2.9vw, 0.75rem)', letterSpacing: 'clamp(0.1em, 0.6vw, 0.2em)' }}>The TMF-NCE {season} National Finals</p>
         <h2 className="game-day text-[4.5rem] sm:text-[7rem] leading-[1.05]">Game Day</h2>
         {of > 1 && <p className="mt-2 text-xs sm:text-sm font-medium uppercase tracking-[0.2em] text-white/60 num">Day {day} of {of}</p>}
         <p className="statement mt-5 text-white/90 whitespace-nowrap text-[clamp(0.8rem,3.7vw,1.375rem)]">Good luck to every choir taking the stage.</p>
