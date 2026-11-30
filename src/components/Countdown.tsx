@@ -41,7 +41,7 @@ export function GameDay({ season, day, of }: { season: number; day: number; of: 
       <div className="relative">
         <p className="eyebrow eyebrow-light mx-auto mb-4 w-fit">The {season} National Finals</p>
         <h2 className="game-day text-[4.5rem] sm:text-[7rem] leading-[1.05]">Game Day</h2>
-        {of > 1 && <p className="mt-4 font-display font-semibold text-xl num tracking-wide">Day {day} of {of}</p>}
+        {of > 1 && <p className="mt-2 text-xs sm:text-sm font-medium uppercase tracking-[0.2em] text-white/60 num">Day {day} of {of}</p>}
         <p className="statement mt-5 text-white/90 whitespace-nowrap text-[clamp(0.8rem,3.7vw,1.375rem)]">Good luck to every choir taking the stage.</p>
       </div>
     </section>
