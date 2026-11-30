@@ -39,5 +39,11 @@ export function withStarterEvents(live: Live<EventItem>): Live<EventItem> {
 }
 
 export function withStarterResults(live: Live<ResultTable>): Live<ResultTable> {
-  return useMemo(() => (live.loading || live.data.length ? live : { data: [...SAMPLE_RESULTS, ...STARTER_RESULTS], loading: false, error: null }), [live]);
+  return useMemo(() => {
+    if (live.loading) return live;
+    const real = live.data.length ? live.data : STARTER_RESULTS;
+    // Sample results fill any season with no real results yet, so the page can be previewed.
+    const seasons = new Set(real.map(t => t.season));
+    return { data: [...SAMPLE_RESULTS.filter(t => !seasons.has(t.season)), ...real], loading: false, error: null };
+  }, [live]);
 }
