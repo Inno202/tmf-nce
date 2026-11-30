@@ -23,7 +23,9 @@ export default function Results() {
   const categories = useMemo(() => {
     const present = [...new Set(inSeason.map(t => t.category))];
     const ordered = cats.data.map(c => c.name).filter(n => present.includes(n));
-    return [...ordered, ...present.filter(n => !ordered.includes(n)).sort()];
+    const usual = ['Tertiary', 'Advanced', 'Premier', 'Interdenominational', 'Great Champions'];
+    const rest = present.filter(n => !ordered.includes(n)).sort((x, y) => (usual.indexOf(x) + 1 || 99) - (usual.indexOf(y) + 1 || 99) || x.localeCompare(y));
+    return [...ordered, ...rest];
   }, [inSeason, cats.data]);
   const [catPick, setCat] = useState<string | null>(null);
   const cat = catPick && categories.includes(catPick) ? catPick : categories[0];
@@ -54,6 +56,9 @@ export default function Results() {
             <p className="h3">Results will be published here</p>
             <p className="text-ink-soft mt-2">League standings and winners appear after each round of the Eisteddfod.</p>
           </div>
+        )}
+        {!live.loading && live.data.some(t => t.id.startsWith('sample-')) && (
+          <p className="mb-8 rounded-2xl bg-gold/15 text-gold-deep px-5 py-4"><span className="font-medium">Sample results.</span> These choirs and scores are made up, to show how results will look. They disappear as soon as TMF publishes real results.</p>
         )}
         {!live.loading && live.data.length > 0 && (
           <>
@@ -125,7 +130,7 @@ export default function Results() {
 /** Rounds in the order they happen: regional rounds, the league, then the finals. */
 const roundOrder = (a: ResultTable, b: ResultTable) =>
   ['regional', 'league', 'finals'].indexOf(a.stage) - ['regional', 'league', 'finals'].indexOf(b.stage) || a.label.localeCompare(b.label);
-const roundName = (t: ResultTable) => (t.stage === 'regional' && t.label ? t.label : STAGE_LABEL[t.stage]);
+const roundName = (t: ResultTable) => (t.stage === 'regional' && t.label ? t.label.split(':')[0] : STAGE_LABEL[t.stage]);
 
 function ResultPanel({ table }: { table: ResultTable }) {
   const rows = rank(table.rows.filter(r => r.choir.trim()));

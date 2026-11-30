@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import type { Live } from '../lib/data';
 import type { EventItem, NewsPost, Photo, ResultTable } from '../lib/types';
 import { STARTER_EVENTS, STARTER_NEWS, STARTER_PHOTOS, STARTER_RESULTS } from './starter';
+import { SAMPLE_RESULTS } from './sampleResults';
 
 /**
  * Until news and photos are added in the admin area (or when the database cannot be reached),
@@ -38,5 +39,5 @@ export function withStarterEvents(live: Live<EventItem>): Live<EventItem> {
 }
 
 export function withStarterResults(live: Live<ResultTable>): Live<ResultTable> {
-  return useMemo(() => (live.loading || live.data.length ? live : { data: STARTER_RESULTS, loading: false, error: null }), [live]);
+  return useMemo(() => (live.loading || live.data.length ? live : { data: [...SAMPLE_RESULTS, ...STARTER_RESULTS], loading: false, error: null }), [live]);
 }
