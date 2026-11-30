@@ -12,11 +12,6 @@ import { SAMPLE_SONGS } from '../content/sampleSheets';
 
 export const GENERAL = '_all';
 
-const TYPE_STYLE: Record<string, string> = {
-  African: 'bg-gold/20 text-gold-deep',
-  Western: 'bg-indigo/10 text-indigo',
-  Other: 'bg-sand text-ink-soft',
-};
 
 export default function SongList() {
   useTitle('Prescribed music');
@@ -118,9 +113,22 @@ export default function SongList() {
                 <h2 id={`cat-${g.cat.id}`} className="h3-lg">{g.cat.name}</h2>
                 <span className="num text-sm text-ink-soft">{activeYear} season</span>
               </div>
-              <ul className="mt-5 divide-y divide-line">
-                {g.items.map(s => <SheetRow key={s.id} sheet={s} />)}
-              </ul>
+              {/* Pieces are grouped under African and Western headings instead of a tag on each line. */}
+              {(['African', 'Western', 'Other'] as const).map(type => {
+                const items = g.items.filter(x => (x.type || 'Other') === type);
+                if (!items.length) return null;
+                return (
+                  <div key={type} className="mt-6 first-of-type:mt-5">
+                    <h3 className="flex items-baseline gap-2 border-b-2 border-ink pb-2 font-display font-semibold text-[0.9375rem]">
+                      {type === 'Other' ? 'Other music and documents' : `${type} pieces`}
+                      <span className="num font-sans font-normal text-sm text-ink-soft">{items.length}</span>
+                    </h3>
+                    <ul className="divide-y divide-line">
+                      {items.map(s => <SheetRow key={s.id} sheet={s} />)}
+                    </ul>
+                  </div>
+                );
+              })}
             </section>
           ))}
         </div>
@@ -138,8 +146,7 @@ function SheetRow({ sheet }: { sheet: Sheet }) {
         <div className="min-w-0">
           <p className="font-medium text-lg leading-snug break-words">{sheet.title}</p>
           <p className="text-sm text-ink-soft mt-0.5">
-            <span className={`chip mr-2 ${TYPE_STYLE[sheet.type] || TYPE_STYLE.Other}`}>{sheet.type}</span>
-            {credit && <span className="mr-2">{credit}</span>}
+            {credit && <>{credit} · </>}
             {sheet.url ? <span className="num">PDF, {fileSize(sheet.size)}</span> : <span>Sheet music to follow</span>}
           </p>
         </div>
