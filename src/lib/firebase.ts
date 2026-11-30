@@ -36,6 +36,9 @@ export const auth = initializeAuth(app, {
 });
 
 export const storage = getStorage(app);
+// Give up after 40 seconds instead of retrying for minutes, so a problem is reported.
+storage.maxUploadRetryTime = 40000;
+storage.maxOperationRetryTime = 40000;
 
 if (USE_EMULATORS) {
   connectFirestoreEmulator(db, '127.0.0.1', 8080);

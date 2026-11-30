@@ -69,7 +69,8 @@ export function storageMessage(err: unknown): string {
   if (code.includes('unauthorized')) return 'Upload refused. Check the file type and size, and that you are signed in.';
   if (code.includes('quota') || code.includes('bucket-not-found') || code.includes('project-not-found')) return 'File storage is not switched on for this site yet. Ask the administrator (see README, "File storage").';
   if (code.includes('canceled')) return 'Upload cancelled.';
-  if (code.includes('retry-limit') || code.includes('network')) return 'The connection dropped during the upload. Try again.';
+  if (code.includes('retry-limit')) return 'The upload got no answer from file storage. Check your connection; if it keeps happening, file storage may not be switched on in Firebase (see README, "File storage").';
+  if (code.includes('network')) return 'The connection dropped during the upload. Try again.';
   return 'The upload did not finish. Please try again.';
 }
 

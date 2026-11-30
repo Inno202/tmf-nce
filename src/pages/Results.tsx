@@ -32,8 +32,10 @@ export default function Results() {
 
   // Rounds of the category in the order they happen; the latest opens first.
   const rounds = useMemo(() => inSeason.filter(t => t.category === cat).sort(roundOrder), [inSeason, cat]);
+  // The chosen round is remembered by name (e.g. "League standings", "Cluster 2"), so it
+  // stays selected when switching to another category that has the same round.
   const [roundPick, setRound] = useState<string | null>(null);
-  const table = rounds.find(t => t.id === roundPick) || rounds[rounds.length - 1];
+  const table = rounds.find(t => roundName(t) === roundPick) || rounds[rounds.length - 1];
 
   const [q, setQ] = useState('');
   const needle = q.trim().toLowerCase();
@@ -44,7 +46,7 @@ export default function Results() {
       .map(r => ({ t, r })));
   }, [inSeason, needle]);
 
-  const open = (t: ResultTable) => { setCat(t.category); setRound(t.id); setQ(''); window.scrollTo({ top: document.getElementById('results-top')?.offsetTop ?? 0, behavior: 'smooth' }); };
+  const open = (t: ResultTable) => { setCat(t.category); setRound(roundName(t)); setQ(''); window.scrollTo({ top: document.getElementById('results-top')?.offsetTop ?? 0, behavior: 'smooth' }); };
 
   return (
     <>
@@ -102,14 +104,14 @@ export default function Results() {
                 {categories.length > 1 && (
                   <div className="mt-6 even-row fit" role="group" aria-label="Category">
                     {categories.map(c => (
-                      <button key={c} type="button" aria-pressed={cat === c} onClick={() => { setCat(c); setRound(null); }} className={`btn btn-sm ${cat === c ? 'btn-dark' : 'btn-outline'}`}>{c}</button>
+                      <button key={c} type="button" aria-pressed={cat === c} onClick={() => setCat(c)} className={`btn btn-sm ${cat === c ? 'btn-dark' : 'btn-outline'}`}>{c}</button>
                     ))}
                   </div>
                 )}
                 {rounds.length > 1 && (
                   <div className="mt-4 flex gap-1 p-1 rounded-full bg-sand overflow-x-auto" role="tablist" aria-label="Round">
                     {rounds.map(t => (
-                      <button key={t.id} type="button" role="tab" aria-selected={table?.id === t.id} onClick={() => setRound(t.id)}
+                      <button key={t.id} type="button" role="tab" aria-selected={table?.id === t.id} onClick={() => setRound(roundName(t))}
                         className={`min-h-[44px] px-4 rounded-full text-sm font-medium whitespace-nowrap flex-1 transition-colors ${table?.id === t.id ? 'bg-white text-ink shadow-sm' : 'text-ink-soft hover:text-ink'}`}>
                         {roundName(t)}
                       </button>
