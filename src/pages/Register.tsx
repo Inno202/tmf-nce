@@ -1,5 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
-import { useBackToClose } from '../components/useBackToClose';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { doc, serverTimestamp, setDoc } from 'firebase/firestore';
@@ -36,10 +35,6 @@ export default function Register() {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => { const t = window.setInterval(() => setNow(Date.now()), 30000); return () => window.clearInterval(t); }, []);
   const open = registrationOpen(reg, now);
-  // Anyone who arrives (or tries to submit) after closing is told so in a dialog.
-  const [closedNotice, setClosedNotice] = useState(false);
-  const [shown, setShown] = useState(false);
-  useEffect(() => { if (!open && !shown) { setClosedNotice(true); setShown(true); } }, [open, shown]);
 
   return (
     <>
@@ -73,38 +68,11 @@ export default function Register() {
               </div>
             </div>
           ) : (
-            <RegistrationForm season={Number(str(reg, 'season')) || new Date().getFullYear()} stillOpen={() => registrationOpen(reg)} onClosed={() => setClosedNotice(true)} />
+            <RegistrationForm season={Number(str(reg, 'season')) || new Date().getFullYear()} stillOpen={() => registrationOpen(reg)} onClosed={() => { setNow(Date.now()); window.scrollTo({ top: 0, behavior: 'smooth' }); toast.error('Registrations have closed.'); }} />
           )}
         </div>
       </section>
-      <ClosedDialog open={closedNotice} onClose={() => setClosedNotice(false)} text={str(reg, 'closedText')} signedIn={!!user} />
     </>
-  );
-}
-
-function ClosedDialog({ open, onClose, text, signedIn }: { open: boolean; onClose: () => void; text: string; signedIn: boolean }) {
-  const ref = useRef<HTMLDialogElement>(null);
-  useBackToClose(open, onClose);
-  useEffect(() => {
-    const d = ref.current;
-    if (!d) return;
-    if (open && !d.open) { d.showModal(); d.querySelector<HTMLElement>('[data-autofocus]')?.focus(); }
-    if (!open && d.open) d.close();
-  }, [open]);
-  return (
-    <dialog ref={ref} className="confirm-dialog" onCancel={e => { e.preventDefault(); onClose(); }} aria-labelledby="closed-title">
-      {open && (
-        <div className="p-6 sm:p-8">
-          <h2 id="closed-title" className="h3">Registrations are closed</h2>
-          <RichText text={text || 'Registrations for this season are closed.'} className="prose-tmf mt-3 text-ink-soft" />
-          <p className="mt-3 text-ink-soft">For questions, contact us at <a className="underline" href="mailto:info@tmfnce.co.za">info@tmfnce.co.za</a>.</p>
-          <div className="mt-6 even-cols">
-            {signedIn ? <Link to="/account" className="btn btn-outline" onClick={onClose}>My registrations</Link> : <Link to="/contact" className="btn btn-outline" onClick={onClose}>Contact us</Link>}
-            <button type="button" className="btn btn-primary" onClick={onClose} data-autofocus>OK</button>
-          </div>
-        </div>
-      )}
-    </dialog>
   );
 }
 
