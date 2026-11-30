@@ -48,7 +48,7 @@ export function Navbar() {
               <li key={item.to}>
                 <NavLink
                   to={item.to}
-                  className={({ isActive }) => `nav-link whitespace-nowrap px-3 py-2 font-display font-medium text-[0.92rem] transition-colors ${isActive ? 'text-red-deep' : 'text-ink/80 hover:text-ink'}`}
+                  className={({ isActive }) => `nav-link whitespace-nowrap px-3 py-2 font-display font-medium text-[0.9375rem] transition-colors ${isActive ? 'text-red-deep' : 'text-ink/80 hover:text-ink'}`}
                 >
                   {item.label}
                 </NavLink>

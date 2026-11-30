@@ -258,14 +258,14 @@ function RegistrationDialog({ reg, onClose }: { reg: Registration | null; onClos
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0">
               <span className={`chip ${STATUS_STYLE[reg.status]}`}>{STATUS_LABEL[reg.status]}</span>
-              <h2 id="reg-title" className="h3 text-3xl mt-3 break-words">{reg.choirName}</h2>
+              <h2 id="reg-title" className="h3-lg mt-3 break-words">{reg.choirName}</h2>
               <p className="num text-ink-soft">{reg.id} · {reg.year}</p>
             </div>
             <button type="button" className="icon-btn -mr-2 -mt-2" onClick={onClose} aria-label="Close"><X size={22} aria-hidden="true" /></button>
           </div>
 
-          <dl className="mt-6 grid gap-x-6 gap-y-4 sm:grid-cols-2">
-            {rows.map(([k, v]) => <div key={k}><dt className="text-sm text-ink-soft">{k}</dt><dd className="mt-0.5">{v}</dd></div>)}
+          <dl className="mt-5 grid grid-cols-2 gap-x-4 gap-y-3">
+            {rows.map(([k, v]) => <div key={k} className={/piece|Conductor|Contact|note/i.test(String(k)) ? 'col-span-2 sm:col-span-1' : ''}><dt className="text-sm text-ink-soft">{k}</dt><dd className="mt-0.5 break-anywhere">{v}</dd></div>)}
           </dl>
 
           <div className="mt-6 rounded-2xl bg-sand p-5">

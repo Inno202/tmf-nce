@@ -34,25 +34,25 @@ export default function Rules() {
         <div className="lg:col-span-8 space-y-4 min-w-0">
           {str(c, 'definitions') && (
             <article id="definitions" className="panel scroll-mt-28">
-              <h2 className="h3 text-3xl">Definitions</h2>
+              <h2 className="h3-lg">Definitions</h2>
               <RichText text={str(c, 'definitions')} className="prose-tmf mt-4 text-ink-soft" />
             </article>
           )}
           {sections.map((s, i) => (
             <article key={i} id={`rule-${i}`} className="panel scroll-mt-28">
-              <h2 className="h3 text-3xl flex gap-3"><span className="num text-red-deep shrink-0">{i + 1}.</span><span>{s.title}</span></h2>
+              <h2 className="h3-lg flex gap-3"><span className="num text-red-deep shrink-0">{i + 1}.</span><span>{s.title}</span></h2>
               <RichText text={s.text} className="prose-tmf mt-4 text-ink-soft" />
             </article>
           ))}
           {str(c, 'declaration') && (
             <article id="declaration" className="panel scroll-mt-28">
-              <h2 className="h3 text-3xl">Declaration</h2>
+              <h2 className="h3-lg">Declaration</h2>
               <RichText text={str(c, 'declaration')} className="prose-tmf mt-4 text-ink-soft" />
             </article>
           )}
           {cats.data.length > 0 && (
             <article id="categories" className="panel scroll-mt-28">
-              <h2 className="h3 text-3xl">Categories this season</h2>
+              <h2 className="h3-lg">Categories this season</h2>
               <ul className="mt-6 divide-y divide-line sm:grid sm:grid-cols-[max-content_1fr] sm:gap-x-10">
                 {cats.data.map(cat => (
                   <li key={cat.id} className="py-4 grid gap-y-1 gap-x-10 sm:col-span-2 sm:grid-cols-subgrid sm:items-baseline">

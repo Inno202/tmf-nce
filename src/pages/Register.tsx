@@ -52,7 +52,7 @@ export default function Register() {
 
         <div className="lg:col-span-8">
           {!open ? (
-            <div className="panel">             <h2 className="h3 text-3xl mt-4">Registrations are closed</h2>
+            <div className="panel">             <h2 className="h3-lg mt-4">Registrations are closed</h2>
               <RichText text={str(reg, 'closedText')} className="prose-tmf mt-3 text-ink-soft" />
               {user && <Link to="/account" className="btn btn-outline mt-8">See my registrations</Link>}
             </div>
@@ -60,7 +60,7 @@ export default function Register() {
             <div className="skeleton h-96" />
           ) : !user ? (
             <div className="panel">
-              <h2 className="h3 text-3xl">Start with an account</h2>
+              <h2 className="h3-lg">Start with an account</h2>
               <p className="mt-3 text-ink-soft">Your account keeps your registrations together, so you can upload your proof of payment and follow its status. It takes a minute.</p>
               <div className="mt-8 even-row sm-natural">
                 <Link to="/login" state={{ from: '/register', mode: 'signup' }} className="btn btn-primary">Create an account <ArrowRight size={18} className="btn-arrow" aria-hidden="true" /></Link>
@@ -197,7 +197,7 @@ function RegistrationForm({ season, stillOpen, onClosed }: { season: number; sti
   if (openCats.length === 0) {
     return (
       <div className="panel">
-        <h2 className="h3 text-3xl">Categories are being set up</h2>
+        <h2 className="h3-lg">Categories are being set up</h2>
         <p className="mt-3 text-ink-soft">The categories for this season are not open yet. Please check back soon or <Link to="/contact" className="underline">contact us</Link>.</p>
       </div>
     );
@@ -208,7 +208,7 @@ function RegistrationForm({ season, stillOpen, onClosed }: { season: number; sti
   return (
     <form onSubmit={submit} noValidate className="space-y-6">
       <fieldset className="panel grid gap-5 sm:grid-cols-2">
-        <legend className="h3 text-3xl float-left w-full mb-2">The choir</legend>
+        <legend className="h3-lg float-left w-full mb-2">The choir</legend>
         <F label="Choir name" error={errors.choirName} className="sm:col-span-2"><input className="field" value={f.choirName} onChange={set('choirName')} maxLength={100} {...inv('choirName')} /></F>
         <F label="Category" error={errors.categoryId} hint={category ? choristerHint(category) : undefined}>
           <select className="field" value={f.categoryId} onChange={set('categoryId')} {...inv('categoryId')}>
@@ -243,7 +243,7 @@ function RegistrationForm({ season, stillOpen, onClosed }: { season: number; sti
       />
 
       <fieldset className="panel grid gap-5 sm:grid-cols-2">
-        <legend className="h3 text-3xl float-left w-full mb-2">Conductor</legend>
+        <legend className="h3-lg float-left w-full mb-2">Conductor</legend>
         <F label="Full name" error={errors.conductorName} className="sm:col-span-2"><input className="field" value={f.conductorName} onChange={set('conductorName')} maxLength={80} {...inv('conductorName')} /></F>
         <F label="Cellphone" error={errors.conductorPhone}><input className="field num" type="tel" value={f.conductorPhone} onChange={set('conductorPhone')} maxLength={20} {...inv('conductorPhone')} /></F>
         <F label="Email" error={errors.conductorEmail}><input className="field" type="email" value={f.conductorEmail} onChange={set('conductorEmail')} maxLength={120} {...inv('conductorEmail')} /></F>

@@ -165,7 +165,7 @@ function SheetDialog({ sheet, cats, season, onClose }: { sheet: Sheet | 'new' | 
       {sheet && (
         <form onSubmit={submit} className="p-6 sm:p-8 grid gap-5" noValidate>
           <div className="flex items-start justify-between gap-4">
-            <h2 id="sheet-title" className="h3 text-3xl">{isNew ? 'Upload a PDF' : 'Edit sheet'}</h2>
+            <h2 id="sheet-title" className="h3-lg">{isNew ? 'Upload a PDF' : 'Edit sheet'}</h2>
             <button type="button" className="icon-btn -mr-2 -mt-2" onClick={onClose} disabled={progress !== null} aria-label="Close"><X size={22} aria-hidden="true" /></button>
           </div>
           <div>
@@ -197,7 +197,7 @@ function SheetDialog({ sheet, cats, season, onClose }: { sheet: Sheet | 'new' | 
             </label>
           </div>
           {error && <p className="error-text !mt-0" role="alert">{error}</p>}
-          <div className="even-cols sm:flex sm:justify-end">
+          <div className="dialog-actions even-cols sm:flex sm:justify-end">
             <button type="button" className="btn btn-outline" onClick={onClose} disabled={progress !== null}>Cancel</button>
             <button type="submit" className="btn btn-primary" disabled={progress !== null}>{progress !== null ? <span className="num">Uploading {Math.round(progress * 100)}%</span> : isNew ? 'Upload' : 'Save'}</button>
           </div>

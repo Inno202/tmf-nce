@@ -31,12 +31,12 @@ export function FormDialog({ open, title, onClose, onSubmit, busy, children, sav
     <dialog ref={ref} className="confirm-dialog !w-[calc(100%-2rem)] !max-w-2xl max-h-[calc(100dvh-2rem)]" onCancel={e => { e.preventDefault(); if (!busy) onClose(); }} aria-label={title}>
       {open && (
         <form onSubmit={onSubmit} noValidate className="flex flex-col max-h-[calc(100dvh-2rem)]">
-          <div className="flex items-start justify-between gap-4 px-6 sm:px-8 pt-6 sm:pt-8 pb-4">
+          <div className="flex items-start justify-between gap-4 px-5 sm:px-6 pt-5 sm:pt-6 pb-3">
             <h2 className="h3">{title}</h2>
             <button type="button" className="icon-btn -mr-2 -mt-2" onClick={onClose} disabled={busy} aria-label="Close"><X size={22} aria-hidden="true" /></button>
           </div>
-          <div className="px-6 sm:px-8 pb-4 overflow-y-auto grid gap-5 sm:grid-cols-2 items-start">{children}</div>
-          <div className="px-6 sm:px-8 py-4 border-t border-line even-cols sm:flex sm:justify-end">
+          <div className="px-5 sm:px-6 pb-4 overflow-y-auto grid gap-4 sm:grid-cols-2 items-start">{children}</div>
+          <div className="px-5 sm:px-6 py-3 border-t border-line even-cols sm:flex sm:justify-end">
             <button type="button" className="btn btn-outline" onClick={onClose} disabled={busy}>Cancel</button>
             <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? <><Spinner label="Saving" /> Saving</> : saveLabel}</button>
           </div>

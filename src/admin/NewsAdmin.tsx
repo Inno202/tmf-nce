@@ -108,7 +108,7 @@ function NewsDialog({ post, onClose }: { post: NewsPost | 'new' | null; onClose:
       {post && (
         <form onSubmit={submit} noValidate className="p-6 sm:p-8 grid gap-5">
           <div className="flex items-start justify-between gap-4">
-            <h2 id="news-title" className="h3 text-3xl">{current ? 'Edit post' : 'New post'}</h2>
+            <h2 id="news-title" className="h3-lg">{current ? 'Edit post' : 'New post'}</h2>
             <button type="button" className="icon-btn -mr-2 -mt-2" onClick={onClose} aria-label="Close"><X size={22} aria-hidden="true" /></button>
           </div>
           <label className="block"><span className="label">Title</span><input className="field" value={f.title} onChange={set('title')} maxLength={140} /></label>
@@ -118,7 +118,7 @@ function NewsDialog({ post, onClose }: { post: NewsPost | 'new' | null; onClose:
           <div><span className="label">Photo</span><ImageField value={f.image} onChange={url => setF(s => ({ ...s, image: url }))} folder="photos/news" /></div>
           <label className="flex items-center gap-3 min-h-[44px]"><input type="checkbox" className="w-5 h-5 accent-red" checked={f.published} onChange={e => setF(s => ({ ...s, published: e.target.checked }))} /> Publish on the website</label>
           {error && <p className="error-text !mt-0" role="alert">{error}</p>}
-          <div className="even-cols sm:flex sm:justify-end">
+          <div className="dialog-actions even-cols sm:flex sm:justify-end">
             <button type="button" className="btn btn-outline" onClick={onClose}>Cancel</button>
             <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? <><Spinner label="Saving" /> Saving</> : 'Save'}</button>
           </div>

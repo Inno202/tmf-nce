@@ -51,7 +51,7 @@ export default function Account() {
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
         <div>
           <p className="text-ink-soft break-anywhere">Signed in as <span className="font-medium text-ink">{profile?.name || user?.displayName || user?.email}</span></p>
-          <h1 className="display text-4xl sm:text-5xl mt-2">My account</h1>
+          <h1 className="page-title mt-2">My account</h1>
         </div>
         <div className="even-row sm-natural">
           {isStaff(profile?.role) && <Link to="/admin" className="btn btn-dark">Admin area</Link>}
@@ -70,7 +70,7 @@ export default function Account() {
         {regs.error && <p className="error-text">{regs.error}</p>}
         {!regs.loading && sorted.length === 0 && (
           <div className="panel text-center py-14">
-            <p className="h3 text-3xl">No registrations yet</p>
+            <p className="h3-lg">No registrations yet</p>
             <p className="text-ink-soft mt-2">Register your choir to take part this season.</p>
             <Link to="/register" className="btn btn-primary mt-8">Register a choir <ArrowRight size={18} className="btn-arrow" aria-hidden="true" /></Link>
           </div>
@@ -153,7 +153,7 @@ function RegistrationCard({ reg }: { reg: Registration }) {
       <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
         <div className="min-w-0">
           <span className={`chip ${STATUS_STYLE[reg.status]}`}>{STATUS_LABEL[reg.status]}</span>
-          <h2 className="h3 text-3xl mt-3 break-words">{reg.choirName}</h2>
+          <h2 className="h3-lg mt-3 break-words">{reg.choirName}</h2>
           <p className="text-ink-soft mt-1">{reg.categoryName} · {reg.town}, {place(reg)} · <span className="num">{reg.choristers}</span> choristers · <span className="num">{reg.year}</span> season</p>
           {(reg.westernPiece || reg.africanPiece) && (
             <p className="text-sm text-ink-soft mt-2">{[reg.westernPiece && `Western: ${reg.westernPiece}`, reg.africanPiece && `African: ${reg.africanPiece}`].filter(Boolean).join(' · ')}</p>

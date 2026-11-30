@@ -62,7 +62,7 @@ export default function Login() {
   return (
     <section className="container-page py-12 md:py-20">
       <div className="max-w-md mx-auto">
-        <h1 className="display text-4xl text-center">
+        <h1 className="h2 text-center">
           {mode === 'signup' ? <>Create an account</> : mode === 'reset' ? <>Reset your password</> : <>Sign in</>}
         </h1>
 
@@ -110,7 +110,7 @@ export default function Login() {
             {mode !== 'signin' && <p>Already have an account? <button type="button" className="font-medium text-red-deep underline" onClick={() => setMode('signin')}>Sign in</button></p>}
           </div>
         </div>
-        <p className="text-xs text-ink-soft text-center mt-6">By continuing you agree to our <Link to="/legal#terms" className="underline">terms</Link> and <Link to="/legal#privacy" className="underline">privacy policy</Link>.</p>
+        <p className="text-sm text-ink-soft text-center mt-6">By continuing you agree to our <Link to="/legal#terms" className="underline">terms</Link> and <Link to="/legal#privacy" className="underline">privacy policy</Link>.</p>
       </div>
     </section>
   );

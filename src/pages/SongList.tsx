@@ -50,7 +50,7 @@ export default function SongList() {
         {str(music, 'text') && (
           <details className="panel mb-10 group/rules">
             <summary className="cursor-pointer list-none flex items-center justify-between gap-4 min-h-[44px]">
-              <h2 className="h3 text-2xl sm:text-3xl">{str(music, 'title') || 'Prescribed music and categories'}</h2>
+              <h2 className="h3-lg">{str(music, 'title') || 'Prescribed music and categories'}</h2>
               <ChevronDown size={22} aria-hidden="true" className="shrink-0 transition-transform group-open/rules:rotate-180" />
             </summary>
             <RichText text={str(music, 'text')} className="prose-tmf mt-6 text-ink-soft max-w-3xl" />
@@ -95,7 +95,7 @@ export default function SongList() {
           {groups.map(g => (
             <section key={g.cat.id} className="panel" aria-labelledby={`cat-${g.cat.id}`}>
               <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h2 id={`cat-${g.cat.id}`} className="display text-3xl">{g.cat.name}</h2>
+                <h2 id={`cat-${g.cat.id}`} className="h3-lg">{g.cat.name}</h2>
                 <span className="num text-sm text-ink-soft">{activeYear} season</span>
               </div>
               <ul className="mt-5 divide-y divide-line">

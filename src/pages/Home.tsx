@@ -40,7 +40,7 @@ export default function Home() {
       <section className="section container-page grid gap-10 lg:grid-cols-12 lg:gap-16 items-center">
         <div className={intro ? 'lg:col-span-6' : 'lg:col-span-8'}>
           <Eyebrow>Who we are</Eyebrow>
-          <h2 className="statement text-3xl sm:text-4xl"><AccentTitle text={str(c, 'introTitle')} /></h2>
+          <h2 className="statement statement-md"><AccentTitle text={str(c, 'introTitle')} /></h2>
           <RichText text={str(c, 'introText')} className="prose-tmf mt-6 lead" />
           <dl className="mt-10 grid grid-cols-3 gap-4 border-t border-line pt-8">
             {list(c, 'stats').map((s, i) => (

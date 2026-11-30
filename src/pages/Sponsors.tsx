@@ -34,7 +34,7 @@ export default function Sponsors() {
         <div className="mt-14 rounded-3xl bg-sand p-8 sm:p-12 grid gap-6 md:grid-cols-12 md:items-center">
           <div className="md:col-span-8">
             <Eyebrow>Sponsorship</Eyebrow>
-            <h2 className="statement text-3xl sm:text-4xl">Partner <strong>with us</strong></h2>
+            <h2 className="statement statement-md">Partner <strong>with us</strong></h2>
             <p className="mt-4 text-lg text-ink-soft max-w-2xl">Support choral music across South Africa and the region, and put your brand in front of choirs, families and audiences at every round, from the eliminations to the National Finals.</p>
           </div>
           <div className="md:col-span-4 md:text-right">

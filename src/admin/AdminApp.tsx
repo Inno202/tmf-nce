@@ -85,7 +85,7 @@ export default function AdminApp() {
                 <NavLink
                   to={i.to === '' ? '/admin' : `/admin/${i.to}`}
                   end={i.to === ''}
-                  className={({ isActive }) => `flex items-center rounded-full px-4 min-h-[44px] text-[0.95rem] transition-colors ${isActive ? 'bg-white text-ink font-medium' : 'text-white/75 hover:text-white hover:bg-white/10'}`}
+                  className={({ isActive }) => `flex items-center rounded-full px-4 min-h-[44px] text-[0.9375rem] transition-colors ${isActive ? 'bg-white text-ink font-medium' : 'text-white/75 hover:text-white hover:bg-white/10'}`}
                 >
                   {i.label}
                 </NavLink>
@@ -127,7 +127,7 @@ export default function AdminApp() {
 export function AdminTitle({ title, children }: { title: string; children?: React.ReactNode }) {
   return (
     <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
-      <h1 className="display text-3xl sm:text-4xl">{title}</h1>
+      <h1 className="h2">{title}</h1>
       {children && <div className="even-row sm-natural">{children}</div>}
     </div>
   );

@@ -15,7 +15,7 @@ export function PageHero({ title, image }: { title: string; image?: string }) {
           </>
         )}
         <div className="relative w-full container-page pb-8 md:pb-12 pt-20 hero-rise">
-          <h1 className="display text-[2rem] sm:text-5xl md:text-6xl max-w-4xl">{title}</h1>
+          <h1 className="page-title max-w-4xl">{title}</h1>
         </div>
       </div>
     </header>

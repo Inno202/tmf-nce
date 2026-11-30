@@ -153,10 +153,10 @@ function TableDialog({ table, onClose }: { table: ResultTable | 'new' | null; on
       {table && (
         <form onSubmit={submit} noValidate className="p-5 sm:p-8 grid gap-5">
           <div className="flex items-start justify-between gap-4">
-            <h2 id="results-title" className="h3 text-3xl">{current ? 'Edit results' : 'New results table'}</h2>
+            <h2 id="results-title" className="h3-lg">{current ? 'Edit results' : 'New results table'}</h2>
             <button type="button" className="icon-btn -mr-2 -mt-2" onClick={onClose} aria-label="Close"><X size={22} aria-hidden="true" /></button>
           </div>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-3 grid-cols-2 lg:grid-cols-4">
             <label className="block"><span className="label">Season</span><input className="field num" inputMode="numeric" value={f.season} onChange={e => setF(s => ({ ...s, season: e.target.value.replace(/\D/g, '').slice(0, 4) }))} /></label>
             <label className="block"><span className="label">Category</span>
               <select className="field" value={f.category} onChange={e => setF(s => ({ ...s, category: e.target.value }))}>
@@ -170,27 +170,30 @@ function TableDialog({ table, onClose }: { table: ResultTable | 'new' | null; on
               </select>
             </label>
             {f.stage === 'league'
-              ? <label className="block"><span className="label">Top choirs who qualify</span><input className="field num" inputMode="numeric" value={f.qualify} onChange={e => setF(s => ({ ...s, qualify: e.target.value.replace(/\D/g, '').slice(0, 3) }))} /></label>
+              ? <label className="block"><span className="label">Top who qualify</span><input className="field num" inputMode="numeric" value={f.qualify} onChange={e => setF(s => ({ ...s, qualify: e.target.value.replace(/\D/g, '').slice(0, 3) }))} /></label>
               : <span className="hidden lg:block" />}
-            <label className="block sm:col-span-2 lg:col-span-4"><span className="label">Round name (optional)</span><input className="field" value={f.label} onChange={e => setF(s => ({ ...s, label: e.target.value }))} maxLength={120} placeholder={f.stage === 'regional' ? 'Gauteng Regional Eliminations' : f.stage === 'league' ? 'All clusters' : 'Ellis Park Arena'} /></label>
+            <label className="block col-span-2 lg:col-span-4"><span className="label">Round name (optional)</span><input className="field" value={f.label} onChange={e => setF(s => ({ ...s, label: e.target.value }))} maxLength={120} placeholder={f.stage === 'regional' ? 'Gauteng Regional Eliminations' : f.stage === 'league' ? 'All clusters' : 'Ellis Park Arena'} /></label>
           </div>
 
           <div>
             <div className="flex flex-wrap items-end justify-between gap-3">
-              <p className="label !mb-0">Choirs and scores (%)</p>
+              <p className="label !mb-0">Choirs and scores: African %, Western %</p>
               {canRegistrar(profile?.role) && <button type="button" className="btn btn-sm btn-outline" onClick={addRegistered} disabled={adding}>{adding ? <Spinner /> : null}Add the paid choirs in this category</button>}
             </div>
             <ul className="mt-3 grid gap-3">
               {f.rows.map((r, i) => {
                 const sc = score({ choir: r.choir, region: r.region, african: num(r.african) ?? null, western: num(r.western) ?? null });
                 return (
-                  <li key={i} className="rounded-2xl bg-sand p-3 grid gap-2 grid-cols-2 sm:grid-cols-[minmax(0,2fr)_minmax(0,1.3fr)_5.5rem_5.5rem_4.5rem_auto] sm:items-center">
-                    <input className="field col-span-2 sm:col-span-1" aria-label={`Choir ${i + 1}`} placeholder="Choir" value={r.choir} onChange={e => setRow(i, 'choir', e.target.value)} maxLength={100} />
-                    <input className="field col-span-2 sm:col-span-1" aria-label={`Region of choir ${i + 1}`} placeholder="Region (optional)" value={r.region} onChange={e => setRow(i, 'region', e.target.value)} maxLength={80} />
-                    <label className="block"><span className="text-xs text-ink-soft sm:sr-only">African %</span><input className="field num" inputMode="decimal" aria-label={`African score of choir ${i + 1}`} placeholder="African" value={r.african} onChange={e => setRow(i, 'african', e.target.value)} /></label>
-                    <label className="block"><span className="text-xs text-ink-soft sm:sr-only">Western %</span><input className="field num" inputMode="decimal" aria-label={`Western score of choir ${i + 1}`} placeholder="Western" value={r.western} onChange={e => setRow(i, 'western', e.target.value)} /></label>
-                    <span className="num text-sm text-ink-soft sm:text-right self-center" aria-label="Average">{sc !== null && !Number.isNaN(sc) ? <><span className="sm:hidden">Average </span>{pct(sc)}</> : ''}</span>
-                    <span className="flex justify-end col-span-1">
+                  <li key={i} className="rounded-2xl bg-sand p-2 grid gap-2 grid-cols-[minmax(0,1fr)_4.75rem_4.75rem] md:grid-cols-[minmax(0,2fr)_minmax(0,1.2fr)_5.5rem_5.5rem_4rem_auto] items-center">
+                    <span className="col-span-3 md:col-span-1 flex gap-1 items-center min-w-0">
+                      <input className="field min-w-0" aria-label={`Choir ${i + 1}`} placeholder="Choir" value={r.choir} onChange={e => setRow(i, 'choir', e.target.value)} maxLength={100} />
+                      <button type="button" className="icon-btn text-red-deep md:hidden" onClick={() => removeRow(i)} aria-label={`Remove choir ${i + 1}`}><Trash2 size={18} aria-hidden="true" /></button>
+                    </span>
+                    <input className="field" aria-label={`Region of choir ${i + 1}`} placeholder="Region" value={r.region} onChange={e => setRow(i, 'region', e.target.value)} maxLength={80} />
+                    <label className="block"><span className="sr-only">African %</span><input className="field num" inputMode="decimal" aria-label={`African score of choir ${i + 1}`} placeholder="Afr. %" value={r.african} onChange={e => setRow(i, 'african', e.target.value)} /></label>
+                    <label className="block"><span className="sr-only">Western %</span><input className="field num" inputMode="decimal" aria-label={`Western score of choir ${i + 1}`} placeholder="West. %" value={r.western} onChange={e => setRow(i, 'western', e.target.value)} /></label>
+                    <span className="num text-sm text-ink-soft text-right hidden md:block" aria-label="Average">{sc !== null && !Number.isNaN(sc) ? pct(sc) : ''}</span>
+                    <span className="hidden md:flex justify-end">
                       <button type="button" className="icon-btn" onClick={() => move(i, -1)} disabled={i === 0} aria-label={`Move choir ${i + 1} up`}><ArrowUp size={18} aria-hidden="true" /></button>
                       <button type="button" className="icon-btn" onClick={() => move(i, 1)} disabled={i === f.rows.length - 1} aria-label={`Move choir ${i + 1} down`}><ArrowDown size={18} aria-hidden="true" /></button>
                       <button type="button" className="icon-btn text-red-deep" onClick={() => removeRow(i)} aria-label={`Remove choir ${i + 1}`}><Trash2 size={18} aria-hidden="true" /></button>
@@ -200,7 +203,7 @@ function TableDialog({ table, onClose }: { table: ResultTable | 'new' | null; on
               })}
             </ul>
             <button type="button" className="btn btn-sm btn-outline mt-3" onClick={() => setF(s => ({ ...s, rows: [...s.rows, blankRow()] }))}>Add a choir</button>
-            <p className="hint mt-2">Choirs with scores are ranked by their average automatically. Without scores, the order here is the placing (1st, 2nd, 3rd).</p>
+            <p className="hint mt-2">Choirs with scores are ranked by their average automatically. Without scores, the order here is the placing (1st, 2nd, 3rd); reorder on a computer.</p>
           </div>
 
           {preview.length > 0 && (
@@ -215,7 +218,7 @@ function TableDialog({ table, onClose }: { table: ResultTable | 'new' | null; on
 
           <label className="flex items-center gap-3 min-h-[44px]"><input type="checkbox" className="w-5 h-5 accent-red" checked={f.published} onChange={e => setF(s => ({ ...s, published: e.target.checked }))} /> Publish on the website</label>
           {error && <p className="error-text !mt-0" role="alert">{error}</p>}
-          <div className="even-cols sm:flex sm:justify-end">
+          <div className="dialog-actions even-cols sm:flex sm:justify-end">
             <button type="button" className="btn btn-outline" onClick={onClose}>Cancel</button>
             <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? <><Spinner label="Saving" /> Saving</> : 'Save'}</button>
           </div>

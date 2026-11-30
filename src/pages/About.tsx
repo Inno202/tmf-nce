@@ -15,7 +15,7 @@ export default function About() {
       <section className="section container-page grid gap-12 lg:grid-cols-12 lg:gap-16">
         <div className={str(c, 'image') ? 'lg:col-span-7' : 'lg:col-span-9'}>
           <Eyebrow>About TMF-NCE</Eyebrow>
-          <h2 className="statement text-3xl sm:text-4xl"><AccentTitle text={str(c, 'title')} /></h2>
+          <h2 className="statement statement-md"><AccentTitle text={str(c, 'title')} /></h2>
           <RichText text={str(c, 'body')} className="prose-tmf mt-8 text-lg text-ink-soft" />
         </div>
         {str(c, 'image') && (

@@ -92,7 +92,7 @@ function FieldInput({ field: f, value, onChange, folder }: { field: Field; value
   const id = `f-${f.key}`;
   const head = (
     <div className="mb-3">
-      <label htmlFor={id} className="font-medium text-lg">{f.label}</label>
+      <label htmlFor={id} className="font-semibold">{f.label}</label>
       {f.help && <p className="hint !mt-0.5">{f.help}</p>}
     </div>
   );
@@ -100,7 +100,7 @@ function FieldInput({ field: f, value, onChange, folder }: { field: Field; value
     return (
       <label className="flex items-center gap-3 min-h-[44px]">
         <input id={id} type="checkbox" className="w-5 h-5 accent-red" checked={value === true} onChange={e => onChange(e.target.checked)} />
-        <span className="font-medium text-lg">{f.label}</span>
+        <span className="font-semibold">{f.label}</span>
       </label>
     );
   }
@@ -161,14 +161,14 @@ function ListInput({ field: f, items, onChange }: { field: Field; items: Item[];
   return (
     <div>
       <div className="flex items-baseline justify-between gap-3 mb-4">
-        <h2 className="font-medium text-lg">{f.label}</h2>
+        <h2 className="h4">{f.label}</h2>
         <span className="text-sm text-ink-soft num">{items.length} {items.length === 1 ? name.toLowerCase() : `${name.toLowerCase()}s`}</span>
       </div>
       <ol className="space-y-3">
         {items.map((it, i) => (
           <li key={i} className="rounded-2xl border border-line p-4 sm:p-5">
             <div className="flex items-center justify-between gap-3 mb-3">
-              <p className="font-display uppercase text-xl"><span className="num text-red-deep">{i + 1}.</span> <span className="text-ink-soft">{it[f.item?.[0]?.key || ''] || `New ${name.toLowerCase()}`}</span></p>
+              <p className="font-display font-semibold text-lg min-w-0 truncate"><span className="num text-red-deep">{i + 1}.</span> <span className="text-ink-soft">{it[f.item?.[0]?.key || ''] || `New ${name.toLowerCase()}`}</span></p>
               <div className="flex shrink-0">
                 <button type="button" className="icon-btn" onClick={() => move(i, -1)} disabled={i === 0} aria-label={`Move ${name.toLowerCase()} ${i + 1} up`}><ArrowUp size={18} aria-hidden="true" /></button>
                 <button type="button" className="icon-btn" onClick={() => move(i, 1)} disabled={i === items.length - 1} aria-label={`Move ${name.toLowerCase()} ${i + 1} down`}><ArrowDown size={18} aria-hidden="true" /></button>

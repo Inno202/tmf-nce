@@ -70,7 +70,7 @@ function EventCard({ event: e }: { event: EventItem }) {
       <Poster event={e} className="md:col-span-4 lg:col-span-3 aspect-[3/4]" />
       <div className="md:col-span-8 lg:col-span-9 min-w-0">
         {e.region && <p className="eyebrow mb-3">{e.region}</p>}
-        <h3 className="h3 text-2xl sm:text-3xl break-words">{e.title}</h3>
+        <h3 className="h3-lg break-words">{e.title}</h3>
         <ul className="mt-4 grid gap-2 text-ink">
           <li className="flex gap-3 items-start"><CalendarDays size={20} className="mt-0.5 shrink-0 text-red-deep" aria-hidden="true" /><span className="num">{formatDate(e.date)}</span></li>
           {e.time && <li className="flex gap-3 items-start"><Clock size={20} className="mt-0.5 shrink-0 text-red-deep" aria-hidden="true" /><span className="num">{e.time}</span></li>}

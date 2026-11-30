@@ -112,7 +112,7 @@ export default function Results() {
                   <div className="mt-4 flex gap-1 p-1 rounded-full bg-sand overflow-x-auto" role="tablist" aria-label="Round">
                     {rounds.map(t => (
                       <button key={t.id} type="button" role="tab" aria-selected={table?.id === t.id} onClick={() => setRound(roundName(t))}
-                        className={`min-h-[44px] px-4 rounded-full text-sm font-medium whitespace-nowrap flex-1 transition-colors ${table?.id === t.id ? 'bg-white text-ink shadow-sm' : 'text-ink-soft hover:text-ink'}`}>
+                        className={`min-h-[44px] px-4 rounded-full text-[0.9375rem] font-medium whitespace-nowrap flex-1 transition-colors ${table?.id === t.id ? 'bg-white text-ink shadow-sm' : 'text-ink-soft hover:text-ink'}`}>
                         {roundName(t)}
                       </button>
                     ))}
@@ -143,7 +143,7 @@ function ResultPanel({ table }: { table: ResultTable }) {
   return (
     <article className="panel" aria-labelledby={`t-${table.id}`}>
       <Eyebrow>{STAGE_LABEL[table.stage]} · <span className="num">{table.season}</span></Eyebrow>
-      <h2 id={`t-${table.id}`} className="h3 text-2xl sm:text-3xl">{table.category}{table.label ? <span className="text-ink-soft font-normal"> · {table.label}</span> : null}</h2>
+      <h2 id={`t-${table.id}`} className="h3-lg">{table.category}{table.label ? <span className="text-ink-soft font-normal"> · {table.label}</span> : null}</h2>
       {q > 0 && <p className="text-ink-soft mt-2">The top <span className="num">{q}</span> choirs qualify for the National Finals.</p>}
 
       {podium.length > 0 && (

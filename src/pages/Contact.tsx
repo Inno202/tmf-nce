@@ -71,7 +71,7 @@ export default function Contact() {
         </div>
         <div className="lg:col-span-7">
           {sent ? (
-            <div className="panel text-center py-16" role="status">             <h2 className="h3 text-3xl mt-5">Thank you, your message is in</h2>
+            <div className="panel text-center py-16" role="status">             <h2 className="h3-lg mt-5">Thank you, your message is in</h2>
               <p className="text-ink-soft mt-3 max-w-md mx-auto">The team will reply to {form.email || 'you'} as soon as possible.</p>
               <button type="button" className="btn btn-outline mt-8" onClick={() => { setSent(false); setForm(f => ({ ...f, message: '' })); opened.current = Date.now(); }}>Send another message</button>
             </div>

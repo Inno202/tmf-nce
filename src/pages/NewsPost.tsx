@@ -33,7 +33,7 @@ export default function NewsPost() {
       ) : (
         <div className="max-w-3xl mx-auto mt-6">
           <p className="num text-ink-soft">{formatDate(post.date)}</p>
-          <h1 className="display text-3xl sm:text-5xl mt-2">{post.title}</h1>
+          <h1 className="display text-[2rem] sm:text-[2.75rem] mt-2">{post.title}</h1>
           {post.image && (
             <button type="button" className="block w-full mt-8 rounded-3xl overflow-hidden bg-sand" onClick={() => lightbox.open([{ src: resolveImg(post.image), alt: post.title }])} aria-label="Open the picture full screen">
               <img {...img(post.image, '(min-width: 768px) 768px, 100vw')} alt="" className="w-full h-auto" />
