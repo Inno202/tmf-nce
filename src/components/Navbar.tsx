@@ -12,6 +12,8 @@ export const NAV = [
   { to: '/about', label: 'About' },
   { to: '/rules', label: 'Rules' },
   { to: '/prescribed-music', label: 'Prescribed music' },
+  { to: '/events', label: 'Events' },
+  { to: '/results', label: 'Results' },
   { to: '/gallery', label: 'Gallery' },
   { to: '/news', label: 'News' },
   { to: '/sponsors', label: 'Sponsors' },

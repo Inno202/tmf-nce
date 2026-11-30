@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import type { Live } from '../lib/data';
-import type { NewsPost, Photo } from '../lib/types';
-import { STARTER_NEWS, STARTER_PHOTOS } from './starter';
+import type { EventItem, NewsPost, Photo, ResultTable } from '../lib/types';
+import { STARTER_EVENTS, STARTER_NEWS, STARTER_PHOTOS, STARTER_RESULTS } from './starter';
 
 /**
  * Until news and photos are added in the admin area (or when the database cannot be reached),
@@ -29,3 +29,14 @@ export const starterNewsPost = (id: string) => {
   const { file: _f, ...post } = p;
   return post as NewsPost;
 };
+
+export function withStarterEvents(live: Live<EventItem>): Live<EventItem> {
+  return useMemo(() => {
+    if (live.loading || live.data.length) return live;
+    return { data: STARTER_EVENTS.map(({ file: _f, ...e }) => e as EventItem), loading: false, error: null };
+  }, [live]);
+}
+
+export function withStarterResults(live: Live<ResultTable>): Live<ResultTable> {
+  return useMemo(() => (live.loading || live.data.length ? live : { data: STARTER_RESULTS, loading: false, error: null }), [live]);
+}

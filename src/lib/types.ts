@@ -65,6 +65,43 @@ export interface NewsPost {
   published: boolean;
 }
 
+export interface EventItem {
+  id: string;
+  title: string;
+  date: string; // YYYY-MM-DD
+  time: string; // e.g. 09:00, or empty
+  venue: string;
+  region: string;
+  details: string;
+  ticketUrl: string;
+  image?: string;
+  published: boolean;
+}
+
+/** One line of a results table. Scores are percentages; either may be empty. */
+export interface ResultRow {
+  choir: string;
+  region: string;
+  african: number | null;
+  western: number | null;
+}
+
+export type ResultStage = 'league' | 'regional' | 'finals';
+
+/** A results table: one category, one stage, one season. */
+export interface ResultTable {
+  id: string;
+  season: number;
+  category: string;
+  stage: ResultStage;
+  /** e.g. "Cluster 3" or "Gauteng Regional Eliminations"; optional. */
+  label: string;
+  /** League tables: how many choirs at the top qualify for the National Finals (0 = none marked). */
+  qualify: number;
+  rows: ResultRow[];
+  published: boolean;
+}
+
 export interface Photo {
   id: string;
   url: string;

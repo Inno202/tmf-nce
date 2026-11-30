@@ -49,7 +49,7 @@ export default function NewsAdmin() {
           <button type="button" className="btn btn-primary mt-6" onClick={importStarter} disabled={!!importing}>{importing ? <span className="num">Adding {importing}</span> : 'Add the supplied news'}</button>
         </div>
       )}
-      <ul className="grid gap-3">
+      <ul className="grid gap-3 grid-cols-[minmax(0,1fr)]">
         {news.data.map(p => (
           <li key={p.id} className="panel !p-4 flex items-center gap-4">
             <div className="frame w-24 aspect-[4/3] shrink-0 !rounded-xl">{p.image && <img src={p.image} alt="" className="w-full h-full object-cover" />}</div>

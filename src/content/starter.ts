@@ -1,5 +1,5 @@
 import { P } from './photos';
-import type { NewsPost, Photo } from '../lib/types';
+import type { EventItem, NewsPost, Photo, ResultTable } from '../lib/types';
 
 /**
  * Starter content: shown on the site while the database has no news or gallery photos yet,
@@ -145,5 +145,43 @@ export const STARTER_NEWS: StarterNews[] = [
     title: 'TMFNCE Date Announcement',
     summary: 'The TMFNCE will take place across all provinces and neighbouring countries from August to October.',
     body: 'The TMFNCE takes place across all provinces and neighbouring countries from August to October.',
+  },
+];
+
+type StarterEvent = Omit<EventItem, 'id'> & { id: string; file?: string };
+
+/** Events from the 2026 posters. */
+export const STARTER_EVENTS: StarterEvent[] = [
+  {
+    id: 'gauteng-2026', date: '2026-11-07', time: '09:00', published: true, file: 'poster-gauteng-2026', image: P('poster-gauteng-2026'),
+    title: 'Gauteng Regional Eliminations', venue: 'ZK Matthews Hall, UNISA, Pretoria', region: 'Gauteng',
+    details: 'Programme directors: Mongezi Boloshe and Ms Tranquility.\n\nTickets are available at www.webtickets.co.za and at Pick n Pay.',
+    ticketUrl: 'https://www.webtickets.co.za',
+  },
+  {
+    id: 'cluster3-2026', date: '2026-10-24', time: '', published: true, file: 'lineup-cluster3-2026', image: P('lineup-cluster3-2026'),
+    title: 'Cluster 3 Regional Eliminations', venue: 'Mbombela Theatre', region: 'Mpumalanga, Eswatini and Limpopo',
+    details: 'Advanced, Tertiary and Premier categories.',
+    ticketUrl: '',
+  },
+  {
+    id: 'north-west-2026', date: '2026-09-26', time: '09:00', published: true, file: 'poster-north-west-2026', image: P('poster-north-west-2026'),
+    title: 'North West Regional Eliminations', venue: 'Vryburg Theatre, 19B Market Street, Vryburg', region: 'North West',
+    details: 'Tickets are available at www.webtickets.co.za and at Pick n Pay.\n\nIn partnership with the Department of Arts, Culture, Sports and Recreation, North West Provincial Government.',
+    ticketUrl: 'https://www.webtickets.co.za',
+  },
+];
+
+const row = (choir: string, region = '') => ({ choir, region, african: null, western: null });
+
+/** Results published in TMF's news (placings only; scores were not published). */
+export const STARTER_RESULTS: ResultTable[] = [
+  {
+    id: 'gauteng-2025-standard', season: 2025, category: 'Standard', stage: 'regional', label: 'Gauteng Regional Eliminations', qualify: 0, published: true,
+    rows: [row('Meadowlands Chorale', 'Gauteng'), row('Amazwi KaNtu', 'Gauteng'), row('Ingoma Chorus', 'Gauteng')],
+  },
+  {
+    id: 'gauteng-2025-large', season: 2025, category: 'Large', stage: 'regional', label: 'Gauteng Regional Eliminations', qualify: 0, published: true,
+    rows: [row('Kopano Chorus', 'Gauteng'), row('Gauteng Choristers', 'Gauteng'), row('African Sweet Melodies', 'Gauteng')],
   },
 ];

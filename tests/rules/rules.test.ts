@@ -188,6 +188,31 @@ describe('messages', () => {
   });
 });
 
+describe('events and results', () => {
+  const ev = (extra = {}) => ({ title: 'Gauteng Regional Eliminations', date: '2026-11-07', time: '09:00', venue: 'ZK Matthews Hall', region: 'Gauteng', details: '', ticketUrl: 'https://www.webtickets.co.za', image: '', published: false, ...extra });
+  const tbl = (extra = {}) => ({ season: 2026, category: 'Advanced', stage: 'league', label: '', qualify: 10, rows: [{ choir: 'Kopano Chorus', region: 'Gauteng', african: 88.5, western: 90 }], published: false, ...extra });
+  it('editors manage events; the public sees only published ones', async () => {
+    await assertSucceeds(setDoc(doc(as('editor').firestore(), 'events/e1'), ev()));
+    await assertFails(getDoc(doc(as(null).firestore(), 'events/e1')));
+    await assertSucceeds(updateDoc(doc(as('editor').firestore(), 'events/e1'), { published: true }));
+    await assertSucceeds(getDoc(doc(as(null).firestore(), 'events/e1')));
+    await assertFails(setDoc(doc(as('editor').firestore(), 'events/e2'), ev({ ticketUrl: 'javascript:alert(1)' })));
+    await assertFails(setDoc(doc(as('alice').firestore(), 'events/e3'), ev()));
+    await assertFails(setDoc(doc(as('registrar').firestore(), 'events/e4'), ev()));
+  });
+  it('editors and registration staff manage results; hidden tables stay private', async () => {
+    await assertSucceeds(setDoc(doc(as('registrar').firestore(), 'results/r1'), tbl()));
+    await assertSucceeds(setDoc(doc(as('editor').firestore(), 'results/r2'), tbl({ stage: 'finals', qualify: 0 })));
+    await assertFails(getDoc(doc(as(null).firestore(), 'results/r1')));
+    await assertFails(getDoc(doc(as('alice').firestore(), 'results/r1')));
+    await assertSucceeds(updateDoc(doc(as('registrar').firestore(), 'results/r1'), { published: true }));
+    await assertSucceeds(getDoc(doc(as(null).firestore(), 'results/r1')));
+    await assertFails(setDoc(doc(as('alice').firestore(), 'results/r3'), tbl()));
+    await assertFails(setDoc(doc(as('editor').firestore(), 'results/r4'), tbl({ stage: 'other' })));
+    await assertFails(setDoc(doc(as('editor').firestore(), 'results/r5'), tbl({ rows: [] })));
+  });
+});
+
 describe('opening and closing registrations', () => {
   it('registration staff can open or close registrations but change nothing else', async () => {
     const r = doc(as('registrar').firestore(), 'content/registration');

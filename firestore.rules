@@ -70,6 +70,38 @@ service cloud.firestore {
       allow delete: if isEditor();
     }
 
+    // Events: public once published; editors manage them.
+    match /events/{id} {
+      allow read: if resource.data.published == true || isEditor();
+      allow create, update: if isEditor()
+        && request.resource.data.keys().hasOnly(['title', 'date', 'time', 'venue', 'region', 'details', 'ticketUrl', 'image', 'published', 'createdAt', 'updatedAt'])
+        && str(request.resource.data.title, 3, 140)
+        && request.resource.data.date is string && request.resource.data.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && str(request.resource.data.time, 0, 20)
+        && str(request.resource.data.venue, 0, 200)
+        && str(request.resource.data.region, 0, 80)
+        && str(request.resource.data.details, 0, 3000)
+        && (request.resource.data.ticketUrl == '' || (str(request.resource.data.ticketUrl, 10, 300) && request.resource.data.ticketUrl.matches('^https://[^ ]+$')))
+        && request.resource.data.published is bool
+        && storageUrl(request.resource.data.image);
+      allow delete: if isEditor();
+    }
+
+    // Results tables: public once published; editors and registration staff manage them.
+    match /results/{id} {
+      allow read: if resource.data.published == true || isEditor() || isRegistrar();
+      allow create, update: if (isEditor() || isRegistrar())
+        && request.resource.data.keys().hasOnly(['season', 'category', 'stage', 'label', 'qualify', 'rows', 'published', 'createdAt', 'updatedAt'])
+        && request.resource.data.season is int && request.resource.data.season >= 2020 && request.resource.data.season <= 2100
+        && str(request.resource.data.category, 1, 60)
+        && request.resource.data.stage in ['league', 'regional', 'finals']
+        && str(request.resource.data.label, 0, 120)
+        && request.resource.data.qualify is int && request.resource.data.qualify >= 0 && request.resource.data.qualify <= 100
+        && request.resource.data.rows is list && request.resource.data.rows.size() >= 1 && request.resource.data.rows.size() <= 300
+        && request.resource.data.published is bool;
+      allow delete: if isEditor() || isRegistrar();
+    }
+
     match /gallery/{id} {
       allow read: if true;
       allow create, update: if isEditor()

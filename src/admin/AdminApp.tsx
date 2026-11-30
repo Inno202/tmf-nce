@@ -16,6 +16,8 @@ const NewsAdmin = lazy(() => import('./NewsAdmin'));
 const GalleryAdmin = lazy(() => import('./GalleryAdmin'));
 const SponsorsAdmin = lazy(() => import('./SponsorsAdmin'));
 const Staff = lazy(() => import('./Staff'));
+const EventsAdmin = lazy(() => import('./EventsAdmin'));
+const ResultsAdmin = lazy(() => import('./ResultsAdmin'));
 
 type Item = { to: string; label: string; allow: (r?: Role) => boolean };
 const ITEMS: Item[] = [
@@ -25,6 +27,8 @@ const ITEMS: Item[] = [
   { to: 'sheets', label: 'Music sheets', allow: canEdit },
   { to: 'content', label: 'Page content', allow: canEdit },
   { to: 'news', label: 'News', allow: canEdit },
+  { to: 'events', label: 'Events', allow: canEdit },
+  { to: 'results', label: 'Results', allow: r => canEdit(r) || canRegistrar(r) },
   { to: 'gallery', label: 'Gallery', allow: canEdit },
   { to: 'sponsors', label: 'Sponsors', allow: canEdit },
   { to: 'staff', label: 'Staff and roles', allow: r => r === 'ADMIN' },
@@ -107,6 +111,8 @@ export default function AdminApp() {
             {canEdit(role) && <Route path="sheets" element={<Sheets />} />}
             {canEdit(role) && <Route path="content" element={<ContentEditor />} />}
             {canEdit(role) && <Route path="news" element={<NewsAdmin />} />}
+            {canEdit(role) && <Route path="events" element={<EventsAdmin />} />}
+            {(canEdit(role) || canRegistrar(role)) && <Route path="results" element={<ResultsAdmin />} />}
             {canEdit(role) && <Route path="gallery" element={<GalleryAdmin />} />}
             {canEdit(role) && <Route path="sponsors" element={<SponsorsAdmin />} />}
             {role === 'ADMIN' && <Route path="staff" element={<Staff />} />}

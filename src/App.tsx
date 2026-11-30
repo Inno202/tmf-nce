@@ -16,6 +16,8 @@ const Gallery = lazy(() => import('./pages/Gallery'));
 const News = lazy(() => import('./pages/News'));
 const NewsPost = lazy(() => import('./pages/NewsPost'));
 const Sponsors = lazy(() => import('./pages/Sponsors'));
+const Events = lazy(() => import('./pages/Events'));
+const Results = lazy(() => import('./pages/Results'));
 const Contact = lazy(() => import('./pages/Contact'));
 const Register = lazy(() => import('./pages/Register'));
 const Account = lazy(() => import('./pages/Account'));
@@ -85,6 +87,8 @@ export default function App() {
                   <Route path="/news" element={<News />} />
                   <Route path="/news/:id" element={<NewsPost />} />
                   <Route path="/sponsors" element={<Sponsors />} />
+                  <Route path="/events" element={<Events />} />
+                  <Route path="/results" element={<Results />} />
                   <Route path="/contact" element={<Contact />} />
                   <Route path="/register" element={<Register />} />
                   <Route path="/account" element={<RequireAuth><Account /></RequireAuth>} />
