@@ -8,6 +8,7 @@ import { useTitle } from '../lib/useTitle';
 import { RichText, safeUrl } from '../lib/text';
 import { useContent, str } from '../content/store';
 import { ChevronDown } from 'lucide-react';
+import { SAMPLE_SONGS } from '../content/sampleSheets';
 
 export const GENERAL = '_all';
 
@@ -19,8 +20,24 @@ const TYPE_STYLE: Record<string, string> = {
 
 export default function SongList() {
   useTitle('Prescribed music');
-  const sheets = useLive<Sheet>(qPublishedSheets(), []);
-  const cats = useLive<Category>(qCategories(), []);
+  const live = useLive<Sheet>(qPublishedSheets(), []);
+  const liveCats = useLive<Category>(qCategories(), []);
+  // Until real music is published, TMF's 2026 song list shows as a sample (names only).
+  const sample = !live.loading && live.data.length === 0;
+  const { sheets, cats } = useMemo(() => {
+    if (!sample) return { sheets: live, cats: liveCats };
+    const extra: Category[] = [];
+    const idFor = (name: string) => {
+      const key = name.split(' ')[0].toLowerCase();
+      const found = liveCats.data.find(c => c.name.toLowerCase().startsWith(key)) || extra.find(c => c.name === name);
+      if (found) return found.id;
+      const c = { id: `sample-${key}`, name, description: '', open: true, order: 100 + extra.length } as Category;
+      extra.push(c);
+      return c.id;
+    };
+    const data = SAMPLE_SONGS.map((x, i) => ({ id: `sample-${i}`, title: x.title, composer: x.composer, type: 'Western', categoryId: idFor(x.category), year: 2026, url: '', path: '', size: 0, published: true }) as Sheet);
+    return { sheets: { ...live, data: data }, cats: { ...liveCats, data: [...liveCats.data, ...extra] } };
+  }, [sample, live, liveCats]);
   const music = useContent('music');
   const years = useMemo(() => [...new Set(sheets.data.map(s => s.year))].sort((a, b) => b - a), [sheets.data]);
   const [year, setYear] = useState<number | null>(null);
@@ -47,6 +64,9 @@ export default function SongList() {
     <>
       <PageHero title="Prescribed music" image="photos/choir-theatre.webp" />
       <section className="section container-page">
+        {sample && (
+          <p className="mb-8 rounded-2xl bg-gold/15 text-gold-deep px-5 py-4"><span className="font-medium">Sample list.</span> The 2026 song names from TMF's current list, without the music files. Downloads appear here once the sheet music is uploaded.</p>
+        )}
         {str(music, 'text') && (
           <details className="panel mb-10 group/rules">
             <summary className="cursor-pointer list-none flex items-center justify-between gap-4 min-h-[44px]">
@@ -120,7 +140,7 @@ function SheetRow({ sheet }: { sheet: Sheet }) {
           <p className="text-sm text-ink-soft mt-0.5">
             <span className={`chip mr-2 ${TYPE_STYLE[sheet.type] || TYPE_STYLE.Other}`}>{sheet.type}</span>
             {credit && <span className="mr-2">{credit}</span>}
-            <span className="num">PDF, {fileSize(sheet.size)}</span>
+            {sheet.url ? <span className="num">PDF, {fileSize(sheet.size)}</span> : <span>Sheet music to follow</span>}
           </p>
         </div>
       </div>
