@@ -6,10 +6,12 @@ export const LOGO = `${base}brand/logo.webp`;
 export function Logo({ className = 'h-12 w-auto' }: { className?: string }) {
   return (
     <img
-      src={LOGO}
+      src={`${base}brand/logo-sm.webp`}
+      srcSet={`${base}brand/logo-sm.webp 240w, ${LOGO} 480w`}
+      sizes="(min-width: 640px) 120px, 100px"
       alt="Tiro Mpane Foundation National Choral Eisteddfod"
       width={480}
-      height={480}
+      height={410}
       className={className}
       decoding="async"
     />

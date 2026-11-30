@@ -63,7 +63,7 @@ function Shell({ children }: { children: ReactNode }) {
   return (
     <>
       <Navbar />
-      <main id="main" className="min-h-[60vh]">{children}</main>
+      <main id="main" className="min-h-[100svh]">{children}</main>
       <Footer />
     </>
   );

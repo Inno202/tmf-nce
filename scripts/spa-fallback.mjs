@@ -1,7 +1,8 @@
 // GitHub Pages has no server routing. Serving the app for unknown addresses (404.html)
 // lets links like /tmf-nce/song-list open the right page directly.
-import { copyFileSync, writeFileSync } from 'node:fs';
-copyFileSync('dist/index.html', 'dist/404.html');
+import { readFileSync, writeFileSync } from 'node:fs';
+// (Without the home page's photo preload: other addresses have their own pictures.)
+writeFileSync('dist/404.html', readFileSync('dist/index.html', 'utf8').replace(/\s*<link rel="preload" as="image"[^>]*>/, ''));
 writeFileSync('dist/.nojekyll', '');
 // The domain GitHub Pages serves the site on (written as a CNAME file it reads).
 if (process.env.SITE_DOMAIN) writeFileSync('dist/CNAME', process.env.SITE_DOMAIN + '\n');

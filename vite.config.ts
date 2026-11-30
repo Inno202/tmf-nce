@@ -27,16 +27,55 @@ const csp = (mode: string) => [
   'upgrade-insecure-requests',
 ].join('; ');
 
+// The address the site is published at, for link previews (WhatsApp, Facebook, X).
+const siteUrl = process.env.SITE_DOMAIN ? `https://${process.env.SITE_DOMAIN}` : '';
+
+// Pages people link to directly. Each gets its own copy of the page shell, so search
+// engines and link previews get a normal answer instead of GitHub's "not found".
+const ROUTES = ['about', 'rules', 'prescribed-music', 'events', 'results', 'gallery', 'news', 'sponsors', 'contact', 'register', 'account', 'login', 'legal', 'admin'];
+// The header photo of each page, so the browser starts fetching it straight away.
+const HERO: Record<string, string> = {
+  '': 'stage-black', about: 'choir-coral', rules: 'choir-rehearsal', 'prescribed-music': 'choir-theatre', events: 'orchestra-choir',
+  results: 'stage-eswatini', gallery: 'stage-eswatini', news: 'stage-black', sponsors: 'choir-red', contact: 'choir-navy', register: 'choir-white',
+};
+const preload = (route: string) => {
+  const h = HERO[route];
+  return h ? `<link rel="preload" as="image" href="/photos/${h}.webp" imagesrcset="/photos/${h}-sm.webp 800w, /photos/${h}.webp 1600w" imagesizes="100vw" fetchpriority="high" />\n    ` : '';
+};
+let outDir = 'dist';
+const routesPlugin = (): Plugin => ({
+  name: 'tmf-route-pages',
+  apply: 'build',
+  configResolved(c) { outDir = c.build.outDir; },
+  async closeBundle() {
+    const fs = await import('node:fs');
+    const path = await import('node:path');
+    const out = path.resolve(outDir);
+    const index = path.join(out, 'index.html');
+    if (!fs.existsSync(index)) return;
+    const html = fs.readFileSync(index, 'utf8');
+    for (const r of ROUTES) {
+      fs.mkdirSync(path.join(out, r), { recursive: true });
+      fs.writeFileSync(path.join(out, r, 'index.html'), html
+        .replace('<meta property="og:url" content="' + siteUrl + '/" />', '<meta property="og:url" content="' + siteUrl + '/' + r + '" />')
+        .replace('</title>', '</title>\n    ' + preload(r).trim()));
+    }
+    fs.writeFileSync(index, html.replace('</title>', '</title>\n    ' + preload('').trim()));
+  },
+});
+
 const cspPlugin = (mode: string): Plugin => ({
   name: 'tmf-csp',
   apply: 'build',
   transformIndexHtml: (html) =>
-    html.replace('<meta charset="UTF-8" />', `<meta charset="UTF-8" />\n    <meta http-equiv="Content-Security-Policy" content="${csp(mode)}" />${noindex ? '\n    <meta name="robots" content="noindex, nofollow" />' : ''}`),
+    html
+      .replace('<meta charset="UTF-8" />', `<meta charset="UTF-8" />\n    <meta http-equiv="Content-Security-Policy" content="${csp(mode)}" />${noindex ? '\n    <meta name="robots" content="noindex, nofollow" />' : ''}`)
+      .replace('<meta property="og:type" content="website" />', `<meta property="og:type" content="website" />${siteUrl ? `\n    <meta property="og:url" content="${siteUrl}/" />\n    <meta property="og:image" content="${siteUrl}/og.jpg" />\n    <meta property="og:image:width" content="1200" />\n    <meta property="og:image:height" content="630" />\n    <meta property="og:image:alt" content="A choir on the TMF-NCE stage: Thousands of voices. One stage." />` : ''}\n    <meta name="twitter:card" content="summary_large_image" />`),
 });
 
 export default defineConfig(({ mode }) => ({
   base,
-  plugins: [react(), tailwindcss(), cspPlugin(mode)],
+  plugins: [react(), tailwindcss(), cspPlugin(mode), routesPlugin()],
   build: {
     // Firebase (sign-in, database, files) is one cached chunk, about 210 KB compressed.
     chunkSizeWarningLimit: 900,

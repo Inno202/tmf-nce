@@ -45,9 +45,7 @@ export default function SongList() {
     <>
       <PageHero title="Prescribed music" image="photos/choir-theatre.webp" />
       <section className="section container-page">
-        {sample && (
-          <p className="mb-8 rounded-2xl bg-gold/15 text-gold-deep px-5 py-4"><span className="font-medium">Sample list.</span> Test music for showing how the system works: song names only, without the music files. It is replaced when the real sheet music is uploaded.</p>
-        )}
+
         {str(music, 'text') && (
           <details className="panel mb-10 group/rules">
             <summary className="cursor-pointer list-none flex items-center justify-between gap-4 min-h-[44px]">
@@ -88,6 +86,9 @@ export default function SongList() {
         </div>
 
         <div className="mt-10 space-y-6">
+        {sample && (
+          <p className="rounded-2xl bg-gold/15 text-gold-deep px-5 py-4"><span className="font-medium">Sample list.</span> Test music for showing how the system works: song names only, without the music files. It is replaced when the real sheet music is uploaded.</p>
+        )}
           {loading && [0, 1].map(i => <div key={i} className="skeleton h-48" />)}
           {!loading && groups.length === 0 && (
             <div className="panel text-center py-14">             <p className="h3">{sheets.data.length ? 'No music matches your choice' : closed ? `The ${seasonOf(reg)} season has closed` : 'The music will be published here soon'}</p>
