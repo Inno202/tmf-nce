@@ -66,8 +66,8 @@ export function ImageButton({ folder, onDone, label = 'Upload photo', multiple =
 /** One photo field: preview, replace, remove. */
 export function ImageField({ value, onChange, folder }: { value: string; onChange: (url: string) => void; folder: string }) {
   return (
-    <div className="flex flex-col sm:flex-row gap-4 sm:items-center">
-      <div className="frame w-full sm:w-48 aspect-[4/3] shrink-0 flex items-center justify-center">
+    <div className="flex flex-row gap-4 items-center">
+      <div className="frame w-32 sm:w-40 aspect-[4/3] shrink-0 flex items-center justify-center">
         {value ? <img src={resolveImg(value)} alt="" className="w-full h-full object-cover" /> : <span className="text-sm text-ink-soft">No photo</span>}
       </div>
       <div className="even-row sm-natural">

@@ -111,22 +111,22 @@ function EventDialog({ event, onClose }: { event: EventItem | 'new' | null; onCl
   return (
     <dialog ref={dialog} className="confirm-dialog !w-[min(46rem,calc(100vw-1.5rem))] max-h-[calc(100dvh-1.5rem)]" onCancel={e => { e.preventDefault(); onClose(); }} aria-labelledby="event-title">
       {event && (
-        <form onSubmit={submit} noValidate className="p-6 sm:p-8 grid gap-5 sm:grid-cols-2">
-          <div className="flex items-start justify-between gap-4 sm:col-span-2">
+        <form onSubmit={submit} noValidate className="p-6 sm:p-8 grid gap-5 grid-cols-2">
+          <div className="flex items-start justify-between gap-4 col-span-2">
             <h2 id="event-title" className="h3-lg">{current ? 'Edit event' : 'New event'}</h2>
             <button type="button" className="icon-btn -mr-2 -mt-2" onClick={onClose} aria-label="Close"><X size={22} aria-hidden="true" /></button>
           </div>
-          <label className="block sm:col-span-2"><span className="label">Title</span><input className="field" value={f.title} onChange={set('title')} maxLength={140} placeholder="Gauteng Regional Eliminations" /></label>
+          <label className="block col-span-2"><span className="label">Title</span><input className="field" value={f.title} onChange={set('title')} maxLength={140} placeholder="Gauteng Regional Eliminations" /></label>
           <label className="block"><span className="label">Date</span><input className="field num" type="date" value={f.date} onChange={set('date')} /></label>
-          <label className="block"><span className="label">Start time (optional)</span><input className="field num" type="time" value={f.time} onChange={set('time')} /></label>
-          <label className="block sm:col-span-2"><span className="label">Venue</span><input className="field" value={f.venue} onChange={set('venue')} maxLength={200} placeholder="ZK Matthews Hall, UNISA, Pretoria" /></label>
-          <label className="block"><span className="label">Region or cluster (optional)</span><input className="field" value={f.region} onChange={set('region')} maxLength={80} /></label>
-          <label className="block"><span className="label">Ticket link (optional)</span><input className="field" type="url" inputMode="url" value={f.ticketUrl} onChange={set('ticketUrl')} maxLength={300} placeholder="https://www.webtickets.co.za/…" /></label>
-          <label className="block sm:col-span-2"><span className="label">Details (optional)</span><textarea className="field" rows={5} value={f.details} onChange={set('details')} maxLength={3000} /><span className="hint block">A blank line starts a new paragraph. Start lines with "- " for a list.</span></label>
-          <div className="sm:col-span-2"><span className="label">Poster</span><ImageField value={f.image} onChange={url => setF(s => ({ ...s, image: url }))} folder="photos/events" /></div>
-          <label className="flex items-center gap-3 min-h-[44px] sm:col-span-2"><input type="checkbox" className="w-5 h-5 accent-red" checked={f.published} onChange={e => setF(s => ({ ...s, published: e.target.checked }))} /> Publish on the website</label>
-          {error && <p className="error-text !mt-0 sm:col-span-2" role="alert">{error}</p>}
-          <div className="dialog-actions even-cols sm:flex sm:justify-end sm:col-span-2">
+          <label className="block"><span className="label">Start time</span><input className="field num" type="time" value={f.time} onChange={set('time')} /></label>
+          <label className="block col-span-2"><span className="label">Venue</span><input className="field" value={f.venue} onChange={set('venue')} maxLength={200} placeholder="ZK Matthews Hall, UNISA, Pretoria" /></label>
+          <label className="block col-span-2 sm:col-span-1"><span className="label">Region or cluster (optional)</span><input className="field" value={f.region} onChange={set('region')} maxLength={80} /></label>
+          <label className="block col-span-2 sm:col-span-1"><span className="label">Ticket link (optional)</span><input className="field" type="url" inputMode="url" value={f.ticketUrl} onChange={set('ticketUrl')} maxLength={300} placeholder="https://www.webtickets.co.za/…" /></label>
+          <label className="block col-span-2"><span className="label">Details (optional)</span><textarea className="field" rows={3} value={f.details} onChange={set('details')} maxLength={3000} /><span className="hint block">A blank line starts a new paragraph. Start lines with "- " for a list.</span></label>
+          <div className="col-span-2"><span className="label">Poster</span><ImageField value={f.image} onChange={url => setF(s => ({ ...s, image: url }))} folder="photos/events" /></div>
+          <label className="flex items-center gap-3 min-h-[44px] col-span-2"><input type="checkbox" className="w-5 h-5 accent-red" checked={f.published} onChange={e => setF(s => ({ ...s, published: e.target.checked }))} /> Publish on the website</label>
+          {error && <p className="error-text !mt-0 col-span-2" role="alert">{error}</p>}
+          <div className="dialog-actions even-cols sm:flex sm:justify-end col-span-2">
             <button type="button" className="btn btn-outline" onClick={onClose}>Cancel</button>
             <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? <><Spinner label="Saving" /> Saving</> : 'Save'}</button>
           </div>

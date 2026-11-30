@@ -198,13 +198,16 @@
   /* Pop-ups stay compact: tighter padding, a modest title, 44px fields (text stays 16px
      so iPhones do not zoom), and the Save/Cancel row pinned to the bottom while the
      content scrolls. */
-  .confirm-dialog { max-height: calc(100dvh - 1.5rem); overscroll-behavior: contain; }
+  .confirm-dialog { max-height: min(85dvh, 50rem) !important; overscroll-behavior: contain; }
   .confirm-dialog > form, .confirm-dialog > div { padding: 1.25rem !important; gap: 1rem !important; }
   @media (min-width: 640px) { .confirm-dialog > form, .confirm-dialog > div { padding: 1.5rem !important; } }
   .confirm-dialog > form.flex, .confirm-dialog > div.flex { padding: 0 !important; gap: 0 !important; }
   .confirm-dialog :is(h2, h3).h3-lg, .confirm-dialog h2.h3 { font-size: 1.25rem; line-height: 1.3; }
   @media (min-width: 640px) { .confirm-dialog :is(h2, h3).h3-lg, .confirm-dialog h2.h3 { font-size: 1.375rem; } }
-  .confirm-dialog .field:not(textarea) { min-height: 44px; padding-top: .5rem; padding-bottom: .5rem; padding-left: .875rem; }
+  .confirm-dialog .field:not(textarea) { min-height: 42px; padding-top: .4rem; padding-bottom: .4rem; padding-left: .875rem; }
+  .confirm-dialog textarea.field { min-height: 4.5rem; padding: .6rem .875rem; }
+  .confirm-dialog .hint { margin-top: .25rem; font-size: .8125rem; }
+  .confirm-dialog .btn:not(.btn-sm) { min-height: 44px; }
   .confirm-dialog select.field { padding-right: 2.25rem; background-position: right .75rem center; }
   .confirm-dialog .label { margin-bottom: .25rem; }
   .dialog-actions { position: sticky; bottom: 0; z-index: 1; margin: 0 -1.25rem -1.25rem; padding: .75rem 1.25rem 1.25rem; background: #fff; border-top: 1px solid var(--color-line); }

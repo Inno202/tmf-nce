@@ -106,19 +106,19 @@ function NewsDialog({ post, onClose }: { post: NewsPost | 'new' | null; onClose:
   return (
     <dialog ref={dialog} className="confirm-dialog !w-[min(46rem,calc(100vw-1.5rem))] max-h-[calc(100dvh-1.5rem)]" onCancel={e => { e.preventDefault(); onClose(); }} aria-labelledby="news-title">
       {post && (
-        <form onSubmit={submit} noValidate className="p-6 sm:p-8 grid gap-5">
-          <div className="flex items-start justify-between gap-4">
+        <form onSubmit={submit} noValidate className="p-6 sm:p-8 grid gap-5 sm:grid-cols-2">
+          <div className="flex items-start justify-between gap-4 sm:col-span-2">
             <h2 id="news-title" className="h3-lg">{current ? 'Edit post' : 'New post'}</h2>
             <button type="button" className="icon-btn -mr-2 -mt-2" onClick={onClose} aria-label="Close"><X size={22} aria-hidden="true" /></button>
           </div>
-          <label className="block"><span className="label">Title</span><input className="field" value={f.title} onChange={set('title')} maxLength={140} /></label>
-          <label className="block sm:w-60"><span className="label">Date</span><input className="field num" type="date" value={f.date} onChange={set('date')} /></label>
-          <label className="block"><span className="label">Summary (on the news cards)</span><textarea className="field !min-h-[5rem]" rows={2} value={f.summary} onChange={set('summary')} maxLength={300} /></label>
-          <label className="block"><span className="label">Full story</span><textarea className="field" rows={10} value={f.body} onChange={set('body')} maxLength={20000} /><span className="hint block">A blank line starts a new paragraph. Start lines with "- " for a list.</span></label>
-          <div><span className="label">Photo</span><ImageField value={f.image} onChange={url => setF(s => ({ ...s, image: url }))} folder="photos/news" /></div>
-          <label className="flex items-center gap-3 min-h-[44px]"><input type="checkbox" className="w-5 h-5 accent-red" checked={f.published} onChange={e => setF(s => ({ ...s, published: e.target.checked }))} /> Publish on the website</label>
-          {error && <p className="error-text !mt-0" role="alert">{error}</p>}
-          <div className="dialog-actions even-cols sm:flex sm:justify-end">
+          <label className="block sm:col-span-2"><span className="label">Title</span><input className="field" value={f.title} onChange={set('title')} maxLength={140} /></label>
+          <label className="block"><span className="label">Date</span><input className="field num" type="date" value={f.date} onChange={set('date')} /></label>
+          <label className="block sm:col-span-2"><span className="label">Summary (on the news cards)</span><textarea className="field" rows={2} value={f.summary} onChange={set('summary')} maxLength={300} /></label>
+          <label className="block sm:col-span-2"><span className="label">Full story</span><textarea className="field" rows={6} value={f.body} onChange={set('body')} maxLength={20000} /><span className="hint block">A blank line starts a new paragraph. Start lines with "- " for a list.</span></label>
+          <div className="sm:col-span-2"><span className="label">Photo</span><ImageField value={f.image} onChange={url => setF(s => ({ ...s, image: url }))} folder="photos/news" /></div>
+          <label className="flex items-center gap-3 min-h-[44px] sm:col-span-2"><input type="checkbox" className="w-5 h-5 accent-red" checked={f.published} onChange={e => setF(s => ({ ...s, published: e.target.checked }))} /> Publish on the website</label>
+          {error && <p className="error-text !mt-0 sm:col-span-2" role="alert">{error}</p>}
+          <div className="dialog-actions sm:col-span-2 even-cols sm:flex sm:justify-end">
             <button type="button" className="btn btn-outline" onClick={onClose}>Cancel</button>
             <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? <><Spinner label="Saving" /> Saving</> : 'Save'}</button>
           </div>

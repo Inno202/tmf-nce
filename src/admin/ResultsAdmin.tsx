@@ -164,7 +164,7 @@ function TableDialog({ table, onClose }: { table: ResultTable | 'new' | null; on
                 {catNames.map(c => <option key={c}>{c}</option>)}
               </select>
             </label>
-            <label className="block"><span className="label">Round</span>
+            <label className={`block ${f.stage === 'league' ? '' : 'col-span-2 lg:col-span-1'}`}><span className="label">Round</span>
               <select className="field" value={f.stage} onChange={e => setF(s => ({ ...s, stage: e.target.value as ResultStage }))}>
                 {(Object.keys(STAGE_LABEL) as ResultStage[]).map(k => <option key={k} value={k}>{STAGE_LABEL[k]}</option>)}
               </select>
