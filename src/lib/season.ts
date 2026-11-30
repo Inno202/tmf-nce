@@ -13,10 +13,28 @@ export function finalsDate(reg: PageContent): string | null {
   return /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null;
 }
 
-/** When the finals start (09:00 on the day, as the rules set). */
+/** The first day of the finals: the first-day field when it is set and not after the last day. */
+export function finalsFirstDate(reg: PageContent): string | null {
+  const last = finalsDate(reg);
+  const v = typeof reg.finalsStartDate === 'string' ? reg.finalsStartDate.trim() : '';
+  if (!last) return null;
+  return /^\d{4}-\d{2}-\d{2}$/.test(v) && v <= last ? v : last;
+}
+
+/** When the finals start (09:00 on the first day, as the rules set). */
 export function finalsStartMs(reg: PageContent): number | null {
-  const d = finalsDate(reg);
+  const d = finalsFirstDate(reg);
   return d ? Date.parse(`${d}T09:00:00+02:00`) : null;
+}
+
+/** On a finals day: which day of how many (South African dates). Otherwise null. */
+export function finalsDay(reg: PageContent, now = Date.now()): { day: number; of: number } | null {
+  const first = finalsFirstDate(reg), last = finalsDate(reg);
+  if (!first || !last) return null;
+  const today = new Date(now + 2 * 3600e3).toISOString().slice(0, 10);
+  if (today < first || today > last) return null;
+  const n = (d: string) => Math.round(Date.parse(`${d}T00:00:00Z`) / DAY);
+  return { day: n(today) - n(first) + 1, of: n(last) - n(first) + 1 };
 }
 
 /** Seven days after the end of the finals day. */

@@ -113,6 +113,7 @@ export const SCHEMAS: PageSchema[] = [
       { key: 'open', label: 'Registrations are open', type: 'boolean', help: 'Also under Registered choirs: Close registrations.' },
       { key: 'closesAt', label: 'Close automatically at (South African time)', type: 'datetime', help: 'Registrations close by themselves at this date and time. Leave empty to close them only with the button.' },
       { key: 'season', label: 'Season (year)', type: 'text', max: 4, help: 'Registrations are filed under this year. When a new season starts, change it to the new year.' },
+      { key: 'finalsStartDate', label: 'National Finals (first day)', type: 'date', help: 'Leave empty if the finals are on one day. The Results page counts down to this day and shows "Game Day" on every finals day.' },
       { key: 'finalsDate', label: 'National Finals (last day)', type: 'date', help: 'The Results page counts down to it. Seven days later the season closes by itself: its music leaves the website and registration closes.' },
       { key: 'closes', label: 'Closing date (shown to choirs)', type: 'text', max: 60 },
       { key: 'fee', label: 'Registration fee (shown to choirs)', type: 'text', max: 40 },
@@ -255,6 +256,7 @@ export const DEFAULTS: Record<PageId, PageContent> = {
   registration: {
     open: true,
     season: '2026',
+    finalsStartDate: '',
     finalsDate: '',
     closesAt: '',
     closes: '31 July 2026 at midnight',

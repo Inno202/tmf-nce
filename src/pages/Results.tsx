@@ -9,8 +9,8 @@ import { withStarterResults } from '../content/useStarter';
 import { pct, placeName, rank, STAGE_LABEL } from '../lib/results';
 import { Eyebrow } from '../lib/text';
 import { useContent } from '../content/store';
-import { finalsStartMs, seasonOf } from '../lib/season';
-import { Countdown } from '../components/Countdown';
+import { finalsDay, finalsStartMs, seasonOf } from '../lib/season';
+import { Countdown, GameDay } from '../components/Countdown';
 import { useTitle } from '../lib/useTitle';
 
 export default function Results() {
@@ -18,6 +18,7 @@ export default function Results() {
   const live = withStarterResults(useLive<ResultTable>(qPublishedResults(), []));
   const reg = useContent('registration');
   const finals = finalsStartMs(reg);
+  const gameDay = finalsDay(reg);
   const cats = useLive<Category>(qCategories(), []);
   const seasons = useMemo(() => [...new Set(live.data.map(t => t.season))].sort((a, b) => b - a), [live.data]);
   const [seasonPick, setSeason] = useState<number | null>(null);
@@ -64,7 +65,9 @@ export default function Results() {
             <p className="text-ink-soft mt-2">League standings and winners appear after each round of the Eisteddfod.</p>
           </div>
         )}
-        {finals !== null && finals > Date.now() && <div className="mb-10"><Countdown to={finals} title={`The ${seasonOf(reg)} National Finals`} /></div>}
+        {gameDay
+          ? <div className="mb-10"><GameDay season={seasonOf(reg)} day={gameDay.day} of={gameDay.of} /></div>
+          : finals !== null && finals > Date.now() && <div className="mb-10"><Countdown to={finals} title={`The ${seasonOf(reg)} National Finals`} /></div>}
         {!live.loading && live.data.some(t => t.id.startsWith('sample-')) && (
           <p className="mb-8 rounded-2xl bg-gold/15 text-gold-deep px-5 py-4"><span className="font-medium">Sample results.</span> These choirs and scores are made up, to show how results will look. They disappear as soon as TMF publishes real results.</p>
         )}
