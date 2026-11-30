@@ -128,8 +128,18 @@ export interface Registration {
   status: RegStatus;
   pop?: ProofOfPayment | null;
   adminNote?: string;
+  /** Notices sent by the registrations team, oldest first (sent to many choirs at once). */
+  notices?: Notice[];
   createdAt: Timestamp;
   updatedAt: Timestamp;
+}
+
+export interface Notice {
+  text: string;
+  /** When it was sent (ISO date and time). */
+  at: string;
+  /** Who sent it (user id). */
+  by: string;
 }
 
 export interface Message {

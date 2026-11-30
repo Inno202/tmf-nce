@@ -16,7 +16,7 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const PHONE = /^[+\d][\d\s()-]{6,19}$/;
 
 /** A form in a native dialog: title on top, Save and Cancel kept visible at the bottom. */
-function FormDialog({ open, title, onClose, onSubmit, busy, children, saveLabel = 'Save' }: {
+export function FormDialog({ open, title, onClose, onSubmit, busy, children, saveLabel = 'Save' }: {
   open: boolean; title: string; onClose: () => void; onSubmit: (e: FormEvent) => void; busy: boolean; children: ReactNode; saveLabel?: string;
 }) {
   const ref = useRef<HTMLDialogElement>(null);

@@ -13,6 +13,7 @@ import { toast } from '../services/toast';
 import { confirmAction } from '../services/confirm';
 import { useTitle } from '../lib/useTitle';
 import { BankingDialog, ChoirDetailsDialog, ProfileDetails } from './AccountDialogs';
+import { formatWhen } from '../lib/data';
 
 export const STATUS_STYLE: Record<RegStatus, string> = {
   awaiting_payment: 'bg-gold/20 text-gold-deep',
@@ -167,6 +168,16 @@ function RegistrationCard({ reg }: { reg: Registration }) {
 
       {reg.status === 'verified' && (
         <p className="mt-6 rounded-2xl bg-green/10 text-green-deep px-5 py-4">Your payment is verified and your registration is complete.</p>
+      )}
+      {(reg.notices?.length ?? 0) > 0 && (
+        <div className="mt-6 rounded-2xl bg-sand px-5 py-4">
+          <p className="font-medium">Notices from the registrations team</p>
+          <ul className="mt-2 grid gap-3">
+            {[...reg.notices!].reverse().map((n, i) => (
+              <li key={i}><span className="num text-sm text-ink-soft block">{formatWhen(n.at)}</span><span className="whitespace-pre-line break-anywhere">{n.text}</span></li>
+            ))}
+          </ul>
+        </div>
       )}
       {reg.adminNote && (
         <div className={`mt-6 rounded-2xl px-5 py-4 ${reg.status === 'rejected' ? 'bg-red/5 text-red-deep' : 'bg-sand text-ink'}`} role="note">

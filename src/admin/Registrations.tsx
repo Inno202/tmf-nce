@@ -5,7 +5,7 @@ import { getDownloadURL, ref } from 'firebase/storage';
 import { X } from 'lucide-react';
 import { db, storage } from '../lib/firebase';
 import { useAuth } from '../lib/auth';
-import { fileSize, formatStamp, useLive } from '../lib/data';
+import { fileSize, formatStamp, formatWhen, useLive } from '../lib/data';
 import { qCategories, qRegistrations } from '../lib/queries';
 import { COUNTRIES, DEFAULT_COUNTRY, isPaid, place, PROVINCES, STATUS_LABEL, type Category, type Registration, type RegStatus } from '../lib/types';
 import { useContent, str } from '../content/store';
@@ -14,6 +14,7 @@ import { toast } from '../services/toast';
 import { confirmAction } from '../services/confirm';
 import { useBackToClose } from '../components/useBackToClose';
 import { AdminTitle } from './AdminApp';
+import { BulkNotice } from './BulkNotice';
 
 /** Payment filter: paid = verified; the rest split by what the team needs to do. */
 const PAYMENT = {
@@ -35,6 +36,7 @@ export default function Registrations() {
   const regs = useLive<Registration>(qRegistrations(season), [season]);
   const cats = useLive<Category>(qCategories(), []);
   const [openId, setOpenId] = useState<string | null>(null);
+  const [noticeOpen, setNoticeOpen] = useState(false);
   const [q, setQ] = useState('');
 
   // Filters live in the address, so a filtered list can be bookmarked or shared with a colleague.
@@ -140,8 +142,25 @@ export default function Registrations() {
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm text-ink-soft">
         <p><span className="num font-medium text-ink">{shown.length}</span> of <span className="num">{inCat.length}</span> {cat === 'all' ? 'choirs' : `${cat} choirs`} · <span className="num">{shown.filter(r => isPaid(r.status)).length}</span> paid</p>
-        {filtered && <button type="button" className="underline" onClick={() => { setQ(''); setParams(cat === 'all' ? {} : { cat }, { replace: true }); }}>Clear filters</button>}
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+          {filtered && <button type="button" className="underline min-h-[44px]" onClick={() => { setQ(''); setParams(cat === 'all' ? {} : { cat }, { replace: true }); }}>Clear filters</button>}
+          <button type="button" className="btn btn-sm btn-dark" onClick={() => setNoticeOpen(true)} disabled={!shown.some(r => r.status !== 'withdrawn')}>Send a notice to these choirs</button>
+        </div>
       </div>
+      <BulkNotice
+        open={noticeOpen}
+        onClose={() => setNoticeOpen(false)}
+        choirs={shown}
+        audience={[
+          pay === 'all' ? 'all' : PAYMENT[pay].label.toLowerCase(),
+          cat === 'all' ? 'choirs' : `${cat} choirs`,
+          country !== 'all' ? `from ${country}` : '',
+          province !== 'all' ? `in ${province}` : '',
+          q.trim() ? `matching "${q.trim()}"` : '',
+          `(${season} season)`,
+        ].filter(Boolean).join(' ')}
+        onOnlyPaid={() => setFilter('pay', 'paid')}
+      />
 
       <div className="mt-4">
         {(regs.loading || cats.loading) && <div className="skeleton h-64" />}
@@ -270,6 +289,16 @@ function RegistrationDialog({ reg, onClose }: { reg: Registration | null; onClos
             </div>
           )}
 
+          {(reg.notices?.length ?? 0) > 0 && (
+            <div className="mt-6">
+              <p className="label">Notices sent to this choir</p>
+              <ul className="grid gap-2">
+                {[...reg.notices!].reverse().map((n, i) => (
+                  <li key={i} className="rounded-xl bg-sand px-4 py-3 text-sm"><span className="num text-ink-soft block">{formatWhen(n.at)}</span><span className="whitespace-pre-line break-anywhere">{n.text}</span></li>
+                ))}
+              </ul>
+            </div>
+          )}
           <label className="block mt-6">
             <span className="label">Note to the choir (shown on their account)</span>
             <textarea id="admin-note" className="field !min-h-[6rem]" value={note} onChange={e => setNote(e.target.value)} maxLength={500} placeholder="For example: the amount on the proof of payment is R500; please pay the balance." />
@@ -288,3 +317,4 @@ function RegistrationDialog({ reg, onClose }: { reg: Registration | null; onClos
     </dialog>
   );
 }
+

@@ -188,6 +188,24 @@ describe('messages', () => {
   });
 });
 
+describe('notices to many choirs', () => {
+  const n = (by: string, text = 'Final date for proof of payment: 15 August 2026.') => ({ text, at: '2026-11-30T09:40:00.000Z', by });
+  it('registration staff can add a notice; choirs and editors cannot', async () => {
+    await assertSucceeds(setDoc(doc(as('alice').firestore(), `registrations/${REG_ID}`), regData('alice')));
+    const r = doc(as('registrar').firestore(), `registrations/${REG_ID}`);
+    await assertSucceeds(updateDoc(r, { notices: [n('registrar')], updatedAt: serverTimestamp(), reviewedBy: 'registrar' }));
+    await assertSucceeds(updateDoc(r, { notices: [n('registrar'), n('registrar', 'Thank you.')], updatedAt: serverTimestamp(), reviewedBy: 'registrar' }));
+    // Rewriting or dropping an earlier notice is refused.
+    await assertFails(updateDoc(r, { notices: [n('registrar', 'Changed'), n('registrar', 'Thank you.'), n('registrar', 'Third')], updatedAt: serverTimestamp(), reviewedBy: 'registrar' }));
+    await assertFails(updateDoc(r, { notices: [], updatedAt: serverTimestamp(), reviewedBy: 'registrar' }));
+    // Signed as someone else, or with the status changed in the same write, is refused.
+    await assertFails(updateDoc(r, { notices: [n('registrar'), n('registrar', 'Thank you.'), n('admin')], updatedAt: serverTimestamp(), reviewedBy: 'registrar' }));
+    await assertFails(updateDoc(r, { notices: [n('registrar'), n('registrar', 'Thank you.'), n('registrar', 'x')], status: 'verified', updatedAt: serverTimestamp(), reviewedBy: 'registrar' }));
+    await assertFails(updateDoc(doc(as('alice').firestore(), `registrations/${REG_ID}`), { notices: [n('alice')], updatedAt: serverTimestamp() }));
+    await assertFails(updateDoc(doc(as('editor').firestore(), `registrations/${REG_ID}`), { notices: [n('editor')], updatedAt: serverTimestamp(), reviewedBy: 'editor' }));
+  });
+});
+
 describe('one registration, several accounts', () => {
   const choir = () => env.authenticatedContext('choiracc', { email: 'Thabo@Example.com', email_verified: true });
   const unverified = () => env.authenticatedContext('pending', { email: 'thabo@example.com', email_verified: false });

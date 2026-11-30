@@ -103,3 +103,9 @@ export async function bundledFile(url: string, name: string): Promise<File> {
   const blob = await res.blob();
   return new File([blob], `${name}.webp`, { type: blob.type || 'image/webp' });
 }
+
+/** A notice's send time, e.g. "30 Nov 2026, 09:40". */
+export function formatWhen(iso: string) {
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? '' : d.toLocaleString('en-ZA', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+}
