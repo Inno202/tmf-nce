@@ -47,7 +47,7 @@ service cloud.firestore {
     match /content/{page} {
       allow read: if true;
       allow write: if isEditor()
-        && page in ['site', 'home', 'about', 'rules', 'registration', 'contact', 'legal']
+        && page in ['site', 'home', 'about', 'rules', 'registration', 'music', 'contact', 'legal']
         && request.resource.data.updatedBy == request.auth.uid;
     }
 

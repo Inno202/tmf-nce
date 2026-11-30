@@ -78,6 +78,8 @@ describe('content', () => {
     await assertFails(setDoc(doc(as('alice').firestore(), 'content/home'), { heroTitle: 'Hacked', updatedBy: 'alice' }));
     await assertFails(setDoc(doc(as('registrar').firestore(), 'content/home'), { heroTitle: 'x', updatedBy: 'registrar' }));
     await assertSucceeds(setDoc(doc(as('editor').firestore(), 'content/home'), { heroTitle: 'New', updatedBy: 'editor' }));
+    await assertSucceeds(setDoc(doc(as('editor').firestore(), 'content/music'), { title: 'Prescribed music', updatedBy: 'editor' }));
+    await assertFails(setDoc(doc(as('editor').firestore(), 'content/other'), { title: 'x', updatedBy: 'editor' }));
   });
   it('hidden music sheets are not readable by the public', async () => {
     await assertSucceeds(getDoc(doc(as(null).firestore(), 'sheets/pub')));

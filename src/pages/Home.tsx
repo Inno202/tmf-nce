@@ -88,13 +88,14 @@ export default function Home() {
             </li>
           ))}
         </ol>
+        {str(c, 'journeyText') && <RichText text={str(c, 'journeyText')} className="prose-tmf mt-10 lead max-w-3xl" />}
       </section>
 
       {/* Gallery */}
       {photos.data.length > 0 && (
         <section className="pb-16 md:pb-24 container-page">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <div><Eyebrow>Gallery</Eyebrow><h2 className="h2"><AccentTitle text={str(c, 'galleryTitle')} /></h2></div>
+            <div className="max-w-3xl"><Eyebrow>Gallery highlights</Eyebrow><h2 className="h2"><AccentTitle text={str(c, 'galleryTitle')} /></h2>{str(c, 'galleryText') && <p className="mt-4 text-ink-soft text-lg">{str(c, 'galleryText')}</p>}</div>
             <Link to="/gallery" className="text-link shrink-0">View the gallery <ArrowRight size={16} aria-hidden="true" /></Link>
           </div>
           <ul className="mt-8 grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4">
@@ -114,7 +115,7 @@ export default function Home() {
         <section className="bg-white border-y border-line">
           <div className="container-page section">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-              <div><Eyebrow>News</Eyebrow><h2 className="h2"><AccentTitle text={str(c, 'newsTitle')} /></h2></div>
+              <div className="max-w-3xl"><Eyebrow>News</Eyebrow><h2 className="h2"><AccentTitle text={str(c, 'newsTitle')} /></h2>{str(c, 'newsText') && <p className="mt-4 text-ink-soft text-lg">{str(c, 'newsText')}</p>}</div>
               <Link to="/news" className="text-link shrink-0">All news <ArrowRight size={16} aria-hidden="true" /></Link>
             </div>
             <div className="mt-10 grid gap-x-6 gap-y-10 md:grid-cols-3">
@@ -149,12 +150,10 @@ export default function Home() {
           )}
           <div className="relative px-6 sm:px-10 lg:px-14 py-14 md:py-20 grid gap-8 md:grid-cols-12 md:items-end">
             <div className="md:col-span-8">
-              <Eyebrow light>The stage is set</Eyebrow>
+              <Eyebrow light>The stage is set, are you ready?</Eyebrow>
               <h2 className="statement text-3xl sm:text-4xl lg:text-5xl"><AccentTitle text={str(c, 'ctaTitle')} /></h2>
-              <p className="mt-4 text-lg text-white/85 max-w-2xl">
-                {open ? str(c, 'ctaText') : str(reg, 'closedText')}
-                {open && str(reg, 'closes') && <> Registration closes <span className="num">{str(reg, 'closes')}</span>.</>}
-              </p>
+              <RichText text={open ? str(c, 'ctaText') : str(reg, 'closedText')} className="prose-tmf mt-4 text-lg text-white/85 max-w-2xl" />
+              {open && str(reg, 'closes') && <p className="mt-3 text-white/85">Registration closes <span className="num">{str(reg, 'closes')}</span>.</p>}
             </div>
             <div className="md:col-span-4 md:text-right">
               <Link to="/register" className="btn btn-light">{open ? 'Register your choir' : 'Registration'} <ArrowRight size={18} className="btn-arrow" aria-hidden="true" /></Link>

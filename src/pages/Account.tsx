@@ -81,7 +81,7 @@ function RegistrationCard({ reg }: { reg: Registration }) {
   const showBank = ['awaiting_payment', 'rejected'].includes(reg.status);
   const bank = [
     ['Bank', str(pay, 'bankName')], ['Account name', str(pay, 'accountName')], ['Account number', str(pay, 'accountNumber')],
-    ['Branch code', str(pay, 'branchCode')], ['Account type', str(pay, 'accountType')],
+    ['Branch code', str(pay, 'branchCode')], ['Account type', str(pay, 'accountType')], ['Swift code', str(pay, 'swift')],
   ].filter(([, v]) => v);
 
   const upload = async (file: File) => {

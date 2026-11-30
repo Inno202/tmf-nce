@@ -177,6 +177,7 @@
   .frame { @apply bg-sand rounded-3xl overflow-hidden; }
   .chip { @apply inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium; }
 
+  .prose-tmf { overflow-wrap: anywhere; }
   .prose-tmf p { @apply mb-4 leading-relaxed; }
   .prose-tmf p:last-child { @apply mb-0; }
   .prose-tmf ul { @apply list-disc pl-5 mb-4 space-y-1.5; }

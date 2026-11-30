@@ -5,7 +5,9 @@ import { useLive, fileSize } from '../lib/data';
 import { qCategories, qPublishedSheets } from '../lib/queries';
 import type { Category, Sheet } from '../lib/types';
 import { useTitle } from '../lib/useTitle';
-import { safeUrl } from '../lib/text';
+import { RichText, safeUrl } from '../lib/text';
+import { useContent, str } from '../content/store';
+import { ChevronDown } from 'lucide-react';
 
 export const GENERAL = '_all';
 
@@ -19,6 +21,7 @@ export default function SongList() {
   useTitle('Prescribed music');
   const sheets = useLive<Sheet>(qPublishedSheets(), []);
   const cats = useLive<Category>(qCategories(), []);
+  const music = useContent('music');
   const years = useMemo(() => [...new Set(sheets.data.map(s => s.year))].sort((a, b) => b - a), [sheets.data]);
   const [year, setYear] = useState<number | null>(null);
   const [params] = useSearchParams();
@@ -44,6 +47,15 @@ export default function SongList() {
     <>
       <PageHero title="Prescribed music" image="photos/choir-theatre.webp" />
       <section className="section container-page">
+        {str(music, 'text') && (
+          <details className="panel mb-10 group/rules">
+            <summary className="cursor-pointer list-none flex items-center justify-between gap-4 min-h-[44px]">
+              <h2 className="h3 text-2xl sm:text-3xl">{str(music, 'title') || 'Prescribed music and categories'}</h2>
+              <ChevronDown size={22} aria-hidden="true" className="shrink-0 transition-transform group-open/rules:rotate-180" />
+            </summary>
+            <RichText text={str(music, 'text')} className="prose-tmf mt-6 text-ink-soft max-w-3xl" />
+          </details>
+        )}
 
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div className={`even-row fit lg:flex-1 ${cats.data.length ? '' : 'hidden'}`} style={{ '--even-min': '7.5rem' } as React.CSSProperties} role="group" aria-label="Category">
