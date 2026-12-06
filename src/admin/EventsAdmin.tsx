@@ -53,7 +53,7 @@ export default function EventsAdmin() {
       <ul className="grid gap-3 grid-cols-[minmax(0,1fr)]">
         {events.data.map(e => (
           <li key={e.id} className="panel !p-4 flex items-center gap-4">
-            <div className="frame w-16 aspect-[3/4] shrink-0 !rounded-xl">{e.image && <img src={resolveImg(e.image)} alt="" className="w-full h-full object-cover" />}</div>
+            <div className="frame bg-sand w-16 aspect-[3/4] shrink-0 !rounded-xl">{e.image && <img src={resolveImg(e.image)} alt="" className="w-full h-full object-contain" />}</div>
             <div className="min-w-0 flex-grow">
               <p className="font-medium text-lg truncate">{e.title} {!e.published && <span className="chip bg-sand text-ink-soft align-middle">Draft</span>}</p>
               <p className="text-sm text-ink-soft"><span className="num">{formatDate(e.date)}</span>{e.venue ? ` · ${e.venue}` : ''}</p>
