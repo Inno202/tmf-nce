@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { onSnapshot, type DocumentData, type Query } from 'firebase/firestore';
 import { deleteObject, getDownloadURL, ref, uploadBytesResumable } from 'firebase/storage';
 import { storage } from './firebase';
+import { isCloudinaryPath } from './cloudinary';
 
 export interface Live<T> { data: T[]; loading: boolean; error: string | null }
 
@@ -58,7 +59,8 @@ export function uploadFile(folder: string, file: File, onProgress?: (p: number) 
 }
 
 export async function removeFile(path?: string) {
-  if (!path) return;
+  // Cloudinary photos can only be deleted from the Cloudinary console (unsigned uploads cannot delete).
+  if (!path || isCloudinaryPath(path)) return;
   await deleteObject(ref(storage, path)).catch(err => {
     if (err?.code !== 'storage/object-not-found') throw err;
   });

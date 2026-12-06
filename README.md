@@ -81,6 +81,12 @@ npm run build        # static site in dist/
 19. Force HTTPS ............. Done: GitHub Pages serves HTTPS and the CSP upgrades any insecure request. **Needs you** on the custom domain: tick "Enforce HTTPS" in GitHub Pages settings.
 20. Scan dependencies ....... Done: `npm audit` reports 0 vulnerabilities (a gRPC library inside Firebase is pinned to its fixed version in `package.json` overrides). Run it again before each release.
 
+## Photos (Cloudinary)
+
+Every photo uploaded in Admin (events, gallery, news, sponsors, page photos) goes to Cloudinary, cloud `dpvkfc93p`, through the unsigned upload preset `tmf-nce`, into `tmf-nce/<part>`: `tmf-nce/events`, `tmf-nce/gallery`, `tmf-nce/news`, `tmf-nce/sponsors` and `tmf-nce/content/<page>`. Photos are served with `f_auto,q_auto`, so each browser gets a small modern format. The database rules only accept photo links from this cloud. Deleting a photo in Admin removes it from the site; delete the file itself in the Cloudinary console (Media Library) if you want the space back. Music sheets and proof-of-payment files stay in Firebase Storage, which is private.
+
+In Cloudinary (Settings > Upload > Upload presets > `tmf-nce`): keep **Signing mode: Unsigned**, leave the preset's folder empty (the site names the subfolder), and limit it to images (allowed formats `jpg, png, webp`, max file size about 10 MB).
+
 ## Starter photos and news
 
 The site ships with the Foundation's photos (`public/photos`, each in a 1600px and an 800px WebP) and with news posts for the 2026 eliminations and earlier seasons (`src/content/starter.ts`). They show on the website while the database has no gallery photos or news. In Admin > Gallery and Admin > News, one button adds them to the database (the pictures are uploaded to storage) so they can be edited, re-seasoned or removed like anything else.

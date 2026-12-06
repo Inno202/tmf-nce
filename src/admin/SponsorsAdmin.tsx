@@ -61,7 +61,7 @@ export default function SponsorsAdmin() {
               {s.website && <p className="text-sm text-ink-soft break-all">{s.website}</p>}
             </div>
             <div className="flex flex-wrap items-center gap-1 shrink-0">
-              <ImageButton folder="photos/sponsors" label={s.logo ? 'Replace logo' : 'Upload logo'} onDone={async (url, path) => { await updateDoc(doc(db, 'sponsors', s.id), { logo: url, path }); if (s.path) removeFile(s.path).catch(() => undefined); }} />
+              <ImageButton folder="sponsors" label={s.logo ? 'Replace logo' : 'Upload logo'} onDone={async (url, path) => { await updateDoc(doc(db, 'sponsors', s.id), { logo: url, path }); if (s.path) removeFile(s.path).catch(() => undefined); }} />
               <button type="button" className="icon-btn" onClick={() => move(i, -1)} disabled={i === 0} aria-label={`Move ${s.name} up`}><ArrowUp size={18} aria-hidden="true" /></button>
               <button type="button" className="icon-btn" onClick={() => move(i, 1)} disabled={i === sponsors.data.length - 1} aria-label={`Move ${s.name} down`}><ArrowDown size={18} aria-hidden="true" /></button>
               <button type="button" className="icon-btn text-red-deep" onClick={() => remove(s)} aria-label={`Remove ${s.name}`}><Trash2 size={18} aria-hidden="true" /></button>

@@ -78,7 +78,7 @@ export default function ContentEditor() {
       <div className="space-y-6 pb-28">
         {schema.fields.map(f => (
           <section key={f.key} className="panel">
-            <FieldInput field={f} value={draft[f.key]} onChange={v => setField(f.key, v)} folder={`photos/content/${pageId}`} />
+            <FieldInput field={f} value={draft[f.key]} onChange={v => setField(f.key, v)} folder={`content/${pageId}`} />
           </section>
         ))}
       </div>

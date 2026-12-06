@@ -8,6 +8,7 @@ import { resolveImg } from '../content/photos';
 import { lightbox } from '../services/lightbox';
 import { RichText, safeUrl } from '../lib/text';
 import { useTitle } from '../lib/useTitle';
+import { FinalsBanner } from '../components/Countdown';
 
 /** Today's date in South Africa (YYYY-MM-DD). */
 export const todaySA = () => new Date(Date.now() + 2 * 3600e3).toISOString().slice(0, 10);
@@ -22,6 +23,7 @@ export default function Events() {
     <>
       <PageHero title="Events" image="photos/orchestra-choir.webp" />
       <section className="section container-page">
+        <FinalsBanner className="mb-12" />
         {events.loading && <div className="skeleton h-72" />}
         {!events.loading && (
           <>

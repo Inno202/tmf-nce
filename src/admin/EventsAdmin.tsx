@@ -12,7 +12,7 @@ import { confirmAction } from '../services/confirm';
 import { useBackToClose } from '../components/useBackToClose';
 import { ImageField } from './Uploads';
 import { AdminTitle } from './AdminApp';
-import { Spinner } from '../components/Spinner';
+import { PublishActions, wantsPublish } from './PublishActions';
 import { todaySA } from '../pages/Events';
 
 const EMPTY = { title: '', date: todaySA(), time: '', venue: '', region: '', details: '', ticketUrl: '', image: '', published: true };
@@ -33,7 +33,7 @@ export default function EventsAdmin() {
     setImporting(null);
     toast.success('The events are added. Edit or hide them below.');
   };
-  const toggle = (e: EventItem) => updateDoc(doc(db, 'events', e.id), { published: !e.published }).then(() => toast.success(e.published ? 'Hidden from the website.' : 'Published.'), () => toast.error('Could not update. Try again.'));
+  const toggle = (e: EventItem) => updateDoc(doc(db, 'events', e.id), { published: !e.published }).then(() => toast.success(e.published ? 'Unpublished. It is a draft again.' : 'Published on the website.'), () => toast.error('Could not update. Try again.'));
   const remove = async (e: EventItem) => {
     if (!(await confirmAction({ title: `Delete "${e.title}"?`, message: 'This cannot be undone.', confirmLabel: 'Delete', tone: 'danger' }))) return;
     deleteDoc(doc(db, 'events', e.id)).then(() => toast.success('Deleted.'), () => toast.error('Could not delete. Try again.'));
@@ -59,7 +59,7 @@ export default function EventsAdmin() {
               <p className="text-sm text-ink-soft"><span className="num">{formatDate(e.date)}</span>{e.venue ? ` · ${e.venue}` : ''}</p>
             </div>
             <div className="flex shrink-0">
-              <button type="button" className="icon-btn" onClick={() => toggle(e)} aria-label={e.published ? `Hide ${e.title}` : `Publish ${e.title}`}>{e.published ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}</button>
+              <button type="button" className="icon-btn" onClick={() => toggle(e)} aria-label={e.published ? `Unpublish ${e.title}` : `Publish ${e.title}`}>{e.published ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}</button>
               <button type="button" className="icon-btn" onClick={() => setEditing(e)} aria-label={`Edit ${e.title}`}><Pencil size={18} aria-hidden="true" /></button>
               <button type="button" className="icon-btn text-red-deep" onClick={() => remove(e)} aria-label={`Delete ${e.title}`}><Trash2 size={18} aria-hidden="true" /></button>
             </div>
@@ -75,7 +75,7 @@ function EventDialog({ event, onClose }: { event: EventItem | 'new' | null; onCl
   const dialog = useRef<HTMLDialogElement>(null);
   const current = event && event !== 'new' ? event : null;
   const [f, setF] = useState(EMPTY);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<'draft' | 'publish' | null>(null);
   const [error, setError] = useState('');
   useBackToClose(!!event, onClose);
   const key = event === 'new' ? 'new' : event?.id || null;
@@ -91,20 +91,21 @@ function EventDialog({ event, onClose }: { event: EventItem | 'new' | null; onCl
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
+    const publish = wantsPublish(e);
     if (f.title.trim().length < 3) { setError('Enter a title.'); return; }
     if (!/^\d{4}-\d{2}-\d{2}$/.test(f.date)) { setError('Choose a date.'); return; }
     let ticketUrl = f.ticketUrl.trim();
     if (ticketUrl && !/^https?:\/\//i.test(ticketUrl)) ticketUrl = `https://${ticketUrl}`;
     if (ticketUrl && !/^https:\/\/[^\s]+\.[^\s]+$/i.test(ticketUrl.replace(/^http:/i, 'https:'))) { setError('Enter a full ticket link, e.g. https://www.webtickets.co.za'); return; }
     ticketUrl = ticketUrl.replace(/^http:/i, 'https:');
-    setBusy(true);
-    const data = { title: f.title.trim().slice(0, 140), date: f.date, time: f.time.trim().slice(0, 20), venue: f.venue.trim().slice(0, 200), region: f.region.trim().slice(0, 80), details: f.details.trim().slice(0, 3000), ticketUrl: ticketUrl.slice(0, 300), image: f.image, published: f.published, updatedAt: serverTimestamp() };
+    setBusy(publish ? 'publish' : 'draft');
+    const data = { title: f.title.trim().slice(0, 140), date: f.date, time: f.time.trim().slice(0, 20), venue: f.venue.trim().slice(0, 200), region: f.region.trim().slice(0, 80), details: f.details.trim().slice(0, 3000), ticketUrl: ticketUrl.slice(0, 300), image: f.image, published: publish, updatedAt: serverTimestamp() };
     try {
       if (current) await updateDoc(doc(db, 'events', current.id), data);
       else await addDoc(collection(db, 'events'), { ...data, createdAt: serverTimestamp() });
-      toast.success(f.published ? 'Saved and live on the website.' : 'Saved as a draft.');
+      toast.success(publish ? (current?.published ? 'Saved. The changes are live.' : 'Published on the website.') : current?.published ? 'Unpublished. It is a draft again.' : 'Saved as a draft. Only staff can see it.');
       onClose();
-    } catch { setError('Could not save. Try again.'); } finally { setBusy(false); }
+    } catch { setError('Could not save. Try again.'); } finally { setBusy(null); }
   };
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF(s => ({ ...s, [k]: e.target.value }));
 
@@ -123,13 +124,9 @@ function EventDialog({ event, onClose }: { event: EventItem | 'new' | null; onCl
           <label className="block col-span-2 sm:col-span-1"><span className="label">Region or cluster (optional)</span><input className="field" value={f.region} onChange={set('region')} maxLength={80} /></label>
           <label className="block col-span-2 sm:col-span-1"><span className="label">Ticket link (optional)</span><input className="field" type="url" inputMode="url" value={f.ticketUrl} onChange={set('ticketUrl')} maxLength={300} placeholder="https://www.webtickets.co.za/…" /></label>
           <label className="block col-span-2"><span className="label">Details (optional)</span><textarea className="field" rows={3} value={f.details} onChange={set('details')} maxLength={3000} /><span className="hint block">A blank line starts a new paragraph. Start lines with "- " for a list.</span></label>
-          <div className="col-span-2"><span className="label">Poster</span><ImageField value={f.image} onChange={url => setF(s => ({ ...s, image: url }))} folder="photos/events" /></div>
-          <label className="flex items-center gap-3 min-h-[44px] col-span-2"><input type="checkbox" className="w-5 h-5 accent-red" checked={f.published} onChange={e => setF(s => ({ ...s, published: e.target.checked }))} /> Publish on the website</label>
+          <div className="col-span-2"><span className="label">Poster</span><ImageField value={f.image} onChange={url => setF(s => ({ ...s, image: url }))} folder="events" /></div>
           {error && <p className="error-text !mt-0 col-span-2" role="alert">{error}</p>}
-          <div className="dialog-actions even-cols sm:flex sm:justify-end col-span-2">
-            <button type="button" className="btn btn-outline" onClick={onClose}>Cancel</button>
-            <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? <><Spinner label="Saving" /> Saving</> : 'Save'}</button>
-          </div>
+          <div className="col-span-2"><PublishActions live={!!current?.published} busy={busy} onClose={onClose} /></div>
         </form>
       )}
     </dialog>

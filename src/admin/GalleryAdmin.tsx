@@ -68,7 +68,7 @@ export default function GalleryAdmin() {
           <input className="field" list="albums" value={album} onChange={e => setAlbum(e.target.value)} maxLength={60} placeholder="For example: Gauteng Regional Eliminations" />
           <datalist id="albums">{albums.map(a => <option key={a} value={a} />)}</datalist>
         </label>
-        <div className="sm:col-span-2 lg:col-span-1"><ImageButton folder="photos/gallery" multiple label="Add photos" className="btn btn-primary w-full lg:w-auto" onDone={added} /></div>
+        <div className="sm:col-span-2 lg:col-span-1"><ImageButton folder="gallery" multiple label="Add photos" className="btn btn-primary w-full lg:w-auto" onDone={added} /></div>
       </div>
       <p className="text-sm text-ink-soft mb-8">New photos are filed under the season and event above. The gallery page groups photos by season, newest first; the first six also appear on the home page. Large photos are made smaller before upload.</p>
 

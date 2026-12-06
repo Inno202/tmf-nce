@@ -115,7 +115,7 @@ function NewsDialog({ post, onClose }: { post: NewsPost | 'new' | null; onClose:
           <label className="block"><span className="label">Date</span><input className="field num" type="date" value={f.date} onChange={set('date')} /></label>
           <label className="block sm:col-span-2"><span className="label">Summary (on the news cards)</span><textarea className="field" rows={2} value={f.summary} onChange={set('summary')} maxLength={300} /></label>
           <label className="block sm:col-span-2"><span className="label">Full story</span><textarea className="field" rows={6} value={f.body} onChange={set('body')} maxLength={20000} /><span className="hint block">A blank line starts a new paragraph. Start lines with "- " for a list.</span></label>
-          <div className="sm:col-span-2"><span className="label">Photo</span><ImageField value={f.image} onChange={url => setF(s => ({ ...s, image: url }))} folder="photos/news" /></div>
+          <div className="sm:col-span-2"><span className="label">Photo</span><ImageField value={f.image} onChange={url => setF(s => ({ ...s, image: url }))} folder="news" /></div>
           <label className="flex items-center gap-3 min-h-[44px] sm:col-span-2"><input type="checkbox" className="w-5 h-5 accent-red" checked={f.published} onChange={e => setF(s => ({ ...s, published: e.target.checked }))} /> Publish on the website</label>
           {error && <p className="error-text !mt-0 sm:col-span-2" role="alert">{error}</p>}
           <div className="dialog-actions sm:col-span-2 even-cols sm:flex sm:justify-end">

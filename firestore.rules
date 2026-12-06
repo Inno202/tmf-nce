@@ -20,7 +20,7 @@ service cloud.firestore {
     function phone(v) { return str(v, 7, 20) && v.matches('^[+0-9][0-9 ()-]{6,19}$'); }
     function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
     // A picture is an uploaded file, or one of the photos that ship with the website.
-    function storageUrl(v) { return v == '' || (str(v, 10, 1000) && v.matches('^https://(firebasestorage\\.googleapis\\.com|127\\.0\\.0\\.1:9199)/.*')) || (v is string && v.matches('^photos/[a-z0-9-]{2,60}[.]webp$')); }
+    function storageUrl(v) { return v == '' || (str(v, 10, 1000) && v.matches('^https://(firebasestorage\\.googleapis\\.com|127\\.0\\.0\\.1:9199|res\\.cloudinary\\.com/dpvkfc93p/image/upload)/.*')) || (v is string && v.matches('^photos/[a-z0-9-]{2,60}[.]webp$')); }
 
     // ---------- people ----------
     match /users/{uid} {

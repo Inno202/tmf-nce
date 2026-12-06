@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Trash2 } from 'lucide-react';
-import { checkFile, FILE_RULES, storageMessage, uploadFile } from '../lib/data';
+import { checkFile, FILE_RULES, storageMessage } from '../lib/data';
+import { uploadToCloudinary } from '../lib/cloudinary';
 import { toast } from '../services/toast';
 import { resolveImg } from '../content/photos';
 
@@ -25,10 +26,11 @@ export async function downscale(file: File, max = 2000): Promise<File> {
   }
 }
 
+/** Uploads a photo to Cloudinary, into tmf-nce/<folder> (e.g. tmf-nce/events). */
 export async function uploadImage(folder: string, file: File, onProgress?: (p: number) => void) {
   const problem = checkFile(file, 'image');
   if (problem) throw Object.assign(new Error(problem), { friendly: problem });
-  return uploadFile(folder, await downscale(file), onProgress);
+  return uploadToCloudinary(folder, await downscale(file), onProgress);
 }
 
 export function uploadError(err: unknown) {

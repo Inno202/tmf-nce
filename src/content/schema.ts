@@ -280,7 +280,7 @@ export const DEFAULTS: Record<PageId, PageContent> = {
     intro: 'Questions about registration, the rules or sponsorship? Send us a message and the team will get back to you.',
   },
   legal: {
-    updated: '30 November 2026',
+    updated: '6 December 2026',
     informationOfficer: '',
   },
 };

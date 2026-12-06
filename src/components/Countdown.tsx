@@ -1,6 +1,17 @@
 import '@fontsource/great-vibes/latin-400.css';
 import { useEffect, useState } from 'react';
-import { formatSA } from '../lib/season';
+import { finalsDay, finalsStartMs, formatSA, seasonOf } from '../lib/season';
+import { useContent } from '../content/store';
+
+/** Countdown to the National Finals, or the Game Day banner on each finals day. Nothing otherwise. */
+export function FinalsBanner({ className = '' }: { className?: string }) {
+  const reg = useContent('registration');
+  const start = finalsStartMs(reg);
+  const day = finalsDay(reg);
+  if (day) return <div className={className}><GameDay season={seasonOf(reg)} day={day.day} of={day.of} /></div>;
+  if (start === null || start <= Date.now()) return null;
+  return <div className={className}><Countdown to={start} season={seasonOf(reg)} /></div>;
+}
 
 /** Days, hours, minutes and seconds to the finals, ticking every second.
  *  Same card, heading and message styles as the Game Day banner; only the script lettering differs. */

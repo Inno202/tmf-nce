@@ -169,6 +169,10 @@ describe('gallery', () => {
     await assertSucceeds(addDoc(collection(as('editor').firestore(), 'gallery'), photo));
     await assertFails(addDoc(collection(as('editor').firestore(), 'gallery'), { ...photo, season: '2026' }));
     await assertFails(addDoc(collection(as('alice').firestore(), 'gallery'), photo));
+    // Photos on TMF's own Cloudinary cloud are accepted; other clouds and sites are not.
+    await assertSucceeds(addDoc(collection(as('editor').firestore(), 'gallery'), { ...photo, url: 'https://res.cloudinary.com/dpvkfc93p/image/upload/f_auto,q_auto/v1/tmf-nce/gallery/a.jpg' }));
+    await assertFails(addDoc(collection(as('editor').firestore(), 'gallery'), { ...photo, url: 'https://res.cloudinary.com/someone-else/image/upload/a.jpg' }));
+    await assertFails(addDoc(collection(as('editor').firestore(), 'gallery'), { ...photo, url: 'https://example.com/a.jpg' }));
   });
 });
 

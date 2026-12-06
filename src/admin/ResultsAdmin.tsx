@@ -14,6 +14,7 @@ import { confirmAction } from '../services/confirm';
 import { useBackToClose } from '../components/useBackToClose';
 import { AdminTitle } from './AdminApp';
 import { Spinner } from '../components/Spinner';
+import { PublishActions, wantsPublish } from './PublishActions';
 
 type Draft = { season: string; category: string; stage: ResultStage; label: string; qualify: string; published: boolean; rows: { choir: string; region: string; african: string; western: string }[] };
 const num = (v: string): number | null => { const t = v.trim().replace(',', '.').replace('%', ''); if (!t) return null; const n = Number(t); return Number.isFinite(n) ? Math.round(n * 100) / 100 : NaN; };
@@ -32,7 +33,7 @@ export default function ResultsAdmin() {
       toast.success('The results are added. Edit or hide them below.');
     } catch { toast.error('Could not add the results. Try again.'); } finally { setImporting(false); }
   };
-  const toggle = (t: ResultTable) => updateDoc(doc(db, 'results', t.id), { published: !t.published, updatedAt: serverTimestamp() }).then(() => toast.success(t.published ? 'Hidden from the website.' : 'Published.'), () => toast.error('Could not update. Try again.'));
+  const toggle = (t: ResultTable) => updateDoc(doc(db, 'results', t.id), { published: !t.published, updatedAt: serverTimestamp() }).then(() => toast.success(t.published ? 'Unpublished. It is a draft again.' : 'Published on the website.'), () => toast.error('Could not update. Try again.'));
   const remove = async (t: ResultTable) => {
     if (!(await confirmAction({ title: `Delete the ${t.category} ${STAGE_LABEL[t.stage].toLowerCase()} table?`, message: 'This cannot be undone.', confirmLabel: 'Delete', tone: 'danger' }))) return;
     deleteDoc(doc(db, 'results', t.id)).then(() => toast.success('Deleted.'), () => toast.error('Could not delete. Try again.'));
@@ -55,11 +56,11 @@ export default function ResultsAdmin() {
         {sorted.map(t => (
           <li key={t.id} className="panel !p-4 flex items-center gap-4">
             <div className="min-w-0 flex-grow">
-              <p className="font-medium text-lg break-words">{t.category} · {STAGE_LABEL[t.stage]}{t.label ? ` · ${t.label}` : ''} {!t.published && <span className="chip bg-sand text-ink-soft align-middle">Hidden</span>}</p>
+              <p className="font-medium text-lg break-words">{t.category} · {STAGE_LABEL[t.stage]}{t.label ? ` · ${t.label}` : ''} {!t.published && <span className="chip bg-sand text-ink-soft align-middle">Draft</span>}</p>
               <p className="text-sm text-ink-soft"><span className="num">{t.season}</span> season · <span className="num">{t.rows.length}</span> choirs{t.stage === 'league' && t.qualify ? <> · top <span className="num">{t.qualify}</span> qualify</> : null}</p>
             </div>
             <div className="flex shrink-0">
-              <button type="button" className="icon-btn" onClick={() => toggle(t)} aria-label={t.published ? 'Hide this table' : 'Publish this table'}>{t.published ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}</button>
+              <button type="button" className="icon-btn" onClick={() => toggle(t)} aria-label={t.published ? 'Unpublish this table' : 'Publish this table'}>{t.published ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}</button>
               <button type="button" className="icon-btn" onClick={() => setEditing(t)} aria-label="Edit this table"><Pencil size={18} aria-hidden="true" /></button>
               <button type="button" className="icon-btn text-red-deep" onClick={() => remove(t)} aria-label="Delete this table"><Trash2 size={18} aria-hidden="true" /></button>
             </div>
@@ -80,7 +81,7 @@ function TableDialog({ table, onClose }: { table: ResultTable | 'new' | null; on
   const season = str(reg, 'season') || String(new Date().getFullYear());
   const empty = (): Draft => ({ season, category: '', stage: 'league', label: '', qualify: '10', published: false, rows: [blankRow()] });
   const [f, setF] = useState<Draft>(empty);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<'draft' | 'publish' | null>(null);
   const [adding, setAdding] = useState(false);
   const [error, setError] = useState('');
   useBackToClose(!!table, onClose);
@@ -122,6 +123,7 @@ function TableDialog({ table, onClose }: { table: ResultTable | 'new' | null; on
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
+    const publish = wantsPublish(e);
     const year = Number(f.season);
     if (!Number.isInteger(year) || year < 2020 || year > 2100) { setError('Enter the season, e.g. 2026.'); return; }
     if (f.category.trim().length < 1) { setError('Choose the category.'); return; }
@@ -134,16 +136,16 @@ function TableDialog({ table, onClose }: { table: ResultTable | 'new' | null; on
     }
     if (!rows.length) { setError('Add at least one choir.'); return; }
     const qualify = f.stage === 'league' ? Math.max(0, Math.min(100, Math.floor(Number(f.qualify) || 0))) : 0;
-    const data = { season: year, category: f.category.trim().slice(0, 60), stage: f.stage, label: f.label.trim().slice(0, 120), qualify, rows, published: f.published, updatedAt: serverTimestamp() };
-    setBusy(true);
+    const data = { season: year, category: f.category.trim().slice(0, 60), stage: f.stage, label: f.label.trim().slice(0, 120), qualify, rows, published: publish, updatedAt: serverTimestamp() };
+    setBusy(publish ? 'publish' : 'draft');
     try {
       if (current) await updateDoc(doc(db, 'results', current.id), data);
       else await addDoc(collection(db, 'results'), { ...data, createdAt: serverTimestamp() });
-      toast.success(f.published ? 'Saved and live on the website.' : 'Saved. Publish it when it is final.');
+      toast.success(publish ? (current?.published ? 'Saved. The changes are live.' : 'Published on the website.') : current?.published ? 'Unpublished. It is a draft again.' : 'Saved as a draft. Publish it when it is final.');
       onClose();
     } catch (err) {
       setError((err as { code?: string }).code === 'permission-denied' ? 'The database refused the table. Make sure the latest database rules are published.' : 'Could not save. Try again.');
-    } finally { setBusy(false); }
+    } finally { setBusy(null); }
   };
 
   const catNames = [...new Set([...cats.data.map(c => c.name), ...(f.category && !cats.data.some(c => c.name === f.category) ? [f.category] : [])])];
@@ -216,12 +218,8 @@ function TableDialog({ table, onClose }: { table: ResultTable | 'new' | null; on
             </div>
           )}
 
-          <label className="flex items-center gap-3 min-h-[44px]"><input type="checkbox" className="w-5 h-5 accent-red" checked={f.published} onChange={e => setF(s => ({ ...s, published: e.target.checked }))} /> Publish on the website</label>
           {error && <p className="error-text !mt-0" role="alert">{error}</p>}
-          <div className="dialog-actions even-cols sm:flex sm:justify-end">
-            <button type="button" className="btn btn-outline" onClick={onClose}>Cancel</button>
-            <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? <><Spinner label="Saving" /> Saving</> : 'Save'}</button>
-          </div>
+          <PublishActions live={!!current?.published} busy={busy} onClose={onClose} />
         </form>
       )}
     </dialog>
