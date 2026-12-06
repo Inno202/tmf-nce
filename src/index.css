@@ -171,6 +171,17 @@
     font-size: max(16px, 1rem);
     transition: border-color .2s var(--ease-out), box-shadow .2s var(--ease-out);
   }
+  /* Fields always fit their column. iPhones give date and time pickers a fixed minimum
+     width, which pushed them past their column and over the field beside them. */
+  .field { min-width: 0; max-width: 100%; display: block; }
+  :where(label, div):has(> .field) { min-width: 0; }
+  input.field:is([type="date"], [type="time"], [type="datetime-local"], [type="month"]) {
+    -webkit-appearance: none; appearance: none; min-width: 0; text-align: left;
+  }
+  input.field::-webkit-date-and-time-value { text-align: left; min-height: 1.5em; }
+  /* Room for the whole date next to the picker icon on narrow phones (Android). */
+  input.field:is([type="date"], [type="time"]) { padding-left: .875rem; padding-right: .5rem; }
+  input.field::-webkit-calendar-picker-indicator { margin-left: .25rem; padding: 0; }
   .field::placeholder { color: #8A877F; }
   .field:focus { outline: none; border-color: var(--color-indigo); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-indigo) 18%, transparent); }
   .field[aria-invalid="true"] { border-color: var(--color-red-deep); }
