@@ -19,13 +19,15 @@ export default function Results() {
   const season = seasonPick ?? seasons[0];
   const inSeason = useMemo(() => live.data.filter(t => t.season === season), [live.data, season]);
 
-  // Categories in the order set in admin, then any others (e.g. older categories).
+  // Categories in the order set in admin. A season with older categories (2025: Standard,
+  // Large, Great Champions) uses the competition's usual order instead.
   const categories = useMemo(() => {
     const present = [...new Set(inSeason.map(t => t.category))];
-    const ordered = cats.data.map(c => c.name).filter(n => present.includes(n));
-    const usual = ['Tertiary', 'Advanced', 'Premier', 'Interdenominational', 'Great Champions'];
-    const rest = present.filter(n => !ordered.includes(n)).sort((x, y) => (usual.indexOf(x) + 1 || 99) - (usual.indexOf(y) + 1 || 99) || x.localeCompare(y));
-    return [...ordered, ...rest];
+    const admin = cats.data.map(c => c.name);
+    const usual = ['Standard', 'Large', 'Tertiary', 'Advanced', 'Premier', 'Interdenominational', 'Great Champions'];
+    const byUsual = (x: string, y: string) => (usual.indexOf(x) + 1 || 99) - (usual.indexOf(y) + 1 || 99) || x.localeCompare(y);
+    if (admin.length && present.every(n => admin.includes(n))) return admin.filter(n => present.includes(n));
+    return present.sort(byUsual);
   }, [inSeason, cats.data]);
   const [catPick, setCat] = useState<string | null>(null);
   const cat = catPick && categories.includes(catPick) ? catPick : categories[0];
@@ -92,7 +94,7 @@ export default function Results() {
                           <span className="font-medium text-lg block break-words">{r.choir}</span>
                           <span className="text-sm text-ink-soft block">{t.category} · {roundName(t)}{t.stage === 'league' && t.qualify > 0 && r.rank <= t.qualify ? ' · Qualified' : ''}{t.stage !== 'league' && placeName(t.stage, r.rank) ? ` · ${placeName(t.stage, r.rank)}` : ''}</span>
                         </span>
-                        {r.total !== null && <span className="num font-medium shrink-0">{pct(r.total)}</span>}
+                        {r.total !== null && <span className="num font-medium shrink-0">{pct(r.total, t.decimals)}</span>}
                       </button>
                     </li>
                   ))}
@@ -152,7 +154,7 @@ function ResultPanel({ table }: { table: ResultTable }) {
             <li key={i} className={`rounded-2xl p-5 ${r.rank === 1 ? 'bg-ink text-white' : 'bg-sand'}`}>
               <p className={`text-sm font-medium ${r.rank === 1 ? 'text-white/75' : 'text-red-deep'}`}>{placeName(table.stage, r.rank)}</p>
               <p className="font-display font-semibold text-xl mt-1 break-words">{r.choir}</p>
-              {(r.region || r.total !== null) && <p className={`text-sm mt-1 ${r.rank === 1 ? 'text-white/75' : 'text-ink-soft'}`}>{[r.region, r.total !== null ? pct(r.total) : ''].filter(Boolean).join(' · ')}</p>}
+              {(r.region || r.total !== null) && <p className={`text-sm mt-1 ${r.rank === 1 ? 'text-white/75' : 'text-ink-soft'}`}>{[r.region, r.total !== null ? pct(r.total, table.decimals) : ''].filter(Boolean).join(' · ')}</p>}
             </li>
           ))}
         </ol>
@@ -178,11 +180,11 @@ function ResultPanel({ table }: { table: ResultTable }) {
                     <span className="font-medium break-words">{r.choir}</span>
                     {q > 0 && r.rank <= q && <span className="chip bg-green/10 text-green-deep ml-2 align-middle">Qualified</span>}
                     {r.region && <span className="block text-sm text-ink-soft">{r.region}</span>}
-                    {pieces && <span className="block text-sm text-ink-soft sm:hidden num">Western {pct(r.western)} · African {pct(r.african)}</span>}
+                    {pieces && <span className="block text-sm text-ink-soft sm:hidden num">Western {pct(r.western, table.decimals)} · African {pct(r.african, table.decimals)}</span>}
                   </td>
-                  {pieces && <td className="py-3 pr-3 num text-right hidden sm:table-cell">{pct(r.western)}</td>}
-                  {pieces && <td className="py-3 pr-3 num text-right hidden sm:table-cell">{pct(r.african)}</td>}
-                  {scored && <td className="py-3 num text-right font-medium">{pct(r.total)}</td>}
+                  {pieces && <td className="py-3 pr-3 num text-right hidden sm:table-cell">{pct(r.western, table.decimals)}</td>}
+                  {pieces && <td className="py-3 pr-3 num text-right hidden sm:table-cell">{pct(r.african, table.decimals)}</td>}
+                  {scored && <td className="py-3 num text-right font-medium">{pct(r.total, table.decimals)}</td>}
                 </tr>
               ))}
             </tbody>

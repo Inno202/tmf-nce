@@ -98,6 +98,8 @@ export interface ResultTable {
   label: string;
   /** League tables: how many choirs at the top qualify for the National Finals (0 = none marked). */
   qualify: number;
+  /** Decimals shown, as on the official sheet (default 3). */
+  decimals?: number;
   rows: ResultRow[];
   published: boolean;
 }

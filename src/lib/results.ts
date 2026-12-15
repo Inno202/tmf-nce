@@ -40,7 +40,12 @@ export function placeName(stage: ResultStage, rank: number): string {
 }
 
 /** A score as on TMF's official sheets: three decimals (e.g. 83.505). */
-export const pct = (v: number | null) => (v === null ? '—' : v.toFixed(3));
+export const pct = (v: number | null, decimals = 3) => {
+  if (v === null) return '—';
+  const f = 10 ** decimals;
+  // Round half up like the official sheets (89.725 -> 89.73), despite binary floating point.
+  return (Math.round(v * f + 1e-7) / f).toFixed(decimals);
+};
 
 /** Tables in reading order: league, then regional rounds, then finals; by label. */
 export const tableOrder = (a: ResultTable, b: ResultTable) =>

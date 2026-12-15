@@ -7,10 +7,12 @@ import type { ResultTable } from '../lib/types';
  * Scores exactly as on the sheets; the website ranks by the average of Western and African.
  */
 const row = (choir: string, western: number, african: number) => ({ choir, region: '', western, african });
-const finals = (category: string, rows: ReturnType<typeof row>[]): ResultTable => ({
-  id: `finals-2026-${category.toLowerCase().replace(/\s+/g, '-')}`,
-  season: 2026, category, stage: 'finals', label: 'Mmabatho Convention Centre', qualify: 0, published: true, rows,
+const finals = (category: string, rows: ReturnType<typeof row>[], season = 2026, label = 'Mmabatho Convention Centre', decimals = 3): ResultTable => ({
+  id: `finals-${season}-${category.toLowerCase().replace(/\s+/g, '-')}`,
+  season, category, stage: 'finals', label, qualify: 0, decimals, published: true, rows,
 });
+/** 2025 sheets give marks and averages to two decimals. */
+const finals2025 = (category: string, rows: ReturnType<typeof row>[]) => finals(category, rows, 2025, '', 2);
 
 /** 2026 National Finals, 11 to 12 December 2026 (sheets dated 13 December 2026). */
 export const OFFICIAL_RESULTS: ResultTable[] = [
@@ -57,5 +59,47 @@ export const OFFICIAL_RESULTS: ResultTable[] = [
     row('Voices of the Nation', 76.49, 88.68),
     row('Pure Voices', 76.6, 84.34),
     row('SA Singers', 75.85, 80.06),
+  ]),
+
+  // 2025 National Finals (categories were Standard, Large and Great Champions).
+  // Names as on the sheets, in title case; "Capricon" and "Philhamonic" corrected.
+  finals2025('Standard', [
+    row('Pure Voices', 86.46, 90.77),
+    row('Capricorn Chorus', 84.7, 87.55),
+    row('WSU Mthatha Campus', 83.54, 86.99),
+    row('Chitungwiza Harmony Singers', 88, 82.06),
+    row('Northern Cape Chamber Choir', 82.72, 81.81),
+    row('Western Cape Police Choir', 79.35, 84.54),
+    row('Glorious Melodies', 82.32, 79.86),
+    row('CUT Welkom Campus', 82.72, 79.06),
+    row('Andante Chorus', 73.84, 84.96),
+    row('Umtshezi Midlands Ensemble', 73.08, 83.17),
+    row('Meadowlands Chorale', 80.37, 75.42),
+    row('African Serenade Choral Project', 73.79, 79.08),
+    row('Maikano Serenaders', 72.48, 76.64),
+    row('Gaborone Youth Singers', 71.27, 74.46),
+    row('Gaborone Philharmonic Voices', 64.87, 80.18),
+  ]),
+  // The Large sheet lists the African mark first; row() takes Western, then African.
+  finals2025('Large', [
+    row('KTM Choir', 91.72, 87.73),
+    row('Gauteng Choristers', 91.16, 84.64),
+    row('Mbabane Methodist Choir', 90.64, 83.27),
+    row('Manzini Choir', 85.78, 85.8),
+    row('Da Capo Chorus', 86.12, 84.24),
+    row('Free State Choristers', 87.92, 81.84),
+    row('Joyful Harmonies', 84.06, 85.68),
+    row('Ezibeleni Talent Development Choir', 87.4, 80),
+    row('NWU Serenaders', 85.94, 80.59),
+    row('Drakensberg Choristers', 82.17, 81.8),
+    row('Northern Cape Choristers', 81.24, 82.08),
+    row('Dolce Chorus', 84.6, 75.24),
+  ]),
+  finals2025('Great Champions', [
+    row("His Majesty's Correctional Services Choir", 93.8, 92.98),
+    row('Eastern Cape Police Choir', 90.2, 90.38),
+    row('Kopano Chorus', 90.1, 86.64),
+    row('Thabong Chorus', 86.2, 87.76),
+    row('Serumula Performing Arts Academy', 84.5, 85.68),
   ]),
 ];
