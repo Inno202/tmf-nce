@@ -4,6 +4,7 @@ import type { EventItem, NewsPost, Photo, ResultTable } from '../lib/types';
 import { STARTER_EVENTS, STARTER_NEWS, STARTER_PHOTOS, STARTER_RESULTS } from './starter';
 import { SAMPLE_RESULTS } from './sampleResults';
 import { OFFICIAL_RESULTS } from './officialResults';
+import { roundKey } from '../lib/results';
 
 /**
  * Until news and photos are added in the admin area (or when the database cannot be reached),
@@ -44,9 +45,8 @@ export function withStarterResults(live: Live<ResultTable>): Live<ResultTable> {
     if (live.loading) return live;
     const base = live.data.length ? live.data : STARTER_RESULTS;
     // Built-in official results, unless the database has a published table for the same round.
-    const key = (t: ResultTable) => `${t.season}|${t.category}|${t.stage}`;
-    const have = new Set(base.map(key));
-    const real = [...base, ...OFFICIAL_RESULTS.filter(t => !have.has(key(t)))];
+    const have = new Set(base.map(roundKey));
+    const real = [...base, ...OFFICIAL_RESULTS.filter(t => !have.has(roundKey(t)))];
     // Sample results fill any season with no real results yet, so the page can be previewed.
     const seasons = new Set(real.map(t => t.season));
     return { data: [...SAMPLE_RESULTS.filter(t => !seasons.has(t.season)), ...real], loading: false, error: null };

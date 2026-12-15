@@ -47,6 +47,12 @@ export const pct = (v: number | null, decimals = 3) => {
   return (Math.round(v * f + 1e-7) / f).toFixed(decimals);
 };
 
+/** Name of a round: a regional round by its label before ':' (e.g. "Cluster 2"), else the stage. */
+export const roundName = (t: ResultTable) => (t.stage === 'regional' && t.label ? t.label.split(':')[0].trim() : STAGE_LABEL[t.stage]);
+
+/** Identifies one round of one category in one season (a database table replaces a built-in one with the same key). */
+export const roundKey = (t: ResultTable) => `${t.season}|${t.category}|${t.stage}|${t.stage === 'regional' ? roundName(t).toLowerCase() : ''}`;
+
 /** Tables in reading order: league, then regional rounds, then finals; by label. */
 export const tableOrder = (a: ResultTable, b: ResultTable) =>
   ['finals', 'league', 'regional'].indexOf(a.stage) - ['finals', 'league', 'regional'].indexOf(b.stage) || a.label.localeCompare(b.label);

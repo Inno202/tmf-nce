@@ -100,13 +100,14 @@ service cloud.firestore {
     match /results/{id} {
       allow read: if resource.data.published == true || isEditor() || isRegistrar();
       allow create, update: if (isEditor() || isRegistrar())
-        && request.resource.data.keys().hasOnly(['season', 'category', 'stage', 'label', 'qualify', 'rows', 'published', 'createdAt', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['season', 'category', 'stage', 'label', 'qualify', 'decimals', 'rows', 'published', 'createdAt', 'updatedAt'])
         && request.resource.data.season is int && request.resource.data.season >= 2020 && request.resource.data.season <= 2100
         && str(request.resource.data.category, 1, 60)
         && request.resource.data.stage in ['league', 'regional', 'finals']
         && str(request.resource.data.label, 0, 120)
         && request.resource.data.qualify is int && request.resource.data.qualify >= 0 && request.resource.data.qualify <= 100
         && request.resource.data.rows is list && request.resource.data.rows.size() >= 1 && request.resource.data.rows.size() <= 300
+        && request.resource.data.get('decimals', 3) in [0, 1, 2, 3]
         && request.resource.data.published is bool;
       allow delete: if isEditor() || isRegistrar();
     }

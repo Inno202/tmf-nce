@@ -6,7 +6,7 @@ import { useAuth } from '../lib/auth';
 import { useLive } from '../lib/data';
 import { qAllResults, qCategories } from '../lib/queries';
 import { canRegistrar, place, type Category, type Registration, type ResultRow, type ResultStage, type ResultTable } from '../lib/types';
-import { pct, rank, score, STAGE_LABEL, tableOrder } from '../lib/results';
+import { pct, rank, score, STAGE_LABEL, tableOrder, roundKey } from '../lib/results';
 import { STARTER_RESULTS } from '../content/starter';
 import { OFFICIAL_RESULTS } from '../content/officialResults';
 import { useContent, str } from '../content/store';
@@ -35,14 +35,15 @@ export default function ResultsAdmin() {
     } catch { toast.error('Could not add the results. Try again.'); } finally { setImporting(false); }
   };
   // Official results built into the website that are not in the database yet.
-  const roundKey = (t: ResultTable) => `${t.season}|${t.category}|${t.stage}`;
+  // Built-in rounds with no results (the 2026 regional eliminations) are not copied: add a
+  // results table for that round (same category, Regional, same round name) and it replaces it.
   const inDb = new Set(tables.data.map(roundKey));
-  const builtIn = OFFICIAL_RESULTS.filter(t => !inDb.has(roundKey(t)));
+  const builtIn = OFFICIAL_RESULTS.filter(t => t.rows.length > 0 && !inDb.has(roundKey(t)));
   const [copying, setCopying] = useState(false);
   const copyOfficial = async () => {
     setCopying(true);
     try {
-      for (const { id, ...t } of builtIn) await setDoc(doc(db, 'results', id), { ...t, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+      for (const { id, date: _d, dateText: _dt, venue: _v, ...t } of builtIn) await setDoc(doc(db, 'results', id), { ...t, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
       toast.success('Copied. You can edit them below.');
     } catch { toast.error('Could not copy the results. Try again.'); } finally { setCopying(false); }
   };

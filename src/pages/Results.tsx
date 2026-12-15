@@ -1,12 +1,12 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Search } from 'lucide-react';
+import { CalendarDays, MapPin, Search } from 'lucide-react';
 import { PageHero } from '../components/PageHero';
 import { useLive } from '../lib/data';
 import { qCategories, qPublishedResults } from '../lib/queries';
 import type { Category, ResultTable } from '../lib/types';
 import { withStarterResults } from '../content/useStarter';
-import { pct, placeName, rank, STAGE_LABEL } from '../lib/results';
+import { pct, placeName, rank, STAGE_LABEL, roundName } from '../lib/results';
 import { Eyebrow } from '../lib/text';
 import { useTitle } from '../lib/useTitle';
 
@@ -120,7 +120,7 @@ export default function Results() {
                     ))}
                   </div>
                 )}
-                <div className="mt-6">{table && <ResultPanel key={table.id} table={table} />}</div>
+                <div className="mt-6">{table && <ResultPanel key={table.id} table={table} finals={rounds.some(t => t.stage === 'finals' && t.rows.length > 0) ? () => setRound(STAGE_LABEL.finals) : undefined} />}</div>
               </>
             )}
           </>
@@ -133,10 +133,10 @@ export default function Results() {
 
 /** Rounds in the order they happen: regional rounds, the league, then the finals. */
 const roundOrder = (a: ResultTable, b: ResultTable) =>
-  ['regional', 'league', 'finals'].indexOf(a.stage) - ['regional', 'league', 'finals'].indexOf(b.stage) || a.label.localeCompare(b.label);
-const roundName = (t: ResultTable) => (t.stage === 'regional' && t.label ? t.label.split(':')[0] : STAGE_LABEL[t.stage]);
+  ['regional', 'league', 'finals'].indexOf(a.stage) - ['regional', 'league', 'finals'].indexOf(b.stage)
+  || (a.date && b.date ? a.date.localeCompare(b.date) : 0) || a.label.localeCompare(b.label);
 
-function ResultPanel({ table }: { table: ResultTable }) {
+function ResultPanel({ table, finals }: { table: ResultTable; finals?: () => void }) {
   const rows = rank(table.rows.filter(r => r.choir.trim()));
   const scored = rows.some(r => r.total !== null);
   const pieces = rows.some(r => r.african !== null || r.western !== null);
@@ -145,8 +145,22 @@ function ResultPanel({ table }: { table: ResultTable }) {
   return (
     <article className="panel" aria-labelledby={`t-${table.id}`}>
       <Eyebrow>{STAGE_LABEL[table.stage]} · <span className="num">{table.season}</span></Eyebrow>
-      <h2 id={`t-${table.id}`} className="h3-lg">{table.category}{table.label ? <span className="text-ink-soft font-normal"> · {table.label}</span> : null}</h2>
+      <h2 id={`t-${table.id}`} className="h3-lg">{table.category}{table.label ? <span className="text-ink-soft font-normal"> · {table.label.split(':')[0]}</span> : null}</h2>
+      {table.label.includes(':') && <p className="text-ink-soft mt-1">{table.label.slice(table.label.indexOf(':') + 1).trim()}</p>}
+      {(table.dateText || table.venue) && (
+        <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-ink">
+          {table.dateText && <li className="flex gap-2 items-center"><CalendarDays size={18} className="shrink-0 text-red-deep" aria-hidden="true" /><span className="num">{table.dateText}</span></li>}
+          {table.venue && <li className="flex gap-2 items-center"><MapPin size={18} className="shrink-0 text-red-deep" aria-hidden="true" /><span>{table.venue}</span></li>}
+        </ul>
+      )}
       {q > 0 && <p className="text-ink-soft mt-2">The top <span className="num">{q}</span> choirs qualify for the National Finals.</p>}
+      {rows.length === 0 && (
+        <div className="mt-6 rounded-2xl bg-sand p-5 sm:p-6">
+          <p className="font-medium">No results published for this round</p>
+          <p className="text-ink-soft mt-1">Only the National Finals results are published for the <span className="num">{table.season}</span> season.</p>
+          {finals && <button type="button" className="btn btn-outline btn-sm mt-4" onClick={finals}>See the National Finals results</button>}
+        </div>
+      )}
 
       {podium.length > 0 && (
         <ol className="mt-6 grid gap-3 sm:grid-cols-3">

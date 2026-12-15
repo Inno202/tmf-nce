@@ -211,6 +211,9 @@ describe('events and results', () => {
   it('editors and registration staff manage results; hidden tables stay private', async () => {
     await assertSucceeds(setDoc(doc(as('registrar').firestore(), 'results/r1'), tbl()));
     await assertSucceeds(setDoc(doc(as('editor').firestore(), 'results/r2'), tbl({ stage: 'finals', qualify: 0 })));
+    // Decimals shown (as on the official sheet): 0 to 3 only.
+    await assertSucceeds(setDoc(doc(as('editor').firestore(), 'results/r3'), tbl({ stage: 'finals', qualify: 0, decimals: 2 })));
+    await assertFails(setDoc(doc(as('editor').firestore(), 'results/r4'), tbl({ stage: 'finals', qualify: 0, decimals: 9 })));
     await assertFails(getDoc(doc(as(null).firestore(), 'results/r1')));
     await assertFails(getDoc(doc(as('alice').firestore(), 'results/r1')));
     await assertSucceeds(updateDoc(doc(as('registrar').firestore(), 'results/r1'), { published: true }));

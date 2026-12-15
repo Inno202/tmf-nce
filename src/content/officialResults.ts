@@ -14,6 +14,21 @@ const finals = (category: string, rows: ReturnType<typeof row>[], season = 2026,
 /** 2025 sheets give marks and averages to two decimals. */
 const finals2025 = (category: string, rows: ReturnType<typeof row>[]) => finals(category, rows, 2025, '', 2);
 
+const ROUNDS_2026: { label: string; date: string; dateText: string; venue: string }[] = [
+  { label: 'Cluster 1: North West & Botswana', date: '2026-09-26', dateText: '26 September 2026', venue: 'Taung' },
+  { label: 'Cluster 2: Northern Cape, Free State & Lesotho', date: '2026-09-27', dateText: '27 September 2026', venue: 'Northern Cape Theatre, Kimberley' },
+  { label: 'Western Cape', date: '2026-10-03', dateText: '3 October 2026', venue: 'Hugo Lambrecht Hall, Parow' },
+  { label: 'Eastern Cape', date: '2026-10-17', dateText: '17 October 2026', venue: 'Guy Butler Theatre, Makhanda' },
+  { label: 'Cluster 3: Mpumalanga, Eswatini, Limpopo & Zimbabwe', date: '2026-10-24', dateText: '24 October 2026', venue: 'Mbombela Theatre' },
+  { label: 'Gauteng', date: '2026-11-07', dateText: '7 to 8 November 2026', venue: 'ZK Matthews Hall, UNISA, Pretoria' },
+];
+/** Interdenominational and Great Champions go straight to the National Finals. */
+const REGIONALS_2026: ResultTable[] = ['Tertiary', 'Advanced', 'Premier'].flatMap(category => ROUNDS_2026.map(r => ({
+  id: `regional-2026-${category.toLowerCase()}-${r.label.split(':')[0].toLowerCase().replace(/\s+/g, '-')}`,
+  season: 2026, category, stage: 'regional' as const, label: r.label, qualify: 0, published: true, rows: [],
+  date: r.date, dateText: r.dateText, venue: r.venue,
+})));
+
 /** 2026 National Finals, 11 to 12 December 2026 (sheets dated 13 December 2026). */
 export const OFFICIAL_RESULTS: ResultTable[] = [
   finals('Tertiary', [
@@ -102,4 +117,9 @@ export const OFFICIAL_RESULTS: ResultTable[] = [
     row('Thabong Chorus', 86.2, 87.76),
     row('Serumula Performing Arts Academy', 84.5, 85.68),
   ]),
+
+  // 2026 regional eliminations (TMF's 2026 Eliminations Schedule). Rounds only: their results
+  // were not published, so each shows its date and venue. Adding a results table in Admin for
+  // the same category and round (e.g. Regional, "Cluster 1") replaces it.
+  ...REGIONALS_2026,
 ];

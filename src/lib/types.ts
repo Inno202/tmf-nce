@@ -100,6 +100,10 @@ export interface ResultTable {
   qualify: number;
   /** Decimals shown, as on the official sheet (default 3). */
   decimals?: number;
+  /** Built-in rounds only: when and where the round was held (shown when it has no results). */
+  date?: string;
+  dateText?: string;
+  venue?: string;
   rows: ResultRow[];
   published: boolean;
 }
