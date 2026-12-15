@@ -26,7 +26,7 @@ export function rank(rows: ResultRow[]): Ranked[] {
   const out: Ranked[] = [];
   scored.forEach((r, i) => {
     const prev = out[i - 1];
-    const same = prev && prev.total !== null && Math.abs(prev.total - r.total!) < 0.005;
+    const same = prev && prev.total !== null && Math.abs(prev.total - r.total!) < 0.0005;
     out.push({ choir: r.choir, region: r.region, african: r.african, western: r.western, total: r.total, rank: same ? prev.rank : i + 1 });
   });
   plain.forEach(r => out.push({ choir: r.choir, region: r.region, african: r.african, western: r.western, total: null, rank: out.length + 1 }));
@@ -39,7 +39,8 @@ export function placeName(stage: ResultStage, rank: number): string {
   return ['1st place', '2nd place', '3rd place'][rank - 1] || '';
 }
 
-export const pct = (v: number | null) => (v === null ? '—' : `${v.toFixed(1)}%`);
+/** A score as on TMF's official sheets: three decimals (e.g. 83.505). */
+export const pct = (v: number | null) => (v === null ? '—' : v.toFixed(3));
 
 /** Tables in reading order: league, then regional rounds, then finals; by label. */
 export const tableOrder = (a: ResultTable, b: ResultTable) =>

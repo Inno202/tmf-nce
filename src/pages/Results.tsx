@@ -123,7 +123,7 @@ export default function Results() {
             )}
           </>
         )}
-        <p className="mt-10 text-sm text-ink-soft max-w-3xl">Scores are percentages. A choir's score is the average of its African and Western pieces. The decision of the assessors is final, as set out in the <Link to="/rules" className="underline">rules</Link>.</p>
+        <p className="mt-10 text-sm text-ink-soft max-w-3xl">Scores are out of 100. A choir's overall score is the average of its Western and African pieces, and choirs are ranked by it. The decision of the assessors is final, as set out in the <Link to="/rules" className="underline">rules</Link>.</p>
       </section>
     </>
   );
@@ -165,9 +165,9 @@ function ResultPanel({ table }: { table: ResultTable }) {
               <tr className="text-sm text-ink-soft border-b border-line">
                 <th scope="col" className="py-3 pr-3 font-medium w-12">#</th>
                 <th scope="col" className="py-3 pr-3 font-medium">Choir</th>
-                {pieces && <th scope="col" className="py-3 pr-3 font-medium text-right hidden sm:table-cell">African</th>}
                 {pieces && <th scope="col" className="py-3 pr-3 font-medium text-right hidden sm:table-cell">Western</th>}
-                {scored && <th scope="col" className="py-3 font-medium text-right">Score</th>}
+                {pieces && <th scope="col" className="py-3 pr-3 font-medium text-right hidden sm:table-cell">African</th>}
+                {scored && <th scope="col" className="py-3 font-medium text-right">Overall</th>}
               </tr>
             </thead>
             <tbody>
@@ -178,10 +178,10 @@ function ResultPanel({ table }: { table: ResultTable }) {
                     <span className="font-medium break-words">{r.choir}</span>
                     {q > 0 && r.rank <= q && <span className="chip bg-green/10 text-green-deep ml-2 align-middle">Qualified</span>}
                     {r.region && <span className="block text-sm text-ink-soft">{r.region}</span>}
-                    {pieces && <span className="block text-sm text-ink-soft sm:hidden num">African {pct(r.african)} · Western {pct(r.western)}</span>}
+                    {pieces && <span className="block text-sm text-ink-soft sm:hidden num">Western {pct(r.western)} · African {pct(r.african)}</span>}
                   </td>
-                  {pieces && <td className="py-3 pr-3 num text-right hidden sm:table-cell">{pct(r.african)}</td>}
                   {pieces && <td className="py-3 pr-3 num text-right hidden sm:table-cell">{pct(r.western)}</td>}
+                  {pieces && <td className="py-3 pr-3 num text-right hidden sm:table-cell">{pct(r.african)}</td>}
                   {scored && <td className="py-3 num text-right font-medium">{pct(r.total)}</td>}
                 </tr>
               ))}

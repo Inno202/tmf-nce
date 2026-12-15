@@ -8,6 +8,7 @@ import { qAllResults, qCategories } from '../lib/queries';
 import { canRegistrar, place, type Category, type Registration, type ResultRow, type ResultStage, type ResultTable } from '../lib/types';
 import { pct, rank, score, STAGE_LABEL, tableOrder } from '../lib/results';
 import { STARTER_RESULTS } from '../content/starter';
+import { OFFICIAL_RESULTS } from '../content/officialResults';
 import { useContent, str } from '../content/store';
 import { toast } from '../services/toast';
 import { confirmAction } from '../services/confirm';
@@ -17,7 +18,7 @@ import { Spinner } from '../components/Spinner';
 import { PublishActions, wantsPublish } from './PublishActions';
 
 type Draft = { season: string; category: string; stage: ResultStage; label: string; qualify: string; published: boolean; rows: { choir: string; region: string; african: string; western: string }[] };
-const num = (v: string): number | null => { const t = v.trim().replace(',', '.').replace('%', ''); if (!t) return null; const n = Number(t); return Number.isFinite(n) ? Math.round(n * 100) / 100 : NaN; };
+const num = (v: string): number | null => { const t = v.trim().replace(',', '.').replace('%', ''); if (!t) return null; const n = Number(t); return Number.isFinite(n) ? Math.round(n * 1000) / 1000 : NaN; };
 const blankRow = () => ({ choir: '', region: '', african: '', western: '' });
 
 export default function ResultsAdmin() {
@@ -33,6 +34,18 @@ export default function ResultsAdmin() {
       toast.success('The results are added. Edit or hide them below.');
     } catch { toast.error('Could not add the results. Try again.'); } finally { setImporting(false); }
   };
+  // Official results built into the website that are not in the database yet.
+  const roundKey = (t: ResultTable) => `${t.season}|${t.category}|${t.stage}`;
+  const inDb = new Set(tables.data.map(roundKey));
+  const builtIn = OFFICIAL_RESULTS.filter(t => !inDb.has(roundKey(t)));
+  const [copying, setCopying] = useState(false);
+  const copyOfficial = async () => {
+    setCopying(true);
+    try {
+      for (const { id, ...t } of builtIn) await setDoc(doc(db, 'results', id), { ...t, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+      toast.success('Copied. You can edit them below.');
+    } catch { toast.error('Could not copy the results. Try again.'); } finally { setCopying(false); }
+  };
   const toggle = (t: ResultTable) => updateDoc(doc(db, 'results', t.id), { published: !t.published, updatedAt: serverTimestamp() }).then(() => toast.success(t.published ? 'Unpublished. It is a draft again.' : 'Published on the website.'), () => toast.error('Could not update. Try again.'));
   const remove = async (t: ResultTable) => {
     if (!(await confirmAction({ title: `Delete the ${t.category} ${STAGE_LABEL[t.stage].toLowerCase()} table?`, message: 'This cannot be undone.', confirmLabel: 'Delete', tone: 'danger' }))) return;
@@ -42,7 +55,14 @@ export default function ResultsAdmin() {
   return (
     <>
       <AdminTitle title="Results"><button type="button" className="btn btn-primary" onClick={() => setEditing('new')}>New results table</button></AdminTitle>
-      <p className="text-ink-soft -mt-2 mb-6 max-w-3xl">One table per category and round: a league table, a regional round or the National Finals. Enter each choir's African and Western scores; the website ranks them by their average. Tables stay hidden until you publish them.</p>
+      <p className="text-ink-soft -mt-2 mb-6 max-w-3xl">One table per category and round: a league table, a regional round or the National Finals. Enter each choir's Western and African scores; the website ranks them by their average (the overall score). Tables stay hidden until you publish them.</p>
+      {!tables.loading && builtIn.length > 0 && (
+        <div className="panel mb-6">
+          <p className="h4">Official {[...new Set(builtIn.map(t => t.season))].join(', ')} National Finals results are live</p>
+          <p className="text-ink-soft mt-2 max-w-3xl">The {builtIn.map(t => t.category).join(', ')} results are built into the website from the official result sheets, so they are already on the Results page. Copy them here only if you need to correct something; your copy then replaces the built-in one.</p>
+          <button type="button" className="btn btn-outline mt-4" onClick={copyOfficial} disabled={copying}>{copying ? <><Spinner /> Copying</> : 'Copy here to edit'}</button>
+        </div>
+      )}
       {tables.loading && <div className="skeleton h-48" />}
       {tables.error && <p className="error-text">{tables.error}</p>}
       {!tables.loading && tables.data.length === 0 && (
@@ -179,7 +199,7 @@ function TableDialog({ table, onClose }: { table: ResultTable | 'new' | null; on
 
           <div>
             <div className="flex flex-wrap items-end justify-between gap-3">
-              <p className="label !mb-0">Choirs and scores: African %, Western %</p>
+              <p className="label !mb-0">Choirs and scores: Western, African</p>
               {canRegistrar(profile?.role) && <button type="button" className="btn btn-sm btn-outline" onClick={addRegistered} disabled={adding}>{adding ? <Spinner /> : null}Add the paid choirs in this category</button>}
             </div>
             <ul className="mt-3 grid gap-3">
@@ -192,8 +212,8 @@ function TableDialog({ table, onClose }: { table: ResultTable | 'new' | null; on
                       <button type="button" className="icon-btn text-red-deep md:hidden" onClick={() => removeRow(i)} aria-label={`Remove choir ${i + 1}`}><Trash2 size={18} aria-hidden="true" /></button>
                     </span>
                     <input className="field" aria-label={`Region of choir ${i + 1}`} placeholder="Region" value={r.region} onChange={e => setRow(i, 'region', e.target.value)} maxLength={80} />
-                    <label className="block"><span className="sr-only">African %</span><input className="field num" inputMode="decimal" aria-label={`African score of choir ${i + 1}`} placeholder="Afr. %" value={r.african} onChange={e => setRow(i, 'african', e.target.value)} /></label>
-                    <label className="block"><span className="sr-only">Western %</span><input className="field num" inputMode="decimal" aria-label={`Western score of choir ${i + 1}`} placeholder="West. %" value={r.western} onChange={e => setRow(i, 'western', e.target.value)} /></label>
+                    <label className="block"><span className="sr-only">Western</span><input className="field num" inputMode="decimal" aria-label={`Western score of choir ${i + 1}`} placeholder="West." value={r.western} onChange={e => setRow(i, 'western', e.target.value)} /></label>
+                    <label className="block"><span className="sr-only">African</span><input className="field num" inputMode="decimal" aria-label={`African score of choir ${i + 1}`} placeholder="Afr." value={r.african} onChange={e => setRow(i, 'african', e.target.value)} /></label>
                     <span className="num text-sm text-ink-soft text-right hidden md:block" aria-label="Average">{sc !== null && !Number.isNaN(sc) ? pct(sc) : ''}</span>
                     <span className="hidden md:flex justify-end">
                       <button type="button" className="icon-btn" onClick={() => move(i, -1)} disabled={i === 0} aria-label={`Move choir ${i + 1} up`}><ArrowUp size={18} aria-hidden="true" /></button>
