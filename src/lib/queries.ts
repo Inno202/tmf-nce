@@ -1,9 +1,12 @@
 import { collection, limit, orderBy, query, where } from 'firebase/firestore';
 import { db } from './firebase';
 
-export const qPublishedNews = (n?: number) => n
-  ? query(collection(db, 'news'), where('published', '==', true), orderBy('date', 'desc'), limit(n))
-  : query(collection(db, 'news'), where('published', '==', true), orderBy('date', 'desc'));
+/**
+ * Published news. Deliberately no orderBy: "published == true" plus "order by date" needs a
+ * composite index in Firebase, and without it the query fails and the site fell back to the
+ * starter news. Posts are sorted (and the home page's 3 picked) in withStarterNews instead.
+ */
+export const qPublishedNews = () => query(collection(db, 'news'), where('published', '==', true));
 export const qAllNews = () => query(collection(db, 'news'), orderBy('date', 'desc'));
 export const qPhotos = (n?: number) => n ? query(collection(db, 'gallery'), orderBy('order'), limit(n)) : query(collection(db, 'gallery'), orderBy('order'));
 export const qSponsors = () => query(collection(db, 'sponsors'), orderBy('order'));

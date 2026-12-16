@@ -12,7 +12,14 @@ import { roundKey } from '../lib/results';
  */
 export function withStarterNews(live: Live<NewsPost>, n?: number): Live<NewsPost> {
   return useMemo(() => {
-    if (live.loading || live.data.length) return live;
+    if (live.error) console.error('News could not be loaded from the database; showing the starter news.', live.error);
+    if (live.loading) return live;
+    if (live.data.length) {
+      const made = (x: NewsPost) => (x as { createdAt?: { seconds?: number } }).createdAt?.seconds ?? 0;
+      // Newest date first; on the same date, the post created last comes first (as in Admin).
+      const sorted = [...live.data].sort((a, b) => b.date.localeCompare(a.date) || made(b) - made(a));
+      return { ...live, data: n ? sorted.slice(0, n) : sorted };
+    }
     const data = STARTER_NEWS.map(({ file: _f, ...p }) => p as NewsPost).sort((a, b) => b.date.localeCompare(a.date));
     return { data: n ? data.slice(0, n) : data, loading: false, error: null };
   }, [live, n]);

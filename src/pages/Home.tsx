@@ -17,7 +17,7 @@ export default function Home() {
   useTitle();
   const c = useContent('home');
   const reg = useContent('registration');
-  const news = withStarterNews(useLive<NewsPost>(qPublishedNews(3), []), 3);
+  const news = withStarterNews(useLive<NewsPost>(qPublishedNews(), []), 3);
   const photos = withStarterPhotos(useLive<PhotoT>(qPhotos(6), []), 6);
   const sponsors = useLive<Sponsor>(qSponsors(), []);
   const open = registrationOpen(reg);
